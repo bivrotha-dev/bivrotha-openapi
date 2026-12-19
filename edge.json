@@ -11088,6 +11088,11 @@
           "content": {
             "type": "string",
             "maxLength": 256
+          },
+          "community": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The community (a chat server, a group) the person arrived from, taken from a ?community= link parameter. The first one seen becomes the profile trait first_community_id."
           }
         },
         "additionalProperties": false,
