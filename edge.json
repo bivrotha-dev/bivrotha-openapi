@@ -7760,9 +7760,9 @@
               "example": {
                 "subject": null,
                 "context": {
-                  "referrer": "https://www.tiktok.com/",
+                  "referrer": "https://social.example/",
                   "utm": {
-                    "source": "tiktok",
+                    "source": "social",
                     "medium": "paid",
                     "campaign": "x"
                   },
