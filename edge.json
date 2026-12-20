@@ -14645,6 +14645,44 @@
           }
         }
       },
+      "AspectCheckItem": {
+        "type": "object",
+        "description": "One aspect value of the event and what the engine's one aspect check makes of it (dry run only).",
+        "required": [
+          "path",
+          "key",
+          "outcome"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Where the value sits: attributes.<key> or attributes.<domain>.<field>."
+          },
+          "key": {
+            "type": "string",
+            "description": "The aspect the field maps to (a retired key resolves to its current one)."
+          },
+          "outcome": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "coerced",
+              "type_rejected"
+            ],
+            "description": "accepted: fits as sent. coerced: stored in its aspect's form (value). type_rejected: not stored on the profile; the event is kept."
+          },
+          "rule": {
+            "type": "string",
+            "description": "The aspect_* rule of a coercion or a rejection (GET /v1/rules)."
+          },
+          "message": {
+            "type": "string"
+          },
+          "value": {
+            "description": "The value the profile would take; absent when type_rejected."
+          }
+        }
+      },
       "AudienceChangeDetail": {
         "type": "object",
         "description": "kind audience_entered or audience_exited.",
@@ -19158,7 +19196,37 @@
               "unique_by_missing",
               "unknown_identifier_kind",
               "visitor_revoked",
-              "window_max_31_days"
+              "window_max_31_days",
+              "aspect_enum",
+              "aspect_enum_normalized",
+              "aspect_multi_enum_split",
+              "aspect_enum_member_dropped",
+              "aspect_integer",
+              "aspect_integer_rounded",
+              "aspect_numeric_string",
+              "aspect_number",
+              "aspect_boolean",
+              "aspect_boolean_string",
+              "aspect_date",
+              "aspect_date_truncated",
+              "aspect_datetime",
+              "aspect_datetime_from_date",
+              "aspect_datetime_epoch",
+              "aspect_string",
+              "aspect_stringified",
+              "aspect_money",
+              "aspect_money_normalized",
+              "aspect_range",
+              "aspect_array",
+              "aspect_array_wrapped",
+              "aspect_list_member_dropped",
+              "aspect_map",
+              "aspect_object",
+              "aspect_fields_dropped",
+              "aspect_entity_list",
+              "aspect_entity_from_id",
+              "aspect_range_from_number",
+              "aspect_explicit_consent_missing"
             ]
           },
           {
@@ -22533,6 +22601,18 @@
                     "type": "string"
                   }
                 }
+              },
+              "aspects": {
+                "type": "object",
+                "description": "Every aspect value of the event as the engine would check it: accepted, coerced or type_rejected. An event is never held back for an aspect value.",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/AspectCheckItem"
+                    }
+                  }
+                }
               }
             }
           },
@@ -24077,7 +24157,37 @@
               "unique_by_missing",
               "unknown_identifier_kind",
               "visitor_revoked",
-              "window_max_31_days"
+              "window_max_31_days",
+              "aspect_enum",
+              "aspect_enum_normalized",
+              "aspect_multi_enum_split",
+              "aspect_enum_member_dropped",
+              "aspect_integer",
+              "aspect_integer_rounded",
+              "aspect_numeric_string",
+              "aspect_number",
+              "aspect_boolean",
+              "aspect_boolean_string",
+              "aspect_date",
+              "aspect_date_truncated",
+              "aspect_datetime",
+              "aspect_datetime_from_date",
+              "aspect_datetime_epoch",
+              "aspect_string",
+              "aspect_stringified",
+              "aspect_money",
+              "aspect_money_normalized",
+              "aspect_range",
+              "aspect_array",
+              "aspect_array_wrapped",
+              "aspect_list_member_dropped",
+              "aspect_map",
+              "aspect_object",
+              "aspect_fields_dropped",
+              "aspect_entity_list",
+              "aspect_entity_from_id",
+              "aspect_range_from_number",
+              "aspect_explicit_consent_missing"
             ]
           },
           {
