@@ -44016,6 +44016,10 @@
               }
             }
           },
+          "disputeRate": {
+            "type": "number",
+            "description": "The share of the neighbours who opened a dispute (`dispute_opened`) in the horizon. Released with `returnRate`: it is present when `returnRate` is asked for, with its own noise draw, so asking for returnRate spends two mechanisms of the privacy budget."
+          },
           "capacity": {
             "$ref": "#/components/schemas/LookalikeCapacity"
           },
