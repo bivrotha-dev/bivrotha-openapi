@@ -1396,7 +1396,7 @@
               "example": {
                 "events": [
                   {
-                    "eventName": "order_completed",
+                    "eventName": "purchase",
                     "subject": {
                       "propertyIdScoped": "anon_42",
                       "accountId": "u_1"
@@ -1414,7 +1414,7 @@
                     }
                   },
                   {
-                    "eventName": "order_completed",
+                    "eventName": "purchase",
                     "subject": {
                       "propertyIdScoped": "anon_42",
                       "accountId": "u_1"
@@ -1542,7 +1542,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/batch\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"events\":[{\"eventName\":\"order_completed\",\"subject\":{\"propertyIdScoped\":\"anon_42\",\"accountId\":\"u_1\"},\"purposes\":[\"analytics\"],\"occurredAt\":\"2026-12-17T10:00:00Z\",\"attributes\":{\"order_id\":\"o_1042\",\"revenue\":{\"amount\":\"89.00\",\"currency\":\"EUR\"}}},{\"eventName\":\"order_completed\",\"subject\":{\"propertyIdScoped\":\"anon_42\",\"accountId\":\"u_1\"},\"purposes\":[\"analytics\"],\"occurredAt\":\"2026-12-17T10:00:00Z\",\"attributes\":{\"order_id\":\"o_1043\",\"revenue\":{\"amount\":\"24.50\",\"currency\":\"EUR\"}}}]}'"
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/batch\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"events\":[{\"eventName\":\"purchase\",\"subject\":{\"propertyIdScoped\":\"anon_42\",\"accountId\":\"u_1\"},\"purposes\":[\"analytics\"],\"occurredAt\":\"2026-12-17T10:00:00Z\",\"attributes\":{\"order_id\":\"o_1042\",\"revenue\":{\"amount\":\"89.00\",\"currency\":\"EUR\"}}},{\"eventName\":\"purchase\",\"subject\":{\"propertyIdScoped\":\"anon_42\",\"accountId\":\"u_1\"},\"purposes\":[\"analytics\"],\"occurredAt\":\"2026-12-17T10:00:00Z\",\"attributes\":{\"order_id\":\"o_1043\",\"revenue\":{\"amount\":\"24.50\",\"currency\":\"EUR\"}}}]}'"
           },
           {
             "lang": "TypeScript",
@@ -1615,6 +1615,7 @@
                       "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
                       "catalogId": "webhook.signed",
                       "name": "Orders webhook",
+                      "enabled": true,
                       "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
                       "url": "https://hooks.example.com/audiences",
                       "config": {},
@@ -2002,10 +2003,27 @@
                       "type": "boolean"
                     }
                   }
+                },
+                "example": {
+                  "catalog": "shop",
+                  "owners": 2,
+                  "stored": true
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -2014,7 +2032,13 @@
           "400": {
             "$ref": "#/components/responses/Error"
           },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
           "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           },
           "501": {
@@ -2032,7 +2056,28 @@
             "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/catalog/owners\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"catalog\":\"shop\",\"owners\":[{\"id\":\"seller-12\",\"status\":\"suspended\"},{\"id\":\"seller-7\",\"rating\":4.8,\"attributes\":{\"tier\":\"gold\"}}]}'"
           }
         ],
-        "x-since": "2026-12-19"
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "501": [
+            "not_configured"
+          ]
+        }
       }
     },
     "/v1/catalogs/availability": {
@@ -2194,12 +2239,31 @@
                       "description": "true when the call was a test and nothing was stored."
                     }
                   }
+                },
+                "example": {
+                  "updated": 2,
+                  "unknown": [
+                    "sku-404"
+                  ],
+                  "appliedAt": "2026-12-20T10:00:00Z"
                 }
               }
             },
             "headers": {
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
               }
             }
           },
@@ -2400,12 +2464,28 @@
                       "type": "boolean"
                     }
                   }
+                },
+                "example": {
+                  "stored": 3,
+                  "unknown": []
                 }
               }
             },
             "headers": {
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
               }
             }
           },
@@ -4318,6 +4398,105 @@
                           "subjectRef": "imp1",
                           "scope": "org",
                           "noticeVersion": "v2"
+                        },
+                        "measurement": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "personalization": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "recommendations": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "advertising": {
+                          "value": "denied",
+                          "at": "2025-03-01T10:00:00Z",
+                          "receiptId": null,
+                          "changeId": "imp-4f0b8a1c9d2e7f63a5b1c8d9e0f12345a6b7c8d9e0f1a2b3c4d5e6f708192a3b",
+                          "basis": "consent",
+                          "source": "import",
+                          "subjectRef": "imp1",
+                          "scope": "org",
+                          "noticeVersion": "v2"
+                        },
+                        "research": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "clean_room": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "security": {
+                          "value": "granted",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": "strictly_necessary",
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "ai_assist": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "ai_improvement": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
                         }
                       }
                     },
@@ -4326,7 +4505,118 @@
                       "found": false,
                       "purposes": [],
                       "denied": [],
-                      "state": {}
+                      "state": {
+                        "analytics": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "measurement": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "personalization": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "recommendations": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "advertising": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "research": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "clean_room": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "security": {
+                          "value": "granted",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": "strictly_necessary",
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "ai_assist": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "ai_improvement": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        }
+                      }
                     }
                   ]
                 }
@@ -4588,6 +4878,28 @@
                       "receiptId": null,
                       "changeId": null,
                       "basis": "strictly_necessary",
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
+                    },
+                    "ai_assist": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
+                    },
+                    "ai_improvement": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
                       "source": null,
                       "subjectRef": null,
                       "scope": null,
@@ -5919,6 +6231,28 @@
                       "subjectRef": null,
                       "scope": null,
                       "noticeVersion": null
+                    },
+                    "ai_assist": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
+                    },
+                    "ai_improvement": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
                     }
                   }
                 }
@@ -6269,6 +6603,28 @@
                       "receiptId": null,
                       "changeId": null,
                       "basis": "strictly_necessary",
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
+                    },
+                    "ai_assist": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
+                    },
+                    "ai_improvement": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
                       "source": null,
                       "subjectRef": null,
                       "scope": null,
@@ -7609,6 +7965,172 @@
         "x-meter": "none"
       }
     },
+    "/v1/destinations/{id}/aggregate": {
+      "post": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "sendDestinationAggregate",
+        "summary": "Send one aggregate event, about a group of people and no person, through the destination",
+        "description": "Send one aggregate event through the destination as a real delivery (not a test).\n\nAn aggregate event is about a group of people and so of no person (the weekly audience_sources of an audience): it carries no subject, so the consent gate does not apply, and a personal value in its attributes is refused with 400. `id` is stable for the same content, so a retry is deduplicated by the receiver. Only an event the destination's driver takes is sent; any other answers 200 with `ok` false and the reason in `skipped`, nothing sent and nothing logged.\n\nSide effects: Sends one event to the destination's target and logs the delivery.\n\nCredentials: the control-plane token (never issued to customers).\n\nErrors worth handling: `invalid_request`, `not_found`; a 429 `rate_limited` carries `retryAfter`.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "name"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "description": "Stable for the same content: the receiver deduplicates a retry by it."
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "description": "The event name."
+                  },
+                  "attributes": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "What the aggregate says; no personal data."
+                  }
+                }
+              },
+              "example": {
+                "id": "audience_sources:aud_1:2026-W51",
+                "name": "audience_sources",
+                "attributes": {
+                  "audience": "aud_1",
+                  "members": 1240
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Result: `ok` true when the destination took it; `skipped` says why a driver did not take it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "ok"
+                  ],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "skipped": {
+                      "type": "string",
+                      "description": "Why nothing was sent."
+                    },
+                    "error": {
+                      "type": "string",
+                      "description": "Why the send failed."
+                    }
+                  }
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        },
+        "x-sdk-name": "destinations.aggregate",
+        "x-sdk-aliases": [
+          "sendDestinationAggregate"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/aggregate\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"id\":\"audience_sources:aud_1:2026-W51\",\"name\":\"audience_sources\",\"attributes\":{\"audience\":\"aud_1\",\"members\":1240}}'"
+          }
+        ],
+        "x-since": "2026-12-20",
+        "x-meter": "none"
+      }
+    },
     "/v1/destinations/{id}/bindings": {
       "get": {
         "tags": [
@@ -7662,6 +8184,7 @@
                       "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
                       "catalogId": "webhook.signed",
                       "name": "Orders webhook",
+                      "enabled": true,
                       "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
                       "url": "https://hooks.example.com/audiences",
                       "config": {},
@@ -7829,6 +8352,7 @@
                   "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
                   "catalogId": "webhook.signed",
                   "name": "Orders webhook",
+                  "enabled": true,
                   "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
                   "url": "https://hooks.example.com/audiences",
                   "config": {},
@@ -12011,6 +12535,9 @@
             "label": "curl",
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/events/delete\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"eventIds\":[\"0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22\",\"0193f0c2-7c1b-7a2c-8e07-61d4c9a05b13\"]}'"
           }
+        ],
+        "x-sdk-aliases": [
+          "deleteEvents"
         ]
       }
     },
@@ -12365,7 +12892,7 @@
           "bearer"
         ],
         "x-rate-limit": {
-          "scope": "retract_property",
+          "scope": "property",
           "perSecond": 20,
           "burst": 40,
           "counter": "retract"
@@ -12402,6 +12929,9 @@
             "label": "curl",
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/events/retract\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"ids\":[\"0192f3a4-5b6c-7d8e-9f01-23456789abcd\"],\"reason\":\"bad import\"}'"
           }
+        ],
+        "x-sdk-aliases": [
+          "retractEvents"
         ]
       }
     },
@@ -12510,6 +13040,14 @@
                       "requestId": "req_01J9ZK3"
                     }
                   }
+                },
+                "example": {
+                  "dryRun": false,
+                  "matched": 1,
+                  "deleted": 1,
+                  "subjects": 1,
+                  "deletionId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                  "restorableUntil": "2026-12-27T10:00:00.000Z"
                 }
               }
             },
@@ -12606,6 +13144,9 @@
             "label": "curl",
             "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/events/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
+        ],
+        "x-sdk-aliases": [
+          "deleteEvent"
         ]
       },
       "patch": {
@@ -13905,10 +14446,30 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GroupTokenMe"
+                },
+                "example": {
+                  "group": "store-a",
+                  "scopes": [
+                    "group:analytics"
+                  ],
+                  "expiresAt": "2026-12-21T10:00:00Z",
+                  "requestId": "req_01J9ZK3"
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -13935,14 +14496,8 @@
             }
           },
           "429": {
-            "description": "rate_limited",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error",
+            "description": "rate_limited"
           }
         },
         "x-sdk-name": "groupTokens.me",
@@ -13957,7 +14512,27 @@
           }
         ],
         "x-since": "2026-12-19",
-        "x-meter": "none"
+        "x-meter": "none",
+        "x-credentials": [
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "401": [
+            "bad_token"
+          ],
+          "403": [
+            "group_token_only"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        }
       }
     },
     "/v1/groups": {
@@ -14219,8 +14794,9 @@
                     "observedAt": "2026-12-19T02:00:00Z"
                   },
                   {
-                    "groupId": "",
-                    "traits": {}
+                    "groupId": "store:2",
+                    "traits": {},
+                    "observedAt": "2099-01-01T00:00:00Z"
                   }
                 ]
               }
@@ -14244,15 +14820,15 @@
                     },
                     {
                       "index": 1,
-                      "groupId": "",
+                      "groupId": "store:2",
                       "status": "error",
                       "error": {
                         "code": "invalid_request",
-                        "message": "groupId: 1..256 characters",
+                        "message": "observedAt: at most 5 minutes ahead",
                         "fields": [
                           {
-                            "path": "groupId",
-                            "rule": "1..256 characters"
+                            "path": "observedAt",
+                            "rule": "at most 5 minutes ahead"
                           }
                         ]
                       }
@@ -14989,6 +15565,7 @@
                   },
                   "createdAt": "2026-11-02T08:00:00Z",
                   "updatedAt": "2026-12-17T10:00:01Z",
+                  "memberCount": 14,
                   "rollup": {
                     "members": 14
                   },
@@ -16424,29 +17001,8 @@
             }
           },
           "429": {
-            "description": "rate_limited",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              }
-            },
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "rate_limited"
           }
         },
         "x-credentials": [
@@ -16560,10 +17116,42 @@
                       "$ref": "#/components/schemas/GroupBenchmarkList"
                     }
                   ]
+                },
+                "example": {
+                  "name": "repeat_rate",
+                  "metric": "repeat_purchase_rate",
+                  "groupId": "store-a",
+                  "day": "2026-12-19",
+                  "status": "ok",
+                  "cohort": {
+                    "region": "eu"
+                  },
+                  "groups": 120,
+                  "quartiles": {
+                    "p25": 0.12,
+                    "p50": 0.2,
+                    "p75": 0.31
+                  },
+                  "own": {
+                    "value": 0.24,
+                    "percentile": 62
+                  }
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -16610,14 +17198,8 @@
             }
           },
           "429": {
-            "description": "rate_limited",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error",
+            "description": "rate_limited"
           }
         },
         "x-sdk-name": "groups.benchmarks",
@@ -16632,7 +17214,39 @@
           }
         ],
         "x-since": "2026-12-19",
-        "x-meter": "none"
+        "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "group_token_route",
+            "group_mismatch",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        }
       }
     },
     "/v1/groups/{group}/export": {
@@ -16688,6 +17302,18 @@
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -16734,24 +17360,8 @@
             }
           },
           "429": {
-            "description": "rate_limited",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "501": {
-            "description": "not_configured",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
+            "$ref": "#/components/responses/Error",
+            "description": "rate_limited"
           },
           "503": {
             "description": "engine_unavailable",
@@ -16776,7 +17386,40 @@
           }
         ],
         "x-since": "2026-12-19",
-        "x-meter": "none"
+        "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "group_token_route"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "engine_unavailable"
+          ]
+        }
       }
     },
     "/v1/groups/{group}/subjects/lookup": {
@@ -16903,29 +17546,8 @@
             }
           },
           "429": {
-            "description": "rate_limited",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              }
-            },
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "rate_limited"
           }
         },
         "requestBody": {
@@ -17119,29 +17741,8 @@
             }
           },
           "429": {
-            "description": "rate_limited",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              }
-            },
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "rate_limited"
           }
         },
         "x-credentials": [
@@ -18551,10 +19152,33 @@
                       "$ref": "#/components/schemas/TestWrite"
                     }
                   ]
+                },
+                "example": {
+                  "a": "acc_A",
+                  "b": "acc_B",
+                  "subjectA": "acc_A",
+                  "subjectB": "acc_B",
+                  "kind": "household",
+                  "source": "crm",
+                  "createdAt": "2026-12-20T10:00:00Z",
+                  "expiresAt": null,
+                  "created": true
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -18635,6 +19259,9 @@
             "label": "curl",
             "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/identity/relations\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"a\":\"account:x\",\"b\":\"account:y\",\"kind\":\"same_payment\",\"source\":\"checkout\"}'"
           }
+        ],
+        "x-sdk-aliases": [
+          "putIdentityRelation"
         ]
       },
       "delete": {
@@ -18720,10 +19347,29 @@
                       "$ref": "#/components/schemas/TestWrite"
                     }
                   ]
+                },
+                "example": {
+                  "a": "acc_A",
+                  "b": "acc_B",
+                  "subjectA": "acc_A",
+                  "subjectB": "acc_B",
+                  "deleted": 1
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -18807,6 +19453,9 @@
             "label": "curl",
             "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/identity/relations?a=<a>&b=<b>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
+        ],
+        "x-sdk-aliases": [
+          "deleteIdentityRelation"
         ]
       }
     },
@@ -18858,7 +19507,7 @@
               "example": {
                 "events": [
                   {
-                    "eventName": "order_completed",
+                    "eventName": "purchase",
                     "subject": {
                       "propertyIdScoped": "anon_42",
                       "accountId": "u_1"
@@ -19019,7 +19668,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/import\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"events\":[{\"eventName\":\"order_completed\",\"subject\":{\"propertyIdScoped\":\"anon_42\",\"accountId\":\"u_1\"},\"purposes\":[\"analytics\"],\"occurredAt\":\"2026-06-01T09:00:00Z\",\"attributes\":{\"order_id\":\"o_0007\",\"revenue\":{\"amount\":\"120.00\",\"currency\":\"EUR\"}}}]}'"
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/import\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"events\":[{\"eventName\":\"purchase\",\"subject\":{\"propertyIdScoped\":\"anon_42\",\"accountId\":\"u_1\"},\"purposes\":[\"analytics\"],\"occurredAt\":\"2026-06-01T09:00:00Z\",\"attributes\":{\"order_id\":\"o_0007\",\"revenue\":{\"amount\":\"120.00\",\"currency\":\"EUR\"}}}]}'"
           }
         ],
         "x-since": "2026-12-17",
@@ -22382,8 +23031,16 @@
                       },
                       "asOf": "2026-12-17T10:00:01Z",
                       "traits": {
-                        "plan": "pro",
-                        "country": "DE"
+                        "plan": {
+                          "value": "pro",
+                          "source": "first_party",
+                          "observedAt": "2026-12-17T10:00:01Z"
+                        },
+                        "country": {
+                          "value": "DE",
+                          "source": "first_party",
+                          "observedAt": "2026-12-17T10:00:01Z"
+                        }
                       },
                       "interests": [
                         {
@@ -22419,7 +23076,7 @@
                       "predictions": {
                         "likely_to_buy_7d": {
                           "score": 0.64,
-                          "source": "model",
+                          "source": "first_party",
                           "scoredAt": "2026-12-17T10:00:01Z"
                         }
                       },
@@ -22870,8 +23527,16 @@
                   },
                   "asOf": "2026-12-17T10:00:01Z",
                   "traits": {
-                    "plan": "pro",
-                    "country": "DE"
+                    "plan": {
+                      "value": "pro",
+                      "source": "first_party",
+                      "observedAt": "2026-12-17T10:00:01Z"
+                    },
+                    "country": {
+                      "value": "DE",
+                      "source": "first_party",
+                      "observedAt": "2026-12-17T10:00:01Z"
+                    }
                   },
                   "interests": [
                     {
@@ -22907,7 +23572,7 @@
                   "predictions": {
                     "likely_to_buy_7d": {
                       "score": 0.64,
-                      "source": "model",
+                      "source": "first_party",
                       "scoredAt": "2026-12-17T10:00:01Z"
                     }
                   },
@@ -23557,6 +24222,18 @@
               },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
               }
             }
           },
@@ -24048,7 +24725,8 @@
             "description": "Too many requests (`rate_limited`), or the plan's event quota is used up (`quota_exceeded`)."
           },
           "503": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time; retry after Retry-After (2 seconds) with backoff."
           }
         },
         "security": [
@@ -24108,6 +24786,9 @@
             "label": "curl",
             "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/profiles/<subject>/flags/<key>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"state\":\"corroborated\",\"corroboratedByEventId\":\"0194f0e0-0000-7000-8000-000000000001\"}'"
           }
+        ],
+        "x-sdk-aliases": [
+          "putRiskFlag"
         ]
       }
     },
@@ -24903,7 +25584,7 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/InvalidRequest"
+            "$ref": "#/components/responses/Error"
           },
           "401": {
             "$ref": "#/components/responses/Error"
@@ -26366,10 +27047,33 @@
                       "$ref": "#/components/schemas/TestWrite"
                     }
                   ]
+                },
+                "example": {
+                  "a": "acc_A",
+                  "b": "acc_B",
+                  "subjectA": "acc_A",
+                  "subjectB": "acc_B",
+                  "kind": "referral",
+                  "source": "referral_tool",
+                  "createdAt": "2026-12-20T10:00:00Z",
+                  "expiresAt": null,
+                  "created": true
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -26392,7 +27096,8 @@
             "$ref": "#/components/responses/Error"
           },
           "503": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time; retry after Retry-After (2 seconds) with backoff."
           }
         },
         "security": [
@@ -26450,6 +27155,9 @@
             "label": "curl",
             "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/profiles/<subject>/relations/<name>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"target\":\"person:acc_A\",\"source\":\"referral_tool\"}'"
           }
+        ],
+        "x-sdk-aliases": [
+          "putProfileRelation"
         ]
       }
     },
@@ -26616,6 +27324,9 @@
             "label": "curl",
             "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/standing-queries\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
+        ],
+        "x-sdk-aliases": [
+          "listStandingQueries"
         ]
       }
     },
@@ -26798,6 +27509,9 @@
             "label": "curl",
             "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/standing-queries/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
+        ],
+        "x-sdk-aliases": [
+          "getStandingQuery"
         ]
       },
       "put": {
@@ -27005,6 +27719,9 @@
             "label": "curl",
             "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/profiles/<subject>/standing-queries/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"query\":\"red wool coat\",\"filters\":{\"category\":\"Women > Coats\",\"brand\":[\"Acme\"],\"size\":[\"M\"],\"price_max\":200,\"currency\":\"USD\"},\"alerts\":\"daily\"}'"
           }
+        ],
+        "x-sdk-aliases": [
+          "putStandingQuery"
         ]
       },
       "delete": {
@@ -27167,6 +27884,9 @@
             "label": "curl",
             "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/profiles/<subject>/standing-queries/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
+        ],
+        "x-sdk-aliases": [
+          "deleteStandingQuery"
         ]
       }
     },
@@ -29461,6 +30181,9 @@
             "label": "curl",
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/refunds\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"orderId\":\"o9\",\"amount\":\"5.00\",\"reason\":\"damaged\",\"refundId\":\"rf-o9-1\"}'"
           }
+        ],
+        "x-sdk-aliases": [
+          "createRefund"
         ]
       },
       "get": {
@@ -29613,6 +30336,9 @@
             "label": "curl",
             "source": "curl -s \"https://edge.bivrotha.com/v1/refunds\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
+        ],
+        "x-sdk-aliases": [
+          "listRefunds"
         ]
       }
     },
@@ -29758,6 +30484,9 @@
             "label": "curl",
             "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/refunds/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
+        ],
+        "x-sdk-aliases": [
+          "deleteRefund"
         ]
       }
     },
@@ -39468,7 +40197,9 @@
               "fixture_not_found",
               "invalid_profile_fixture",
               "cursor_expired",
-              "reserved_event_name"
+              "reserved_event_name",
+              "invalid_standing_query",
+              "standing_query_limit"
             ],
             "x-code-table": [
               {
@@ -40170,6 +40901,16 @@
                 "code": "identity_token_required",
                 "status": 401,
                 "meaning": "The property accepts a browser `accountId` only with the identity provider's token (`X-Bivrotha-Identity`)."
+              },
+              {
+                "code": "invalid_standing_query",
+                "status": 422,
+                "meaning": "The standing query names neither a text nor a filter, or breaks a rule of its filters (a price bound needs a currency, `price_min` must not exceed `price_max`)."
+              },
+              {
+                "code": "standing_query_limit",
+                "status": 422,
+                "meaning": "The person already holds the most standing queries (200), or the organisation is at its plan's `standing_queries`."
               }
             ],
             "description": "Stable machine code. `anyOf` lists every code of this host; any other string is a code added later.",
@@ -40316,7 +41057,9 @@
                   "identity_mismatch",
                   "identity_token_required",
                   "event_pending",
-                  "reserved_event_name"
+                  "reserved_event_name",
+                  "invalid_standing_query",
+                  "standing_query_limit"
                 ]
               },
               {
@@ -41529,7 +42272,11 @@
               "list",
               "unique",
               "subject_in_parties",
-              "rate_limited"
+              "rate_limited",
+              "identity_token",
+              "identity_match",
+              "reserved_trait",
+              "group_id_conflict"
             ]
           },
           {
@@ -51603,6 +52350,7 @@
               "complements",
               "query_match",
               "saved_search",
+              "next_best",
               "popular_elsewhere"
             ],
             "x-enum-descriptions": [
@@ -51638,6 +52386,7 @@
               "Goes with {item}",
               "Related to your search",
               "New for your saved search",
+              "People like you who did this reached the goal more often",
               "Popular elsewhere"
             ],
             "type": "string"
@@ -51799,7 +52548,9 @@
               "upcoming",
               "upcoming_for_you",
               "visually_similar",
+              "complements",
               "saved_search_matches",
+              "next_best",
               "for_query"
             ],
             "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed. from_followed lists new items (last 30 days) from the owners in the subject's followed_owners, newest first; it needs the recommendations purpose and a followed owner, else the fallbacks answer. ending_soon lists items whose availableUntil is within the next 72 hours (filters.endsWithinHours, 1-720, changes the window), the soonest end first (reason ending_soon); it reads the catalog only, so it needs no consent and a person's taste only orders items that end at the same time. upcoming lists items whose availableFrom is still ahead, within filters.startsWithinHours (default 168), the soonest opening first (reason upcoming); upcoming_for_you does the same ordered by the person's taste and followed owners. An upcoming item is returned by these two strategies only; every other strategy holds it back until it opens. visually_similar (reason visually_similar) ranks the items whose vector is closest to the anchor's (itemId, else seenIds) in one of the catalog's declared vector spaces, or to request.vector: a vector of the space, or a phrase for a computed space (search by photo, search by words); it is not personal and needs no consent. A catalog that does not declare the space, or an anchor without a vector, answers as similar with fallback no_vector. for_query (aliases query, zero_result) is what a request with query and no candidates reports: the catalog rows matching the text, widened by the taxonomy of the best matches (reason query_match); named in the request and with no match at all, the non-personal fallback chain answers with fallback no_match. saved_search_matches (personal) returns the items that matched one of the subject's saved searches (standing queries) after `since` (default 14 days), newest first (reason saved_search); the response's nextSince is what to send as `since` next time. With no consent or no saved search the fallbacks answer (no_consent, cold_start); a person whose saved searches matched nothing new gets an empty list."
@@ -54451,7 +55202,11 @@
               "list",
               "unique",
               "subject_in_parties",
-              "rate_limited"
+              "rate_limited",
+              "identity_token",
+              "identity_match",
+              "reserved_trait",
+              "group_id_conflict"
             ]
           },
           {
