@@ -2389,10 +2389,11 @@
           "bearer"
         ],
         "x-rate-limit": {
-          "scope": "subject",
-          "perHour": 10,
-          "burst": 10,
-          "counter": "consent_self"
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live",
+          "perSubjectPerHour": 10
         },
         "x-meter": "none",
         "x-since": "2026-12-19",
@@ -2441,12 +2442,39 @@
                       "$ref": "#/components/schemas/TestWrite"
                     }
                   ]
+                },
+                "example": {
+                  "status": "accepted",
+                  "subject": "dev-1",
+                  "scopes": {
+                    "analytics": true,
+                    "personalization": true,
+                    "advertising": false
+                  },
+                  "changeId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e55",
+                  "verified": "no",
+                  "limits": [
+                    "not usable for network_* purposes"
+                  ],
+                  "docs": "https://bivrotha.com/docs/consent/verified-receipts"
                 }
               }
             },
             "headers": {
               "Bivrotha-Test": {
                 "$ref": "#/components/headers/BivrothaTest"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
               },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
@@ -2548,10 +2576,11 @@
           "bearer"
         ],
         "x-rate-limit": {
-          "scope": "subject",
-          "perHour": 10,
-          "burst": 10,
-          "counter": "consent_self"
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live",
+          "perSubjectPerHour": 10
         },
         "x-meter": "none",
         "x-since": "2026-12-19",
@@ -2596,12 +2625,33 @@
                       "$ref": "#/components/schemas/TestWrite"
                     }
                   ]
+                },
+                "example": {
+                  "status": "accepted",
+                  "subject": "dev-1",
+                  "scopes": {
+                    "analytics": false
+                  },
+                  "changeId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e56",
+                  "verified": "no"
                 }
               }
             },
             "headers": {
               "Bivrotha-Test": {
                 "$ref": "#/components/headers/BivrothaTest"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
               },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
@@ -4526,6 +4576,213 @@
         ]
       }
     },
+    "/v1/destinations/functions/preview": {
+      "post": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "previewDestinationFunction",
+        "summary": "Run a destination function on a sample event and show the request it builds, nothing saved or sent",
+        "description": "Body `{function: {source, allowedHosts}, event?, config?, consentPurpose?}`; no destination has to exist (IN-96). Answers as `POST /destinations/{id}/preview`: `requests` with every secret value masked as `***`, or `skipped` when the function returned `null`. 400 when the source does not compile; 422 when the function throws or builds a request that is refused (a host outside `allowedHosts`, a denied header); 503 while the engine cannot be reached.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "function"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "function": {
+                    "type": "object",
+                    "required": [
+                      "source",
+                      "allowedHosts"
+                    ],
+                    "properties": {
+                      "source": {
+                        "type": "string",
+                        "description": "JavaScript that defines `request(event, context)`."
+                      },
+                      "allowedHosts": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "The only hosts the built request may reach (https)."
+                      }
+                    }
+                  },
+                  "event": {
+                    "type": "object",
+                    "required": [
+                      "name"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "attributes": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "context": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "subject": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "config": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": [
+                        "string",
+                        "number",
+                        "boolean"
+                      ]
+                    },
+                    "description": "Config as a destination holds it; the secrets in it are masked in the answer."
+                  },
+                  "consentPurpose": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "function": {
+                  "source": "function request(e, c) { return {method:'POST', url:'https://api.vendor.example/v1/events', headers:{authorization:'Bearer {{ secret.API_KEY }}'}, body:{n:e.name}} }",
+                  "allowedHosts": [
+                    "api.vendor.example"
+                  ]
+                },
+                "event": {
+                  "name": "order_completed",
+                  "attributes": {
+                    "total": 12.3
+                  }
+                },
+                "config": {
+                  "API_KEY": "k"
+                },
+                "consentPurpose": "analytics"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The preview",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationPreview"
+                },
+                "example": {
+                  "requests": [
+                    {
+                      "method": "POST",
+                      "url": "https://api.vendor.example/v1/events",
+                      "headers": {
+                        "authorization": "***",
+                        "content-type": "application/json"
+                      },
+                      "body": {
+                        "n": "order_completed"
+                      }
+                    }
+                  ],
+                  "warnings": [],
+                  "skipped": null
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ],
+          "503": [
+            "engine_unavailable"
+          ]
+        },
+        "x-sdk-name": "destinations.previewFunction",
+        "x-sdk-aliases": [
+          "previewDestinationFunction"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/functions/preview\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"function\":{\"source\":\"function request(e){return null}\",\"allowedHosts\":[\"api.vendor.example\"]}}'"
+          }
+        ]
+      }
+    },
     "/v1/destinations/{id}": {
       "put": {
         "tags": [
@@ -5406,6 +5663,11 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DestinationSyncJob"
+                },
+                "example": {
+                  "jobId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                  "bindingId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e33",
+                  "total": 4210
                 }
               }
             },
@@ -6091,6 +6353,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DestinationJob"
+                },
+                "example": {
+                  "jobId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                  "kind": "replay",
+                  "status": "running",
+                  "from": "2026-12-01T00:00:00Z",
+                  "to": "2026-12-02T00:00:00Z",
+                  "options": {
+                    "status": [
+                      "failed"
+                    ]
+                  },
+                  "total": null,
+                  "enqueued": 120,
+                  "sent": 80,
+                  "failed": 3,
+                  "retrying": 1,
+                  "skipped": 0,
+                  "startedAt": "2026-12-19T10:00:00Z",
+                  "createdAt": "2026-12-19T10:00:00Z",
+                  "replayId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22"
                 }
               }
             },
@@ -6371,6 +6654,11 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DestinationOAuthStart"
+              },
+              "example": {
+                "redirectUri": "https://app.example.com/oauth/destinations/callback",
+                "redirectAfter": "/integrations",
+                "userId": "usr_1"
               }
             }
           }
@@ -6631,6 +6919,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DestinationReplayDryRun"
+                },
+                "example": {
+                  "dryRun": true,
+                  "wouldEnqueue": 120,
+                  "sample": [
+                    {
+                      "eventId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e44",
+                      "eventName": "order_completed",
+                      "occurredAt": "2026-12-01T09:00:00Z"
+                    }
+                  ]
                 }
               }
             },
@@ -6849,6 +7148,31 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "replays": [
+                    {
+                      "jobId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                      "kind": "replay",
+                      "status": "running",
+                      "from": "2026-12-01T00:00:00Z",
+                      "to": "2026-12-02T00:00:00Z",
+                      "options": {
+                        "status": [
+                          "failed"
+                        ]
+                      },
+                      "total": null,
+                      "enqueued": 120,
+                      "sent": 80,
+                      "failed": 3,
+                      "retrying": 1,
+                      "skipped": 0,
+                      "startedAt": "2026-12-19T10:00:00Z",
+                      "createdAt": "2026-12-19T10:00:00Z",
+                      "replayId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22"
+                    }
+                  ]
                 }
               }
             },
@@ -6942,6 +7266,27 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DestinationJob"
+                },
+                "example": {
+                  "jobId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                  "kind": "replay",
+                  "status": "running",
+                  "from": "2026-12-01T00:00:00Z",
+                  "to": "2026-12-02T00:00:00Z",
+                  "options": {
+                    "status": [
+                      "failed"
+                    ]
+                  },
+                  "total": null,
+                  "enqueued": 120,
+                  "sent": 80,
+                  "failed": 3,
+                  "retrying": 1,
+                  "skipped": 0,
+                  "startedAt": "2026-12-19T10:00:00Z",
+                  "createdAt": "2026-12-19T10:00:00Z",
+                  "replayId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22"
                 }
               }
             },
@@ -7519,6 +7864,15 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "jobs": [
+                    {
+                      "jobId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                      "bindingId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e33",
+                      "total": 4210
+                    }
+                  ]
                 }
               }
             },
@@ -10160,6 +10514,10 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/GroupProposalDecision"
+              },
+              "example": {
+                "action": "accept",
+                "groupId": "household:7d9f3a523b0e"
               }
             }
           }
@@ -10895,6 +11253,22 @@
                     "audienceProperty": "7c1f2e9a-3b5d-4f60-8a12-9d3e4b5c6a70"
                   }
                 }
+              },
+              "example": {
+                "subject": "anon_8f2c1d",
+                "audience": "https://shop.example.com",
+                "tcf_purposes": [
+                  true,
+                  true,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false,
+                  false
+                ]
               }
             }
           }
@@ -12491,6 +12865,12 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/DestinationOAuthCallback"
+              },
+              "example": {
+                "code": "4/0AbCd",
+                "state": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10.Wm1dOQ",
+                "tenantId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "userId": "usr_1"
               }
             }
           }
@@ -18539,6 +18919,24 @@
                     ]
                   }
                 }
+              },
+              "example": {
+                "subject": "anon_42",
+                "purpose": "personalization",
+                "dedupe": true,
+                "requests": [
+                  {
+                    "slot": "home",
+                    "catalog": "shop",
+                    "strategy": "trending",
+                    "limit": 6
+                  },
+                  {
+                    "catalog": "shop",
+                    "strategy": "for_you",
+                    "limit": 6
+                  }
+                ]
               }
             }
           }
@@ -18550,6 +18948,32 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/RecommendBatchResponse"
+                },
+                "example": {
+                  "personalized": false,
+                  "results": [
+                    {
+                      "recId": "rec_01",
+                      "slot": "home",
+                      "catalog": "shop",
+                      "strategy": "trending",
+                      "personalized": false,
+                      "items": [
+                        {
+                          "id": "sku-1042",
+                          "itemId": "sku-1042",
+                          "score": 0.74,
+                          "reason": {
+                            "code": "trending",
+                            "text": "Popular right now"
+                          },
+                          "source": "first_party",
+                          "asOf": "2026-12-19T10:00:00Z",
+                          "relevance": 0.74
+                        }
+                      ]
+                    }
+                  ]
                 }
               }
             },
@@ -21446,6 +21870,38 @@
                   "requestId": "0193f0c2-…"
                 }
               }
+            },
+            "example": {
+              "accepted": 2,
+              "quarantined": 0,
+              "rejected": 0,
+              "duplicate": 0,
+              "test": 0,
+              "valid": 0,
+              "anonymous": 0,
+              "sampled": 0,
+              "overBudget": 0,
+              "dryRun": false,
+              "policyVersion": 0,
+              "replayed": false,
+              "warnings": [],
+              "events": [
+                {
+                  "index": 0,
+                  "line": 1,
+                  "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e66",
+                  "status": "accepted"
+                },
+                {
+                  "index": 1,
+                  "line": 3,
+                  "id": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e67",
+                  "status": "accepted"
+                }
+              ],
+              "requestId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e68",
+              "importId": "run-2026-12-17",
+              "effects": "all"
             }
           }
         }
@@ -25551,7 +26007,8 @@
           "connectedAt",
           "scopes",
           "expiresAt",
-          "mode"
+          "mode",
+          "hasClient"
         ],
         "properties": {
           "connected": {
@@ -25592,6 +26049,10 @@
               null
             ],
             "description": "hosted: connected with the operator's client; own_client: the destination's `client_id` and `client_secret`; static_token: a pasted `access_token`, never refreshed."
+          },
+          "hasClient": {
+            "type": "boolean",
+            "description": "The destination carries a client of its own (`client_id` and `client_secret`)."
           }
         }
       },
@@ -28372,7 +28833,21 @@
               "aspect_entity_list",
               "aspect_entity_from_id",
               "aspect_range_from_number",
-              "aspect_explicit_consent_missing"
+              "aspect_explicit_consent_missing",
+              "invalid_value",
+              "length_1_256",
+              "kind_pattern",
+              "control_chars",
+              "key_chars",
+              "key_length",
+              "range_20_3000",
+              "rate_limit",
+              "truncated",
+              "skew_ignored",
+              "max_length_256",
+              "slot_surfaces",
+              "pattern",
+              "conflict"
             ]
           },
           {
@@ -28399,6 +28874,21 @@
             "type": "string",
             "title": "one_of_with_<field>",
             "pattern": "^one_of_with_[A-Za-z]+$"
+          },
+          {
+            "type": "string",
+            "title": "max_bytes_<n>",
+            "pattern": "^max_bytes_[0-9]+$"
+          },
+          {
+            "type": "string",
+            "title": "invalid_format:<format>",
+            "pattern": "^invalid_format:[a-z0-9_]+$"
+          },
+          {
+            "type": "string",
+            "title": "url_param_stripped:<name>",
+            "pattern": "^url_param_stripped:.+$"
           }
         ]
       },
@@ -35663,7 +36153,21 @@
               "aspect_entity_list",
               "aspect_entity_from_id",
               "aspect_range_from_number",
-              "aspect_explicit_consent_missing"
+              "aspect_explicit_consent_missing",
+              "invalid_value",
+              "length_1_256",
+              "kind_pattern",
+              "control_chars",
+              "key_chars",
+              "key_length",
+              "range_20_3000",
+              "rate_limit",
+              "truncated",
+              "skew_ignored",
+              "max_length_256",
+              "slot_surfaces",
+              "pattern",
+              "conflict"
             ]
           },
           {
@@ -35700,6 +36204,21 @@
             "type": "string",
             "title": "one_of_with_<field>",
             "pattern": "^one_of_with_[A-Za-z]+$"
+          },
+          {
+            "type": "string",
+            "title": "max_bytes_<n>",
+            "pattern": "^max_bytes_[0-9]+$"
+          },
+          {
+            "type": "string",
+            "title": "invalid_format:<format>",
+            "pattern": "^invalid_format:[a-z0-9_]+$"
+          },
+          {
+            "type": "string",
+            "title": "url_param_stripped:<name>",
+            "pattern": "^url_param_stripped:.+$"
           }
         ]
       },
