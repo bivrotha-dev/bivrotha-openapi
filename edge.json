@@ -1437,6 +1437,149 @@
           ]
         },
         "x-since": "2026-12-01",
+        "x-meter": "none",
+        "description": {
+          "$append": "A generic source can set `challenge.header` and `challenge.field` in its mapping: send `?source=<sourceKey>` and the answer is `{<field>: <value of that request header>}`."
+        }
+      }
+    },
+    "/v1/connectors/{name}/test": {
+      "post": {
+        "tags": [
+          "ingest"
+        ],
+        "operationId": "testConnectorSource",
+        "summary": "Dry run of a connector source: what a sample request would become, without queueing or counting it",
+        "description": "Service route behind POST /api/v1/connectors/{connector}/{sourceKey}/test on the management host; it is answered only with the control-plane token and only for a source of the tenant named in `X-Bivrotha-Tenant` (another tenant's source answers 404 like an unknown one). It runs the source's signature check (when `checkSignature` is true), the mapping and the envelope check, and returns the events that would be accepted, or the first refusal with its code. Nothing is queued and no counter moves. Answers 501 `not_configured` where the route is not enabled.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The connector's catalog id."
+          },
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectorTestRequest"
+              },
+              "example": {
+                "sourceKey": "orders-form",
+                "body": "type=signup&user=u1",
+                "contentType": "application/x-www-form-urlencoded"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The outcome of the dry run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorTestResult"
+                },
+                "example": {
+                  "wouldAccept": true,
+                  "events": [
+                    {
+                      "eventName": "signup",
+                      "subject": "generic:u1",
+                      "occurredAt": "2026-12-19T10:00:00Z",
+                      "purposes": [
+                        "PURPOSE_ANALYTICS"
+                      ],
+                      "attributes": {
+                        "source": "generic"
+                      },
+                      "identifierKinds": []
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found",
+            "unknown_connector"
+          ],
+          "413": [
+            "too_large"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "501": [
+            "not_configured"
+          ],
+          "503": [
+            "resolver"
+          ]
+        },
+        "x-since": "2026-12-19",
         "x-meter": "none"
       }
     },
@@ -14751,6 +14894,11 @@
           "content": {
             "type": "string",
             "maxLength": 256
+          },
+          "community": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The community (a chat server, a group) the person arrived from, taken from a ?community= link parameter. The first one seen becomes the profile trait first_community_id."
           }
         },
         "additionalProperties": false,
@@ -15111,6 +15259,157 @@
           "verification": {
             "type": "string",
             "description": "The challenge value the source sent, echoed back."
+          }
+        }
+      },
+      "ConnectorTestEvent": {
+        "type": "object",
+        "required": [
+          "eventName",
+          "subject",
+          "occurredAt",
+          "purposes",
+          "attributes",
+          "identifierKinds"
+        ],
+        "properties": {
+          "eventName": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string",
+            "description": "The subject the event is stored under."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "purposes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attributes": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "identifierKinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Kinds of identifiers the event carries (never their values)."
+          }
+        }
+      },
+      "ConnectorTestRefusal": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "bad_signature",
+              "stale_timestamp",
+              "unmapped_type",
+              "bad_payload",
+              "invalid_envelope",
+              "ignored"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "rule": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
+      "ConnectorTestRequest": {
+        "type": "object",
+        "required": [
+          "sourceKey",
+          "body"
+        ],
+        "properties": {
+          "sourceKey": {
+            "type": "string",
+            "description": "The source to test, as in the webhook URL's `?source=`."
+          },
+          "body": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "A JSON body, sent as its JSON text."
+              }
+            ],
+            "description": "The raw request body as a string (needed for form bodies and for signature checks), or a JSON object."
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Request headers the connector reads (signature, event type, timestamp)."
+          },
+          "contentType": {
+            "type": "string",
+            "description": "The Content-Type; application/json for an object body when omitted."
+          },
+          "checkSignature": {
+            "type": "boolean",
+            "default": false,
+            "description": "Also verify the signature headers against the source's secret."
+          },
+          "mapping": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Try an unsaved mapping instead of the saved one; nothing is stored."
+          }
+        }
+      },
+      "ConnectorTestResult": {
+        "type": "object",
+        "required": [
+          "wouldAccept",
+          "events"
+        ],
+        "properties": {
+          "wouldAccept": {
+            "type": "boolean"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConnectorTestEvent"
+            }
+          },
+          "refusal": {
+            "$ref": "#/components/schemas/ConnectorTestRefusal"
           }
         }
       },
