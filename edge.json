@@ -770,6 +770,539 @@
         "x-since": "2026-12-19"
       }
     },
+    "/v1/audiences/{id}/members/{subject}": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "getAudienceMember",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/rid"
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "description": "The group to read membership for. Required for an audience that is evaluated per group (`parameter: group`), refused for an ordinary one. A group-bound token reads its own group only.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/deadlineMs"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Membership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "subject",
+                    "member",
+                    "enteredAt"
+                  ],
+                  "properties": {
+                    "subject": {
+                      "type": "string",
+                      "description": "The identifier the call named."
+                    },
+                    "member": {
+                      "type": "boolean"
+                    },
+                    "enteredAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time",
+                      "description": "When the person entered the audience (the earliest entry of any of their keys); null for a non-member."
+                    },
+                    "since": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time",
+                      "deprecated": true,
+                      "description": "Deprecated copy of `enteredAt`, kept until 2027-12-31."
+                    },
+                    "group": {
+                      "type": "string",
+                      "description": "The group asked about, echoed; absent for an ordinary audience."
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "enum": [
+                        "deadline"
+                      ],
+                      "description": "Present, with `personalized` false, when the call carried timeoutMs and the engine did not answer in time. The answer is the empty shape of the route, not a result; header X-Bivrotha-Fallback: deadline says the same."
+                    },
+                    "personalized": {
+                      "type": "boolean",
+                      "description": "False on a deadline answer. Also false on an answer served at a `non_personal` spend cap (`reason` says so)."
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "spend_cap"
+                      ],
+                      "description": "Present, with `personalized` false, when the organization's spend cap is reached and its `onCap` is `non_personal`: the call read no profile, answers the empty or non-personal shape of the route and is not counted as a lookup. Absent otherwise. With `block_reads` the same call is `429 quota_exceeded` with `scope: spend_cap`."
+                    }
+                  }
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "member": true,
+                  "enteredAt": "2026-12-17T10:00:03Z",
+                  "since": "2026-12-17T10:00:03Z"
+                }
+              }
+            },
+            "headers": {
+              "Bivrotha-Test": {
+                "$ref": "#/components/headers/BivrothaTest"
+              },
+              "Bivrotha-Quota-Limit": {
+                "$ref": "#/components/headers/Bivrotha-Quota-Limit"
+              },
+              "Bivrotha-Quota-Remaining": {
+                "$ref": "#/components/headers/Bivrotha-Quota-Remaining"
+              },
+              "Bivrotha-Quota-Reset": {
+                "$ref": "#/components/headers/Bivrotha-Quota-Reset"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Server-Timing": {
+                "$ref": "#/components/headers/ServerTiming"
+              },
+              "X-Bivrotha-Fallback": {
+                "$ref": "#/components/headers/BivrothaFallback"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error",
+            "description": "`not_parameterised` (field `query.group`): the audience is not per group and the call named one. `invalid_request`: the group is empty of characters, longer than 128 or holds a control character."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error",
+            "description": "Missing, unknown or wrong credentials; `error` says which."
+          },
+          "403": {
+            "$ref": "#/components/responses/Error",
+            "description": "`policy_denied`: the person has not granted the audience's purpose. `server_only` (a public key named a person other than the current visitor), or a visitor token problem."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "`audience_not_found`: no audience with this id exists in the organization. `tombstoned`: the subject was erased."
+          },
+          "422": {
+            "$ref": "#/components/responses/Error",
+            "description": "`group_required` (field `query.group`): the audience is evaluated per group and the call named none."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "lookup"
+        },
+        "x-error-codes": {
+          "400": [
+            "not_parameterised",
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "policy_denied",
+            "server_only"
+          ],
+          "404": [
+            "audience_not_found",
+            "tombstoned"
+          ],
+          "422": [
+            "group_required"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable"
+          ]
+        },
+        "x-sdk-name": "audiences.member",
+        "x-sdk-aliases": [
+          "getAudienceMember"
+        ],
+        "description": "Side effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Property: $BV_PROPERTY` with `X-Bivrotha-Secret`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key` plus the visitor token) for the current visitor only; a public key naming anyone else is `403 server_only`.\n\nWhat each answer means: `200` with `member: false` and `enteredAt: null` is a person who is not in a real audience; `403 policy_denied` is a person who has not granted the audience's purpose (nothing is said about membership); `404 audience_not_found` is an id that names no audience of the organization. `subject` is any identifier of the person (account:, anon:, email:, contact:, ext:): every key of the person is read and the earliest entry wins. `since` is the deprecated copy of `enteredAt`, kept until 2027-12-31. Counts one lookup.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/audiences/<id>/members/<subject>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ],
+        "x-since": "2026-12-20",
+        "x-meter": "activation_calls",
+        "x-meter-units": 1,
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        },
+        "summary": "Is this person in the audience, and since when"
+      }
+    },
+    "/v1/audiences/{id}/members:check": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "checkAudienceMembers",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Members of the audience among the subjects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "audienceId",
+                    "checked",
+                    "members",
+                    "denied"
+                  ],
+                  "properties": {
+                    "audienceId": {
+                      "type": "string"
+                    },
+                    "checked": {
+                      "type": "integer",
+                      "description": "The number of subjects sent."
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "subject",
+                          "enteredAt"
+                        ],
+                        "properties": {
+                          "subject": {
+                            "type": "string",
+                            "description": "The identifier as sent."
+                          },
+                          "enteredAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "denied": {
+                      "type": "integer",
+                      "description": "Members who have not granted the audience's purpose; they are not listed."
+                    }
+                  }
+                },
+                "example": {
+                  "audienceId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                  "checked": 3,
+                  "members": [
+                    {
+                      "subject": "account:u_1",
+                      "enteredAt": "2026-12-17T10:00:03Z"
+                    }
+                  ],
+                  "denied": 0
+                }
+              }
+            },
+            "headers": {
+              "Bivrotha-Test": {
+                "$ref": "#/components/headers/BivrothaTest"
+              },
+              "Bivrotha-Quota-Limit": {
+                "$ref": "#/components/headers/Bivrotha-Quota-Limit"
+              },
+              "Bivrotha-Quota-Remaining": {
+                "$ref": "#/components/headers/Bivrotha-Quota-Remaining"
+              },
+              "Bivrotha-Quota-Reset": {
+                "$ref": "#/components/headers/Bivrotha-Quota-Reset"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Server-Timing": {
+                "$ref": "#/components/headers/ServerTiming"
+              },
+              "X-Bivrotha-Fallback": {
+                "$ref": "#/components/headers/BivrothaFallback"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error",
+            "description": "`invalid_request` (field `subjects`): none, more than 1,000, or an identifier outside 1 to 256 characters."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error",
+            "description": "Missing, unknown or wrong credentials; `error` says which."
+          },
+          "403": {
+            "$ref": "#/components/responses/Error",
+            "description": "`server_only`: a public key cannot run a bulk check."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "`audience_not_found`: no audience with this id exists in the organization."
+          },
+          "422": {
+            "$ref": "#/components/responses/Error",
+            "description": "`parameterised_unsupported`: the audience is evaluated per group."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "lookup"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only"
+          ],
+          "404": [
+            "audience_not_found"
+          ],
+          "422": [
+            "parameterised_unsupported"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable"
+          ]
+        },
+        "x-sdk-name": "audiences.checkMembers",
+        "x-sdk-aliases": [
+          "checkAudienceMembers"
+        ],
+        "description": "Side effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`) or an OAuth access token; a public key is `403 server_only`.\n\nSend up to 1,000 identifiers (`subjects`, each 1 to 256 characters; more or none is `400 invalid_request` naming `subjects`). The answer lists the ones that are members, with `enteredAt`; a subject that is not listed is not a member. `denied` counts the members who have not granted the audience's purpose: they are not listed. `checked` is the number of distinct subjects sent (one sent twice counts once). An unknown audience is `404 audience_not_found`; an audience evaluated per group is `422 parameterised_unsupported` (read it one person at a time with `?group=`). It counts one lookup per 100 subjects, rounded up (500 subjects count 5); GET /v1/limits `membershipCheckMax` is 1,000. The quota is checked once per call, before it runs, not per unit: a call that starts under the cap may take the count past it, and the next call is then refused. The engine writes one audit entry for the call, with the counts.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/audiences/<id>/members:check\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subjects\":[\"account:u_1\",\"anon:anon_42\"]}'"
+          }
+        ],
+        "x-since": "2026-12-20",
+        "x-meter": "activation_calls",
+        "x-meter-units": "per_100_subjects",
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        },
+        "summary": "Check many subjects against one audience",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "subjects"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "subjects": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "description": "Identifiers to check, as the single read takes them."
+                  }
+                }
+              },
+              "example": {
+                "subjects": [
+                  "account:u_1",
+                  "anon:anon_42"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/batch": {
       "post": {
         "tags": [
@@ -19116,6 +19649,10 @@
                           "enrolKey": {
                             "type": "string",
                             "description": "Only on a message of a journey that keys its enrolments (`entry.enrolKey`): the value that names the object the message is about, for example the id of a saved item. A person with several enrolments of one journey gets one message per key."
+                          },
+                          "test": {
+                            "type": "boolean",
+                            "description": "Only `true`, and only on a message made by a journey test send (`POST /journeys/{id}/test-send`): the app can badge it. A message of a real send has no `test` field."
                           }
                         },
                         "required": [
@@ -23724,6 +24261,27 @@
                       "type": "boolean",
                       "description": "False on a deadline answer. Also false on an answer served at a `non_personal` spend cap (`reason` says so)."
                     },
+                    "subject": {
+                      "type": "string",
+                      "description": "The identifier the call named."
+                    },
+                    "enteredAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time",
+                      "description": "When the person entered the audience (the earliest entry of any of their keys); null for a non-member."
+                    },
+                    "since": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time",
+                      "deprecated": true,
+                      "description": "Deprecated copy of `enteredAt`, kept until 2027-12-31."
+                    },
                     "reason": {
                       "type": "string",
                       "enum": [
@@ -23782,6 +24340,14 @@
             "$ref": "#/components/responses/Error",
             "description": "Missing, unknown or wrong credentials; `error` says which."
           },
+          "403": {
+            "$ref": "#/components/responses/Error",
+            "description": "`policy_denied`, `server_only`: as on the successor route."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "`audience_not_found`, `tombstoned`: as on the successor route."
+          },
           "422": {
             "$ref": "#/components/responses/Error",
             "description": "`group_required` (field `query.group`): the audience is evaluated per group and the call named none."
@@ -23829,6 +24395,14 @@
             "bad_secret",
             "bad_token"
           ],
+          "403": [
+            "policy_denied",
+            "server_only"
+          ],
+          "404": [
+            "audience_not_found",
+            "tombstoned"
+          ],
           "422": [
             "group_required"
           ],
@@ -23846,7 +24420,7 @@
         "x-sdk-aliases": [
           "getMembership"
         ],
-        "description": "Side effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `not_parameterised`, `invalid_request`, `group_required`; a 429 `rate_limited` carries `retryAfter`.",
+        "description": "Side effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `not_parameterised`, `invalid_request`, `group_required`; a 429 `rate_limited` carries `retryAfter`. Deprecated: answers the same body as GET /v1/audiences/{id}/members/{subject} with `Deprecation: true`, `Sunset: 2027-12-31` and `Link: </v1/audiences/{id}/members/{subject}>; rel=\"successor-version\"` headers. `since` is the deprecated copy of `enteredAt`.",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -23857,6 +24431,8 @@
         "x-since": "2026-12-01",
         "x-meter": "activation_calls",
         "x-meter-units": 1,
+        "deprecated": true,
+        "summary": "Deprecated: use GET /v1/audiences/{id}/members/{subject}",
         "x-error-bodies": {
           "429": {
             "quota_exceeded": {
@@ -31670,7 +32246,123 @@
               "schema_rejected",
               "pii_blocked"
             ],
+            "x-codes": [
+              "erase_rate_limited",
+              "tombstoned",
+              "app_not_allowed",
+              "invalid_envelope",
+              "invalid_request",
+              "bad_batch",
+              "too_deep",
+              "bad_body",
+              "schema_rejected",
+              "pii_blocked",
+              "bad_compat_payload",
+              "bad_payload",
+              "invalid_payload",
+              "bad_request",
+              "invalid_token",
+              "missing_key",
+              "unknown_key",
+              "bad_secret",
+              "bad_token",
+              "visitor_token_required",
+              "bad_signature",
+              "unauthorized",
+              "origin_not_allowed",
+              "secret_key_in_browser",
+              "server_only",
+              "policy_denied",
+              "visitor_token_invalid",
+              "ip_not_allowed",
+              "insufficient_scope",
+              "network_not_enabled",
+              "handoff_disabled",
+              "consent_required",
+              "not_found",
+              "unknown_property",
+              "unknown_connector",
+              "unknown_adapter",
+              "unknown_slot",
+              "method_not_allowed",
+              "replay",
+              "expired",
+              "too_large",
+              "wrong_region",
+              "rate_limited",
+              "quota_exceeded",
+              "network_daily_limit",
+              "profile_error",
+              "internal",
+              "config",
+              "no_streaming",
+              "not_configured",
+              "engine_unavailable",
+              "queue_unavailable",
+              "store_unavailable",
+              "flags_unavailable",
+              "issuer_unavailable",
+              "auth_unavailable",
+              "profile_unavailable",
+              "lookalike_unavailable",
+              "recommend_unavailable",
+              "signals_unavailable",
+              "config_unavailable",
+              "resolver",
+              "unavailable",
+              "edge_unreachable",
+              "nothing_to_revoke",
+              "nothing_to_record",
+              "erase_incomplete",
+              "not_available",
+              "ambiguous_purpose",
+              "stale_receipt",
+              "unknown_kid",
+              "model_not_found",
+              "app_not_registered",
+              "app_token_invalid",
+              "app_token_required",
+              "attestation_invalid",
+              "audience_unknown",
+              "event_not_allowed",
+              "handoff_scope",
+              "idempotency_in_progress",
+              "idempotency_key_reused",
+              "reserved_subject_prefix",
+              "source_paused",
+              "url_too_long",
+              "visitor_token_revoked",
+              "wait_too_many",
+              "unknown_change",
+              "invalid_preferences",
+              "not_same_org",
+              "invalid_state",
+              "oauth_exchange_failed",
+              "oauth_no_refresh_token",
+              "oauth_client_missing",
+              "oauth_not_supported",
+              "proposal_not_found",
+              "proposal_decided",
+              "proposal_stale",
+              "group_kind_mismatch",
+              "slot_surface",
+              "server_only_scope",
+              "signature_mismatch",
+              "signature_missing",
+              "simulate_not_allowed",
+              "timestamp_skew"
+            ],
             "x-code-table": [
+              {
+                "code": "audience_not_found",
+                "status": 404,
+                "meaning": "No audience with this id exists in the organization. A mistyped id answers this, not `member: false`."
+              },
+              {
+                "code": "parameterised_unsupported",
+                "status": 422,
+                "meaning": "A bulk membership check named an audience that is evaluated per group. Read it one person at a time with `?group=`."
+              },
               {
                 "code": "erase_rate_limited",
                 "status": 429,
@@ -31974,7 +32666,7 @@
               {
                 "code": "unknown_connector",
                 "status": 404,
-                "meaning": "No inbound connector with this name."
+                "meaning": "Network-scope lookalike queries are limited to 10 per property and client address per day; ask with scope `site` or `auto`."
               },
               {
                 "code": "unknown_adapter",
@@ -31984,7 +32676,7 @@
               {
                 "code": "unknown_slot",
                 "status": 404,
-                "meaning": "Network-scope lookalike queries are limited to 10 per property and client address per day; ask with scope `site` or `auto`."
+                "meaning": "`/v1/recommend` names a slot that is not defined; define it with `PUT /api/v1/catalogs/slots`, or send `catalog` and `strategy` instead."
               },
               {
                 "code": "method_not_allowed",
@@ -32291,112 +32983,6 @@
                 "status": 404,
                 "meaning": "`POST /v1/lookalike/score` named a seed the org does not have. List the seeds with `GET /api/v1/lookalike/seeds`."
               }
-            ],
-            "x-codes": [
-              "erase_rate_limited",
-              "tombstoned",
-              "app_not_allowed",
-              "invalid_envelope",
-              "invalid_request",
-              "bad_batch",
-              "too_deep",
-              "bad_body",
-              "schema_rejected",
-              "pii_blocked",
-              "bad_compat_payload",
-              "bad_payload",
-              "invalid_payload",
-              "bad_request",
-              "invalid_token",
-              "missing_key",
-              "unknown_key",
-              "bad_secret",
-              "bad_token",
-              "visitor_token_required",
-              "bad_signature",
-              "unauthorized",
-              "origin_not_allowed",
-              "secret_key_in_browser",
-              "server_only",
-              "policy_denied",
-              "visitor_token_invalid",
-              "ip_not_allowed",
-              "insufficient_scope",
-              "network_not_enabled",
-              "handoff_disabled",
-              "consent_required",
-              "not_found",
-              "unknown_property",
-              "unknown_connector",
-              "unknown_adapter",
-              "unknown_slot",
-              "method_not_allowed",
-              "replay",
-              "expired",
-              "too_large",
-              "wrong_region",
-              "rate_limited",
-              "quota_exceeded",
-              "network_daily_limit",
-              "profile_error",
-              "internal",
-              "config",
-              "no_streaming",
-              "not_configured",
-              "engine_unavailable",
-              "queue_unavailable",
-              "store_unavailable",
-              "flags_unavailable",
-              "issuer_unavailable",
-              "auth_unavailable",
-              "profile_unavailable",
-              "lookalike_unavailable",
-              "recommend_unavailable",
-              "signals_unavailable",
-              "config_unavailable",
-              "resolver",
-              "unavailable",
-              "edge_unreachable",
-              "nothing_to_revoke",
-              "nothing_to_record",
-              "erase_incomplete",
-              "not_available",
-              "ambiguous_purpose",
-              "stale_receipt",
-              "unknown_kid",
-              "model_not_found",
-              "app_not_registered",
-              "app_token_invalid",
-              "app_token_required",
-              "attestation_invalid",
-              "audience_unknown",
-              "event_not_allowed",
-              "handoff_scope",
-              "idempotency_in_progress",
-              "idempotency_key_reused",
-              "reserved_subject_prefix",
-              "source_paused",
-              "url_too_long",
-              "visitor_token_revoked",
-              "wait_too_many",
-              "unknown_change",
-              "invalid_preferences",
-              "not_same_org",
-              "invalid_state",
-              "oauth_exchange_failed",
-              "oauth_no_refresh_token",
-              "oauth_client_missing",
-              "oauth_not_supported",
-              "proposal_not_found",
-              "proposal_decided",
-              "proposal_stale",
-              "group_kind_mismatch",
-              "slot_surface",
-              "server_only_scope",
-              "signature_mismatch",
-              "signature_missing",
-              "simulate_not_allowed",
-              "timestamp_skew"
             ],
             "description": "Stable machine code. `anyOf` lists every code of this host; any other string is a code added later.",
             "anyOf": [
@@ -35105,6 +35691,17 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "membershipCheckMax": {
+            "type": "integer",
+            "default": 1000,
+            "description": "The most subjects one POST /v1/audiences/{id}/members:check takes (it counts one lookup per 100).",
+            "x-limit": {
+              "order": 14,
+              "label": "Subjects in a bulk membership check",
+              "unit": "subjects",
+              "past": "`400 invalid_request` naming `subjects`"
             }
           },
           "consent": {
@@ -40971,6 +41568,15 @@
       },
       "RecommendReason": {
         "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "item",
+              "product",
+              "cluster"
+            ],
+            "description": "viewed_together, bought_together and the viewed_together reason of for_you: which signal put the item here. item: people viewed or bought this item with the anchor. product: they did so with another item that has the same productKey (the anchor, or this item, may have sold or been deleted since). cluster: the same for items of the same brand and category, when there is no productKey. An id pair always wins over a product pair and a product pair over a cluster pair; the lower levels count 0.6 of the higher."
+          },
           "matched": {
             "type": "array",
             "items": {
@@ -41267,7 +41873,6 @@
                 "owner",
                 "locale",
                 "status",
-                "sellScore",
                 "updatedAt",
                 "listedAt",
                 "description",
@@ -41279,6 +41884,7 @@
                 "material",
                 "department",
                 "gender",
+                "productKey",
                 "id",
                 "itemId",
                 "score",
@@ -41289,7 +41895,7 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
             "maxItems": 32
           },
           "propertyId": {
@@ -41705,6 +42311,11 @@
                   ],
                   "description": "The item's place in its life (catalog item status). Sold and ended items are never returned by a strategy, so this is active except for an item the caller named itself: a reserved item shown with filters.inStock false, or a candidate in re-rank mode."
                 },
+                "productKey": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "description": "The item's own key for the product it is an instance of (a GTIN, an MPN, a style code). Selectable with fields."
+                },
                 "sellScore": {
                   "type": "object",
                   "description": "The item's modelled chance to sell within the catalog's horizon, present when the catalog's sell-through score is on and the item is scored.",
@@ -41903,6 +42514,15 @@
               },
               "additionalProperties": false
             }
+          },
+          "signalLevel": {
+            "type": "string",
+            "enum": [
+              "item",
+              "product",
+              "cluster"
+            ],
+            "description": "The level of the signal behind the first item: item (pairs of the item itself), product (pairs of its productKey) or cluster (pairs of its brand and category). Absent for a strategy that reads no co-signals. Send it as `level` of recommendation_shown."
           },
           "surface": {
             "type": "string",
