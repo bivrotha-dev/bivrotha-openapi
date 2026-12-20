@@ -46091,7 +46091,8 @@
           },
           "computed": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": true,
+            "description": "The value of each computed trait. A keyed trait is an object {key: number}, top_k an array [{value, count, share}]; a money trait over several currencies with no `currency` has no value here (explain=1 names the figure per currency in computedExplain). An audience reads one key as `<trait>.<key>`."
           },
           "computedExplain": {
             "type": "object",
