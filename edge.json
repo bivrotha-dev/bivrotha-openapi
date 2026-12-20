@@ -7742,7 +7742,7 @@
         ],
         "operationId": "track",
         "summary": "Send one event",
-        "description": "Accepts one envelope. eventId may be omitted (generated) or any UUID (non-v7 ids are mapped to a stable v7, reported as clientId). Purposes accept short (`analytics`) or long (`PURPOSE_ANALYTICS`) names. ?dryRun=1 validates and returns what would be stored without storing it; ?test=1 or X-Bivrotha-Test: 1 marks test events (kept for receipts, never in profiles, audiences, billing or the network); so does a key or property in test mode (testMode in the management API) and any call to the sandbox host (sandbox.<edge host>). See [Test mode](/docs/guides/test-mode) for every route it covers. A test event reaches only the destinations that opted in with `acceptTestEvents` (default off): the destination request carries `X-Bivrotha-Test: 1` and its body says `\"test\": true`, and an ads destination also needs the vendor's own test code or the delivery fails, so a test is never counted as a conversion. Without the opt-in a test event reaches no destination.",
+        "description": "Accepts one envelope. eventId may be omitted (generated) or any UUID (non-v7 ids are mapped to a stable v7, reported as clientId). Purposes accept short (`analytics`) or long (`PURPOSE_ANALYTICS`) names. ?dryRun=1 validates and returns what would be stored without storing it; ?test=1 or X-Bivrotha-Test: 1 marks test events (kept for receipts, never in profiles, audiences, billing or the network); so does a key or property in test mode (testMode in the management API) and any call to the sandbox host (sandbox.<edge host>). See [Test mode](/docs/guides/test-mode) for every route it covers. An event about a group and no person is sent with `subject: {\"groupId\": \"store:981\"}` (or the top-level `groupId` and no subject) and a server credential: it is stored and counted on the group, feeds the group's computed traits and audiences, and never reaches a person's profile. A public key gets `403 group_subject_server_only`. Its purposes are analytics and security only; any other is taken off with the warning `purpose_not_for_group_subject`. A test event reaches only the destinations that opted in with `acceptTestEvents` (default off): the destination request carries `X-Bivrotha-Test: 1` and its body says `\"test\": true`, and an ads destination also needs the vendor's own test code or the delivery fails, so a test is never counted as a conversion. Without the opt-in a test event reaches no destination.",
         "parameters": [
           {
             "$ref": "#/components/parameters/dryRun"
@@ -9823,6 +9823,16 @@
             }
           },
           {
+            "name": "parent",
+            "in": "query",
+            "required": false,
+            "description": "Only the groups directly under this group (exact group id, for example `business:12`).",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
@@ -10289,6 +10299,20 @@
             }
           },
           {
+            "name": "rollup",
+            "in": "query",
+            "required": false,
+            "description": "`self` (default) rolls up the group's own members; `descendants` rolls up the members of the group and of every group below it, each person once (at most 10,000 groups). The answer says which in `rollupScope` and how many groups it read in `groupsIncluded`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "self",
+                "descendants"
+              ],
+              "default": "self"
+            }
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
@@ -10527,7 +10551,7 @@
           "burst": 400,
           "counter": "live"
         },
-        "description": "Sets the traits and members of a group. Each trait follows the property's piiMode: `flag` keeps it and reports it, `redact` stores it masked (the default) and `block` refuses the call. 400 `pii_blocked` when the piiMode is `block` and a trait holds personal data; `fields` names each path. A body that names `consent` or `purposes` is refused with 400 `group_consent_not_supported`: consent is per person, so record it with `PUT /v1/consent/{subject}` for each member.",
+        "description": "Sets the traits and members of a group. Each trait follows the property's piiMode: `flag` keeps it and reports it, `redact` stores it masked (the default) and `block` refuses the call. 400 `pii_blocked` when the piiMode is `block` and a trait holds personal data; `fields` names each path. A body that names `consent` or `purposes` is refused with 400 `group_consent_not_supported`: consent is per person, so record it with `PUT /v1/consent/{subject}` for each member. An id written `<kind>:<id>` (for example `store:981`) carries its kind: a body that names no `kind` gets it from the prefix, and one that names another kind is 400 on `kind` with rule `kind_mismatch`. A body that names neither keeps the kind the group has. `parent` puts the group under another group (a group id; the parent need not exist yet) or, as null, takes it out. A parent that would make the group its own ancestor is 400 on `parent` with rule `parent_cycle`; a chain of more than 5 ancestors is 400 with rule `parent_depth`.",
         "x-error-codes": {
           "400": [
             "pii_blocked",
@@ -26325,8 +26349,7 @@
       "Envelope": {
         "type": "object",
         "required": [
-          "eventName",
-          "subject"
+          "eventName"
         ],
         "additionalProperties": false,
         "properties": {
@@ -26427,9 +26450,21 @@
                   "adult"
                 ],
                 "description": "Server credential only (CS-62): states the person's age band, the same as PUT /v1/consent/{subject} ageBand; a browser key gets 403 server_only. The event is accepted as usual and the band is stored for the person."
+              },
+              "groupId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "description": "The group the event is about, when no person is: a group reference such as `store:981`. Server credentials only (a public key gets `403 group_subject_server_only`). The edge moves it to the top-level `groupId`. The event is stored and counted on the group (analytics and security purposes only) and never reaches a person's profile."
               }
             },
+            "description": "Who the event is about: a person (`propertyIdScoped` and/or `accountId`, with `identifiers`) or a group (`groupId` alone, server credentials only). A subject that names both is 400 on `subject` with rule `person_or_group`: to attribute a person's event to a group use the top-level `groupId`.",
             "anyOf": [
+              {
+                "required": [
+                  "groupId"
+                ]
+              },
               {
                 "required": [
                   "propertyIdScoped"
@@ -26732,7 +26767,19 @@
             "type": "boolean",
             "description": "The one value a sender may state is false: the event is not the customer acting (a billing sync, a scheduled job, an import by a script). Server credentials only; a browser or native key cannot turn its events non-interactive, and true is the default and is ignored. A server event with interactive false and no actor is stored with actor.kind automation, so it counts as an event, a trait, revenue and an audience condition, but does not move last seen, sessions, frequency, lifecycle, the churn label or the monthly active profile meter. The receipt reports `interactive: false` for it."
           }
-        }
+        },
+        "anyOf": [
+          {
+            "required": [
+              "subject"
+            ]
+          },
+          {
+            "required": [
+              "groupId"
+            ]
+          }
+        ]
       },
       "Error": {
         "type": "object",
@@ -28190,6 +28237,10 @@
           },
           "accountId": {
             "type": "string"
+          },
+          "groupId": {
+            "type": "string",
+            "description": "Set instead of the two ids when the event is about a group and no person."
           }
         }
       },
@@ -28750,22 +28801,17 @@
         }
       },
       "GroupList": {
-        "type": "object",
-        "required": [
-          "groups"
-        ],
         "properties": {
           "groups": {
-            "type": "array",
             "items": {
-              "type": "object",
-              "required": [
-                "groupId",
-                "kind",
-                "members",
-                "updatedAt"
-              ],
               "properties": {
+                "parent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The group directly above this one; null when it has none."
+                },
                 "groupId": {
                   "type": "string"
                 },
@@ -28792,8 +28838,16 @@
                   "format": "date-time",
                   "description": "Only with `member`: when that person was first added."
                 }
-              }
-            }
+              },
+              "type": "object",
+              "required": [
+                "groupId",
+                "kind",
+                "members",
+                "updatedAt"
+              ]
+            },
+            "type": "array"
           },
           "next": {
             "type": [
@@ -28809,7 +28863,11 @@
             ],
             "description": "Pass as cursor for the next page; null on the last page."
           }
-        }
+        },
+        "type": "object",
+        "required": [
+          "groups"
+        ]
       },
       "GroupMember": {
         "type": "object",
@@ -29054,17 +29112,38 @@
         }
       },
       "GroupResponse": {
-        "type": "object",
-        "description": "A group (account, store, team) with its traits, roll-up and one page of members.",
-        "required": [
-          "groupId",
-          "known",
-          "purpose",
-          "kind",
-          "traits",
-          "rollup"
-        ],
         "properties": {
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The group directly above this one; null when it has none."
+          },
+          "ancestors": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string"
+            },
+            "description": "Every group above this one, nearest first."
+          },
+          "children": {
+            "type": "integer",
+            "description": "How many groups name this one as their parent."
+          },
+          "rollupScope": {
+            "type": "string",
+            "enum": [
+              "self",
+              "descendants"
+            ],
+            "description": "Whose members the roll-up covers (the `rollup` parameter)."
+          },
+          "groupsIncluded": {
+            "type": "integer",
+            "description": "How many groups the roll-up read: 1 for `self`, the group and every group below it for `descendants`."
+          },
           "groupId": {
             "type": "string"
           },
@@ -29177,12 +29256,29 @@
             ],
             "description": "The group's own profile: what the events attributed to it (groupId) and the computed traits, audiences, predictions and lookalike seeds of `unit: group` say about it. Not the member roll-up (`rollup`). Null while nothing has been attributed to the group and nothing was computed for it."
           }
-        }
+        },
+        "type": "object",
+        "description": "A group (account, store, team) with its traits, roll-up and one page of members.",
+        "required": [
+          "groupId",
+          "known",
+          "purpose",
+          "kind",
+          "traits",
+          "rollup"
+        ]
       },
       "GroupWrite": {
-        "type": "object",
-        "description": "Group traits and membership changes.",
         "properties": {
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "The group this one sits under (a group id; it need not exist yet), or null to remove it. Omit it to keep the stored parent. 400 `parent_cycle` when the group would be its own ancestor, 400 `parent_depth` past 5 ancestors."
+          },
           "kind": {
             "type": "string",
             "default": "account",
@@ -29223,6 +29319,8 @@
             }
           }
         },
+        "type": "object",
+        "description": "Group traits and membership changes.",
         "additionalProperties": false
       },
       "GroupWriteResult": {
@@ -30063,6 +30161,10 @@
               "null"
             ],
             "description": "Distinct event names of one property."
+          },
+          "maxGroupDepth": {
+            "type": "integer",
+            "description": "Most ancestors a group has (5). A `parent` that would make a longer chain is 400 with rule `parent_depth`."
           }
         }
       },
