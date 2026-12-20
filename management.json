@@ -33239,6 +33239,7 @@
                       "purpose_measurement": "analytics",
                       "purpose_research": "analytics",
                       "purpose_clean_room": "analytics",
+                      "purpose_messaging": "analytics",
                       "language": "Language",
                       "no_sites": "No sites",
                       "unreachable": "Unreachable"
@@ -37356,6 +37357,7 @@
                       "purpose_measurement": "analytics",
                       "purpose_research": "analytics",
                       "purpose_clean_room": "analytics",
+                      "purpose_messaging": "analytics",
                       "language": "Language",
                       "no_sites": "No sites",
                       "unreachable": "Unreachable"
@@ -37611,6 +37613,7 @@
                     "purpose_measurement": "analytics",
                     "purpose_research": "analytics",
                     "purpose_clean_room": "analytics",
+                    "purpose_messaging": "analytics",
                     "language": "Language",
                     "no_sites": "No sites",
                     "unreachable": "Unreachable"
@@ -37734,6 +37737,7 @@
                       "purpose_measurement": "analytics",
                       "purpose_research": "analytics",
                       "purpose_clean_room": "analytics",
+                      "purpose_messaging": "analytics",
                       "language": "Language",
                       "no_sites": "No sites",
                       "unreachable": "Unreachable"
@@ -37821,17 +37825,17 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X PUT \"$BV_API/consent/preference-centre\" \\\n  -H \"Authorization: Bearer $BV_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"title\":null,\"logoUrl\":null,\"accent\":null,\"background\":null,\"text\":null,\"theme\":\"auto\",\"frameAncestors\":[],\"consentMode\":\"toggles\",\"consentHandoffUrl\":\"https://example.com/hooks/bivrotha\",\"defaultLocale\":\"aa\",\"strings\":{\"string\":{\"title\":\"Spring launch\",\"intro_network\":\"Intro network\",\"intro_site\":\"Intro site\",\"email\":\"ana@example.com\",\"send_code\":\"Send code\",\"code\":\"Code\",\"verify\":\"Verify\",\"code_sent\":\"Code sent\",\"code_invalid\":\"Code invalid\",\"session_ended\":\"Session ended\",\"told_heading\":\"Told heading\",\"nothing_yet\":\"Nothing yet\",\"remove\":\"Remove\",\"inferred_heading\":\"Inferred heading\",\"not_interested\":\"Not interested\",\"from_partners\":\"From partners\",\"clear_told\":\"Clear told\",\"forget_inferred\":\"Forget inferred\",\"download\":\"Download\",\"leave_all\":\"Leave all\",\"delete_data\":\"Delete data\",\"saved\":\"Saved\",\"failed\":\"Failed\",\"consent_heading\":\"Consent heading\",\"consent_manage\":\"Consent manage\",\"purpose_personalization\":\"analytics\",\"purpose_analytics\":\"analytics\",\"purpose_advertising\":\"analytics\",\"purpose_recommendations\":\"analytics\",\"purpose_measurement\":\"analytics\",\"purpose_research\":\"analytics\",\"purpose_clean_room\":\"analytics\",\"language\":\"Language\",\"no_sites\":\"No sites\",\"unreachable\":\"Unreachable\"}},\"purposeLabels\":{\"purposeLabel\":{\"personalization\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"analytics\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"advertising\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"recommendations\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"measurement\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"research\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"security\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"clean_room\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"messaging\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"}}},\"orgId\":\"'\"$BV_ORG\"'\"}'"
+            "source": "curl -s -X PUT \"$BV_API/consent/preference-centre\" \\\n  -H \"Authorization: Bearer $BV_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"title\":null,\"logoUrl\":null,\"accent\":null,\"background\":null,\"text\":null,\"theme\":\"auto\",\"frameAncestors\":[],\"consentMode\":\"toggles\",\"consentHandoffUrl\":\"https://example.com/hooks/bivrotha\",\"defaultLocale\":\"aa\",\"strings\":{\"string\":{\"title\":\"Spring launch\",\"intro_network\":\"Intro network\",\"intro_site\":\"Intro site\",\"email\":\"ana@example.com\",\"send_code\":\"Send code\",\"code\":\"Code\",\"verify\":\"Verify\",\"code_sent\":\"Code sent\",\"code_invalid\":\"Code invalid\",\"session_ended\":\"Session ended\",\"told_heading\":\"Told heading\",\"nothing_yet\":\"Nothing yet\",\"remove\":\"Remove\",\"inferred_heading\":\"Inferred heading\",\"not_interested\":\"Not interested\",\"from_partners\":\"From partners\",\"clear_told\":\"Clear told\",\"forget_inferred\":\"Forget inferred\",\"download\":\"Download\",\"leave_all\":\"Leave all\",\"delete_data\":\"Delete data\",\"saved\":\"Saved\",\"failed\":\"Failed\",\"consent_heading\":\"Consent heading\",\"consent_manage\":\"Consent manage\",\"purpose_personalization\":\"analytics\",\"purpose_analytics\":\"analytics\",\"purpose_advertising\":\"analytics\",\"purpose_recommendations\":\"analytics\",\"purpose_measurement\":\"analytics\",\"purpose_research\":\"analytics\",\"purpose_clean_room\":\"analytics\",\"purpose_messaging\":\"analytics\",\"language\":\"Language\",\"no_sites\":\"No sites\",\"unreachable\":\"Unreachable\"}},\"purposeLabels\":{\"purposeLabel\":{\"personalization\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"analytics\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"advertising\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"recommendations\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"measurement\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"research\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"security\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"clean_room\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"messaging\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"}}},\"orgId\":\"'\"$BV_ORG\"'\"}'"
           },
           {
             "lang": "Shell",
             "label": "CLI",
-            "source": "bivrotha preference-centre update --data '{\"title\":null,\"logoUrl\":null,\"accent\":null,\"background\":null,\"text\":null,\"theme\":\"auto\",\"frameAncestors\":[],\"consentMode\":\"toggles\",\"consentHandoffUrl\":\"https://example.com/hooks/bivrotha\",\"defaultLocale\":\"aa\",\"strings\":{\"string\":{\"title\":\"Spring launch\",\"intro_network\":\"Intro network\",\"intro_site\":\"Intro site\",\"email\":\"ana@example.com\",\"send_code\":\"Send code\",\"code\":\"Code\",\"verify\":\"Verify\",\"code_sent\":\"Code sent\",\"code_invalid\":\"Code invalid\",\"session_ended\":\"Session ended\",\"told_heading\":\"Told heading\",\"nothing_yet\":\"Nothing yet\",\"remove\":\"Remove\",\"inferred_heading\":\"Inferred heading\",\"not_interested\":\"Not interested\",\"from_partners\":\"From partners\",\"clear_told\":\"Clear told\",\"forget_inferred\":\"Forget inferred\",\"download\":\"Download\",\"leave_all\":\"Leave all\",\"delete_data\":\"Delete data\",\"saved\":\"Saved\",\"failed\":\"Failed\",\"consent_heading\":\"Consent heading\",\"consent_manage\":\"Consent manage\",\"purpose_personalization\":\"analytics\",\"purpose_analytics\":\"analytics\",\"purpose_advertising\":\"analytics\",\"purpose_recommendations\":\"analytics\",\"purpose_measurement\":\"analytics\",\"purpose_research\":\"analytics\",\"purpose_clean_room\":\"analytics\",\"language\":\"Language\",\"no_sites\":\"No sites\",\"unreachable\":\"Unreachable\"}},\"purposeLabels\":{\"purposeLabel\":{\"personalization\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"analytics\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"advertising\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"recommendations\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"measurement\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"research\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"security\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"clean_room\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"messaging\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"}}}}'"
+            "source": "bivrotha preference-centre update --data '{\"title\":null,\"logoUrl\":null,\"accent\":null,\"background\":null,\"text\":null,\"theme\":\"auto\",\"frameAncestors\":[],\"consentMode\":\"toggles\",\"consentHandoffUrl\":\"https://example.com/hooks/bivrotha\",\"defaultLocale\":\"aa\",\"strings\":{\"string\":{\"title\":\"Spring launch\",\"intro_network\":\"Intro network\",\"intro_site\":\"Intro site\",\"email\":\"ana@example.com\",\"send_code\":\"Send code\",\"code\":\"Code\",\"verify\":\"Verify\",\"code_sent\":\"Code sent\",\"code_invalid\":\"Code invalid\",\"session_ended\":\"Session ended\",\"told_heading\":\"Told heading\",\"nothing_yet\":\"Nothing yet\",\"remove\":\"Remove\",\"inferred_heading\":\"Inferred heading\",\"not_interested\":\"Not interested\",\"from_partners\":\"From partners\",\"clear_told\":\"Clear told\",\"forget_inferred\":\"Forget inferred\",\"download\":\"Download\",\"leave_all\":\"Leave all\",\"delete_data\":\"Delete data\",\"saved\":\"Saved\",\"failed\":\"Failed\",\"consent_heading\":\"Consent heading\",\"consent_manage\":\"Consent manage\",\"purpose_personalization\":\"analytics\",\"purpose_analytics\":\"analytics\",\"purpose_advertising\":\"analytics\",\"purpose_recommendations\":\"analytics\",\"purpose_measurement\":\"analytics\",\"purpose_research\":\"analytics\",\"purpose_clean_room\":\"analytics\",\"purpose_messaging\":\"analytics\",\"language\":\"Language\",\"no_sites\":\"No sites\",\"unreachable\":\"Unreachable\"}},\"purposeLabels\":{\"purposeLabel\":{\"personalization\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"analytics\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"advertising\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"recommendations\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"measurement\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"research\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"security\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"clean_room\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"messaging\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"}}}}'"
           },
           {
             "lang": "TypeScript",
             "label": "Node",
-            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: putConsentPreferenceCentre\nconst result = await admin.api.consent.replacePreferenceCentre({ body: {\"title\":null,\"logoUrl\":null,\"accent\":null,\"background\":null,\"text\":null,\"theme\":\"auto\",\"frameAncestors\":[],\"consentMode\":\"toggles\",\"consentHandoffUrl\":\"https://example.com/hooks/bivrotha\",\"defaultLocale\":\"aa\",\"strings\":{\"string\":{\"title\":\"Spring launch\",\"intro_network\":\"Intro network\",\"intro_site\":\"Intro site\",\"email\":\"ana@example.com\",\"send_code\":\"Send code\",\"code\":\"Code\",\"verify\":\"Verify\",\"code_sent\":\"Code sent\",\"code_invalid\":\"Code invalid\",\"session_ended\":\"Session ended\",\"told_heading\":\"Told heading\",\"nothing_yet\":\"Nothing yet\",\"remove\":\"Remove\",\"inferred_heading\":\"Inferred heading\",\"not_interested\":\"Not interested\",\"from_partners\":\"From partners\",\"clear_told\":\"Clear told\",\"forget_inferred\":\"Forget inferred\",\"download\":\"Download\",\"leave_all\":\"Leave all\",\"delete_data\":\"Delete data\",\"saved\":\"Saved\",\"failed\":\"Failed\",\"consent_heading\":\"Consent heading\",\"consent_manage\":\"Consent manage\",\"purpose_personalization\":\"analytics\",\"purpose_analytics\":\"analytics\",\"purpose_advertising\":\"analytics\",\"purpose_recommendations\":\"analytics\",\"purpose_measurement\":\"analytics\",\"purpose_research\":\"analytics\",\"purpose_clean_room\":\"analytics\",\"language\":\"Language\",\"no_sites\":\"No sites\",\"unreachable\":\"Unreachable\"}},\"purposeLabels\":{\"purposeLabel\":{\"personalization\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"analytics\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"advertising\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"recommendations\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"measurement\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"research\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"security\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"clean_room\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"messaging\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"}}}} });"
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: putConsentPreferenceCentre\nconst result = await admin.api.consent.replacePreferenceCentre({ body: {\"title\":null,\"logoUrl\":null,\"accent\":null,\"background\":null,\"text\":null,\"theme\":\"auto\",\"frameAncestors\":[],\"consentMode\":\"toggles\",\"consentHandoffUrl\":\"https://example.com/hooks/bivrotha\",\"defaultLocale\":\"aa\",\"strings\":{\"string\":{\"title\":\"Spring launch\",\"intro_network\":\"Intro network\",\"intro_site\":\"Intro site\",\"email\":\"ana@example.com\",\"send_code\":\"Send code\",\"code\":\"Code\",\"verify\":\"Verify\",\"code_sent\":\"Code sent\",\"code_invalid\":\"Code invalid\",\"session_ended\":\"Session ended\",\"told_heading\":\"Told heading\",\"nothing_yet\":\"Nothing yet\",\"remove\":\"Remove\",\"inferred_heading\":\"Inferred heading\",\"not_interested\":\"Not interested\",\"from_partners\":\"From partners\",\"clear_told\":\"Clear told\",\"forget_inferred\":\"Forget inferred\",\"download\":\"Download\",\"leave_all\":\"Leave all\",\"delete_data\":\"Delete data\",\"saved\":\"Saved\",\"failed\":\"Failed\",\"consent_heading\":\"Consent heading\",\"consent_manage\":\"Consent manage\",\"purpose_personalization\":\"analytics\",\"purpose_analytics\":\"analytics\",\"purpose_advertising\":\"analytics\",\"purpose_recommendations\":\"analytics\",\"purpose_measurement\":\"analytics\",\"purpose_research\":\"analytics\",\"purpose_clean_room\":\"analytics\",\"purpose_messaging\":\"analytics\",\"language\":\"Language\",\"no_sites\":\"No sites\",\"unreachable\":\"Unreachable\"}},\"purposeLabels\":{\"purposeLabel\":{\"personalization\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"analytics\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"advertising\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"recommendations\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"measurement\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"research\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"security\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"clean_room\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"},\"messaging\":{\"name\":\"Checkout web\",\"description\":\"Used by the checkout pages.\"}}}} });"
           }
         ]
       }
@@ -252740,7 +252744,8 @@
                     "map",
                     "object",
                     "id",
-                    "entity_list"
+                    "entity_list",
+                    "size"
                   ]
                 },
                 "values": {
@@ -253001,7 +253006,8 @@
                         "map",
                         "object",
                         "id",
-                        "entity_list"
+                        "entity_list",
+                        "size"
                       ]
                     },
                     "values": {
@@ -253234,7 +253240,8 @@
               "map",
               "object",
               "id",
-              "entity_list"
+              "entity_list",
+              "size"
             ],
             "description": "One of the closed type list. It cannot change after create: delete and recreate."
           },
@@ -253455,7 +253462,8 @@
               "map",
               "object",
               "id",
-              "entity_list"
+              "entity_list",
+              "size"
             ]
           },
           "values": {
@@ -253688,7 +253696,8 @@
               "map",
               "object",
               "id",
-              "entity_list"
+              "entity_list",
+              "size"
             ]
           },
           "values": {
@@ -254027,7 +254036,8 @@
               "map",
               "object",
               "id",
-              "entity_list"
+              "entity_list",
+              "size"
             ],
             "description": "One of the closed type list. It cannot change after create: delete and recreate."
           },
@@ -254247,7 +254257,8 @@
               "map",
               "object",
               "id",
-              "entity_list"
+              "entity_list",
+              "size"
             ]
           },
           "values": {
@@ -254471,7 +254482,8 @@
               "map",
               "object",
               "id",
-              "entity_list"
+              "entity_list",
+              "size"
             ],
             "description": "One of the closed type list. It cannot change after create: delete and recreate."
           },
@@ -254687,7 +254699,8 @@
               "map",
               "object",
               "id",
-              "entity_list"
+              "entity_list",
+              "size"
             ]
           },
           "values": {
@@ -255591,7 +255604,8 @@
                       "map",
                       "object",
                       "id",
-                      "entity_list"
+                      "entity_list",
+                      "size"
                     ]
                   },
                   "values": {
@@ -287977,6 +287991,7 @@
                   "purpose_measurement",
                   "purpose_research",
                   "purpose_clean_room",
+                  "purpose_messaging",
                   "language",
                   "no_sites",
                   "unreachable"
@@ -290225,6 +290240,7 @@
                   "purpose_measurement",
                   "purpose_research",
                   "purpose_clean_room",
+                  "purpose_messaging",
                   "language",
                   "no_sites",
                   "unreachable"
@@ -290461,6 +290477,7 @@
                   "purpose_measurement",
                   "purpose_research",
                   "purpose_clean_room",
+                  "purpose_messaging",
                   "language",
                   "no_sites",
                   "unreachable"
@@ -290681,6 +290698,7 @@
                   "purpose_measurement",
                   "purpose_research",
                   "purpose_clean_room",
+                  "purpose_messaging",
                   "language",
                   "no_sites",
                   "unreachable"
