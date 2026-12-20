@@ -9138,6 +9138,146 @@
         }
       }
     },
+    "/v1/events/delete": {
+      "post": {
+        "tags": [
+          "receipts"
+        ],
+        "operationId": "deleteEvents",
+        "summary": "Delete stored events by ids or by order (server credentials, scope events:correct)",
+        "description": "Deletes up to 1,000 events by id (`eventIds`), or every event of the property that carries an order id (`orderId`, any event kind: the purchase, its shipments and its refund events). `dryRun: true` counts only. At most 10,000 events are deleted in one call: a larger match answers 413 `too_many_events` with `matched` and `limit`, and deletes nothing. What a deletion reaches is the same as `DELETE /v1/events/{id}`. Server credentials only (403 `server_only` for a public key); the key needs the scope `events:correct` (`full` covers it; `ingest` does not: 403 `insufficient_scope`). The call is limited to the key's own property: an id of another property matches nothing. It reaches the store through the management service, so 503 `corrections_unavailable` (retry) means nothing was changed.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventsDeleteRequest"
+              },
+              "example": {
+                "eventIds": [
+                  "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                  "0193f0c2-7c1b-7a2c-8e07-61d4c9a05b13"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsDeleted"
+                },
+                "example": {
+                  "dryRun": false,
+                  "matched": 2,
+                  "deleted": 2,
+                  "subjects": 1,
+                  "deletionId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                  "restorableUntil": "2026-12-27T10:00:00.000Z"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-20",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "auth_unavailable",
+            "corrections_unavailable"
+          ]
+        },
+        "x-sdk-name": "events.deleteMany",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/events/delete\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"orderId\":\"o9\",\"dryRun\":true}'"
+          }
+        ]
+      }
+    },
     "/v1/events/fates": {
       "post": {
         "tags": [
@@ -9361,6 +9501,151 @@
       }
     },
     "/v1/events/{id}": {
+      "delete": {
+        "tags": [
+          "receipts"
+        ],
+        "operationId": "deleteEvent",
+        "summary": "Delete one stored event (server credentials, scope events:correct)",
+        "description": "Removes one stored event of the credential's property, and everything built from it: usage, analytics, the person's profile and audiences are recomputed, refunds recorded against it go with it, and destinations that opted in are sent an `event_deleted` record. The event stays in a 7-day undo copy that the organisation can restore from the dashboard or `POST /api/v1/events/restore`. An id the property does not have (never stored, already deleted, or another property's) answers 200 with `matched` 0 and `deleted` 0: a repeat is safe. Any UUID is accepted; a version other than 7 is mapped to the id ingest stored. `?dryRun=1` counts only. Server credentials only (403 `server_only` for a public key); the key needs the scope `events:correct` (`full` covers it; `ingest` does not: 403 `insufficient_scope`). The call is limited to the key's own property: an id of another property matches nothing. It reaches the store through the management service, so 503 `corrections_unavailable` (retry) means nothing was changed.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The id you sent (any UUID) or the id in the receipt.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "description": "`1`: count what would be deleted and delete nothing.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What was deleted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventsDeleted"
+                },
+                "example": {
+                  "dryRun": false,
+                  "matched": 1,
+                  "deleted": 1,
+                  "subjects": 1,
+                  "deletionId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                  "restorableUntil": "2026-12-27T10:00:00.000Z"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-20",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "auth_unavailable",
+            "corrections_unavailable"
+          ]
+        },
+        "x-sdk-name": "events.delete",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/events/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
+      },
       "patch": {
         "tags": [
           "receipts"
@@ -19116,6 +19401,10 @@
                           "enrolKey": {
                             "type": "string",
                             "description": "Only on a message of a journey that keys its enrolments (`entry.enrolKey`): the value that names the object the message is about, for example the id of a saved item. A person with several enrolments of one journey gets one message per key."
+                          },
+                          "test": {
+                            "type": "boolean",
+                            "description": "Only `true`, and only on a message made by a journey test send (`POST /journeys/{id}/test-send`): the app can badge it. A message of a real send has no `test` field."
                           }
                         },
                         "required": [
@@ -23209,6 +23498,481 @@
             "lang": "Shell",
             "label": "curl",
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/recommend/batch\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"anon_42\",\"purpose\":\"personalization\",\"dedupe\":true,\"requests\":[{\"slot\":\"home\",\"catalog\":\"shop\",\"strategy\":\"trending\",\"limit\":6},{\"catalog\":\"shop\",\"strategy\":\"for_you\",\"limit\":6}]}'"
+          }
+        ]
+      }
+    },
+    "/v1/refunds": {
+      "post": {
+        "tags": [
+          "receipts"
+        ],
+        "operationId": "createRefund",
+        "summary": "Refund a purchase (server credentials, scope events:correct)",
+        "description": "Marks a purchase of the credential's property refunded, in full (omit `amount`) or in part, named by its `eventId` or by its `orderId`. Never more than is left of the purchase (422 `refund_exceeds_revenue`). `kind` says what it was: `refund`, `cancellation`, `return` or `chargeback`; `items` lists the lines. A refund sent before the purchase was stored is `pending` and applied when the purchase arrives. `refundId` makes the call once-only: a repeat answers 200 with the stored refund and changes nothing. A purchase of another property is 422 `event_not_in_property`. Net revenue subtracts the refund. Server credentials only (403 `server_only` for a public key); the key needs the scope `events:correct` (`full` covers it; `ingest` does not: 403 `insufficient_scope`). The call is limited to the key's own property: an id of another property matches nothing. It reaches the store through the management service, so 503 `corrections_unavailable` (retry) means nothing was changed.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefundRequest"
+              },
+              "example": {
+                "orderId": "o9",
+                "amount": "5.00",
+                "reason": "damaged",
+                "refundId": "rf-o9-1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "This `refundId` was sent before: the stored refund, nothing changed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                },
+                "example": {
+                  "id": "7",
+                  "eventId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                  "orderId": "o9",
+                  "refundId": "rf-o9-1",
+                  "status": "applied",
+                  "amount": "5.00",
+                  "currency": "USD",
+                  "kind": "refund",
+                  "reason": "damaged",
+                  "replayed": true,
+                  "fullyRefunded": false
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "201": {
+            "description": "The refund was recorded (`status` `applied`, or `pending` when the purchase is not stored yet).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Refund"
+                },
+                "example": {
+                  "id": "7",
+                  "eventId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                  "orderId": "o9",
+                  "refundId": "rf-o9-1",
+                  "status": "applied",
+                  "amount": "5.00",
+                  "currency": "USD",
+                  "kind": "refund",
+                  "reason": "damaged",
+                  "replayed": false,
+                  "fullyRefunded": false
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-20",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "auth_unavailable",
+            "corrections_unavailable"
+          ]
+        },
+        "x-sdk-name": "refunds.create",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/refunds\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"orderId\":\"o9\",\"amount\":\"5.00\"}'"
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "receipts"
+        ],
+        "operationId": "listRefunds",
+        "summary": "List the refunds of a purchase or an order (server credentials, scope events:correct)",
+        "description": "The refunds recorded for one purchase (`eventId`) or one order (`orderId`) of the credential's property, newest first, each with `fullyRefunded` for its purchase. One of the two is required. Server credentials only (403 `server_only` for a public key); the key needs a scope that covers reading (`read` or `full`). It reaches the store through the management service: 503 `corrections_unavailable` is retryable.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "eventId",
+            "in": "query",
+            "required": false,
+            "description": "The purchase's event id.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "orderId",
+            "in": "query",
+            "required": false,
+            "description": "The order id.",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The refunds, newest first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundList"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "7",
+                      "eventId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                      "orderId": "o9",
+                      "refundId": "rf-o9-1",
+                      "status": "applied",
+                      "amount": "5.00",
+                      "currency": "USD",
+                      "kind": "refund",
+                      "reason": "damaged",
+                      "fullyRefunded": false
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-20",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "auth_unavailable",
+            "corrections_unavailable"
+          ]
+        },
+        "x-sdk-name": "refunds.list",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X GET \"https://edge.bivrotha.com/v1/refunds?orderId=o9\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
+      }
+    },
+    "/v1/refunds/{id}": {
+      "delete": {
+        "tags": [
+          "receipts"
+        ],
+        "operationId": "deleteRefund",
+        "summary": "Remove a refund made by mistake (server credentials, scope events:correct)",
+        "description": "Removes a refund of the credential's property: net revenue no longer subtracts it, and a purchase it had fully refunded counts again. The removed refund is in the answer. A refund that came as a `refund` event is removed by deleting the event. 404 `refund_not_found` for an id the property has not got. Server credentials only (403 `server_only` for a public key); the key needs the scope `events:correct` (`full` covers it; `ingest` does not: 403 `insufficient_scope`). The call is limited to the key's own property: an id of another property matches nothing. It reaches the store through the management service, so 503 `corrections_unavailable` (retry) means nothing was changed.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The refund's `id`, as `POST /v1/refunds` answered it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,18}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The refund was removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefundDeleted"
+                },
+                "example": {
+                  "deleted": true,
+                  "refund": {
+                    "id": "7",
+                    "eventId": "0193f0c2-7c1a-7d4e-9a51-3f2b8f0d1e22",
+                    "orderId": "o9",
+                    "refundId": "rf-o9-1",
+                    "status": "applied",
+                    "amount": "5.00",
+                    "currency": "USD",
+                    "kind": "refund",
+                    "reason": "damaged"
+                  }
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-20",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "auth_unavailable",
+            "corrections_unavailable"
+          ]
+        },
+        "x-sdk-name": "refunds.delete",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/refunds/7\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
         ]
       }
@@ -31802,6 +32566,11 @@
                 "meaning": "Another chunk of the run was saved at the same moment. Read `cursorRow` with `GET /api/v1/imports/{id}` and send the chunk again from there; rows already handled are skipped."
               },
               {
+                "code": "corrections_unavailable",
+                "status": 503,
+                "meaning": "The management service that deletes and refunds events did not answer (or is not connected to this edge). Nothing was changed; send the call again after `Retry-After`."
+              },
+              {
                 "code": "url_too_long",
                 "status": 414,
                 "meaning": "GET /v1/pixel: the request URI is longer than `pixel.maxUrlBytes` (8192). Send fewer or smaller events, or use POST /v1/batch."
@@ -31979,12 +32748,12 @@
               {
                 "code": "unknown_adapter",
                 "status": 404,
-                "meaning": "No consent adapter with this name."
+                "meaning": "Network-scope lookalike queries are limited to 10 per property and client address per day; ask with scope `site` or `auto`."
               },
               {
                 "code": "unknown_slot",
                 "status": 404,
-                "meaning": "Network-scope lookalike queries are limited to 10 per property and client address per day; ask with scope `site` or `auto`."
+                "meaning": "`/v1/recommend` names a slot that is not defined; define it with `PUT /api/v1/catalogs/slots`, or send `catalog` and `strategy` instead."
               },
               {
                 "code": "method_not_allowed",
@@ -32852,6 +33621,132 @@
           },
           "requestId": {
             "type": "string"
+          }
+        }
+      },
+      "EventsDeleteRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventIds": {
+            "type": "array",
+            "maxItems": 1000,
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Up to 1,000 event ids (any UUID). Give this or `orderId`."
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "Every event of the property that carries this order id."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Count only."
+          }
+        }
+      },
+      "EventsDeleted": {
+        "type": "object",
+        "required": [
+          "dryRun",
+          "matched",
+          "deleted"
+        ],
+        "properties": {
+          "dryRun": {
+            "type": "boolean"
+          },
+          "matched": {
+            "type": "integer",
+            "description": "Events the selector matches (a dry run counts to 1,000,001)."
+          },
+          "deleted": {
+            "type": "integer"
+          },
+          "subjects": {
+            "type": "integer",
+            "description": "Distinct subjects the events belonged to."
+          },
+          "deletionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Absent on a dry run and when nothing matched is still answered; the organisation reads what reached each destination at GET /api/v1/events/deletions/{id}."
+          },
+          "restorableUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the 7-day undo copy ends."
+          },
+          "downstream": {
+            "type": "object",
+            "description": "Where the deletion reaches beyond the store.",
+            "properties": {
+              "warehouse": {
+                "type": "integer",
+                "description": "Rows written to the `event_changes` export dataset."
+              },
+              "destinations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "queued",
+                        "off",
+                        "not_supported"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "recompute": {
+            "type": "object",
+            "description": "What was taken out of derived data.",
+            "properties": {
+              "subjects": {
+                "type": "integer"
+              },
+              "usageHours": {
+                "type": "integer"
+              },
+              "analyticsRefold": {
+                "type": "boolean"
+              },
+              "activeDays": {
+                "type": "integer"
+              },
+              "corrections": {
+                "type": "integer",
+                "description": "Refunds of the deleted events removed."
+              },
+              "attribution": {
+                "type": "integer"
+              },
+              "destinationSnapshots": {
+                "type": "integer"
+              },
+              "receipts": {
+                "type": "integer"
+              }
+            }
           }
         }
       },
@@ -40971,6 +41866,15 @@
       },
       "RecommendReason": {
         "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "item",
+              "product",
+              "cluster"
+            ],
+            "description": "viewed_together, bought_together and the viewed_together reason of for_you: which signal put the item here. item: people viewed or bought this item with the anchor. product: they did so with another item that has the same productKey (the anchor, or this item, may have sold or been deleted since). cluster: the same for items of the same brand and category, when there is no productKey. An id pair always wins over a product pair and a product pair over a cluster pair; the lower levels count 0.6 of the higher."
+          },
           "matched": {
             "type": "array",
             "items": {
@@ -41267,7 +42171,6 @@
                 "owner",
                 "locale",
                 "status",
-                "sellScore",
                 "updatedAt",
                 "listedAt",
                 "description",
@@ -41279,6 +42182,7 @@
                 "material",
                 "department",
                 "gender",
+                "productKey",
                 "id",
                 "itemId",
                 "score",
@@ -41289,7 +42193,7 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
             "maxItems": 32
           },
           "propertyId": {
@@ -41705,6 +42609,11 @@
                   ],
                   "description": "The item's place in its life (catalog item status). Sold and ended items are never returned by a strategy, so this is active except for an item the caller named itself: a reserved item shown with filters.inStock false, or a candidate in re-rank mode."
                 },
+                "productKey": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "description": "The item's own key for the product it is an instance of (a GTIN, an MPN, a style code). Selectable with fields."
+                },
                 "sellScore": {
                   "type": "object",
                   "description": "The item's modelled chance to sell within the catalog's horizon, present when the catalog's sell-through score is on and the item is scored.",
@@ -41903,6 +42812,15 @@
               },
               "additionalProperties": false
             }
+          },
+          "signalLevel": {
+            "type": "string",
+            "enum": [
+              "item",
+              "product",
+              "cluster"
+            ],
+            "description": "The level of the signal behind the first item: item (pairs of the item itself), product (pairs of its productKey) or cluster (pairs of its brand and category). Absent for a strategy that reads no co-signals. Send it as `level` of recommendation_shown."
           },
           "surface": {
             "type": "string",
@@ -42216,6 +43134,444 @@
             "maximum": 1,
             "default": 0.6,
             "description": "Confidence recorded with persisted preferences."
+          }
+        }
+      },
+      "Refund": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The refund's id."
+          },
+          "eventId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "The purchase's event id; null while the refund is pending and named an order only."
+          },
+          "orderId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "refundId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The caller's once-only key."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "pending",
+              "rejected",
+              "expired"
+            ]
+          },
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Decimal string; null on a pending full refund."
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "refund",
+              "cancellation",
+              "return",
+              "chargeback"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "items": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "required": [
+                "item_id"
+              ],
+              "properties": {
+                "item_id": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "amount": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fullyRefunded": {
+            "type": "boolean",
+            "description": "The purchase's whole amount is taken off."
+          },
+          "replayed": {
+            "type": "boolean",
+            "description": "True when `refundId` was sent before."
+          }
+        }
+      },
+      "RefundDeleted": {
+        "type": "object",
+        "required": [
+          "deleted",
+          "refund"
+        ],
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "refund": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "The refund's id."
+              },
+              "eventId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid",
+                "description": "The purchase's event id; null while the refund is pending and named an order only."
+              },
+              "orderId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "refundId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The caller's once-only key."
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "applied",
+                  "pending",
+                  "rejected",
+                  "expired"
+                ]
+              },
+              "amount": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Decimal string; null on a pending full refund."
+              },
+              "currency": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "refund",
+                  "cancellation",
+                  "return",
+                  "chargeback"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              },
+              "occurredAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "items": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "item_id"
+                  ],
+                  "properties": {
+                    "item_id": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "integer"
+                    },
+                    "amount": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "note": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "fullyRefunded": {
+                "type": "boolean",
+                "description": "The purchase's whole amount is taken off."
+              }
+            }
+          }
+        }
+      },
+      "RefundList": {
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "status",
+                "kind"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The refund's id."
+                },
+                "eventId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "uuid",
+                  "description": "The purchase's event id; null while the refund is pending and named an order only."
+                },
+                "orderId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "refundId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The caller's once-only key."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "pending",
+                    "rejected",
+                    "expired"
+                  ]
+                },
+                "amount": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Decimal string; null on a pending full refund."
+                },
+                "currency": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "refund",
+                    "cancellation",
+                    "return",
+                    "chargeback"
+                  ]
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "occurredAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "items": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "item_id"
+                    ],
+                    "properties": {
+                      "item_id": {
+                        "type": "string"
+                      },
+                      "quantity": {
+                        "type": "integer"
+                      },
+                      "amount": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "fullyRefunded": {
+                  "type": "boolean",
+                  "description": "The purchase's whole amount is taken off."
+                }
+              }
+            }
+          }
+        }
+      },
+      "RefundRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "eventId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The purchase's event id (any UUID). Give this or `orderId`."
+          },
+          "orderId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "The purchase's order id."
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,4})?$",
+            "description": "Decimal string, e.g. `12.30`. Omit to refund what is left."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "ISO 4217; must match the purchase."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "refundId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "Makes the call once-only."
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the money went back (at most 5 minutes ahead); default now."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "refund",
+              "cancellation",
+              "return",
+              "chargeback"
+            ],
+            "default": "refund"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "required": [
+                "item_id"
+              ],
+              "properties": {
+                "item_id": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "amount": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       },
