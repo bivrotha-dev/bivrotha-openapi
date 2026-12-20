@@ -36469,6 +36469,18 @@
               "context"
             ]
           },
+          "similarity": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1,
+            "description": "The cosine similarity of the subject to the seed's members."
+          },
+          "excludeSimilarity": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1,
+            "description": "Only for a seed that has an exclude group: the cosine similarity of the subject to the exclude group. `score` is then `similarity - excludeSimilarity`, and `percentile` ranks that difference."
+          },
           "explain": {
             "type": "array",
             "items": {
@@ -36630,7 +36642,9 @@
               "popular",
               "newest",
               "recently_updated",
-              "lookalike"
+              "lookalike",
+              "from_followed",
+              "ending_soon"
             ]
           },
           "share": {
@@ -40549,6 +40563,121 @@
           "results"
         ]
       },
+      "RecommendExplain": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stages",
+          "strategiesTried",
+          "consent"
+        ],
+        "properties": {
+          "stages": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "head",
+              "signal",
+              "afterFilters",
+              "scored",
+              "afterDiversity",
+              "returned"
+            ],
+            "description": "The funnel, in order.",
+            "properties": {
+              "head": {
+                "type": "integer",
+                "description": "Rows of the first catalog read (at most 2000)."
+              },
+              "signal": {
+                "type": "integer",
+                "description": "Candidates once the items the signals name and the subject's best items were added."
+              },
+              "afterFilters": {
+                "type": "integer",
+                "description": "Candidates kept by the filters, the exclusions and the subject's own limits."
+              },
+              "scored": {
+                "type": "integer",
+                "description": "Candidates the strategy scored above 0."
+              },
+              "afterDiversity": {
+                "type": "integer",
+                "description": "Items left after the rules (pin, diversity, collapse) and the cut to limit."
+              },
+              "returned": {
+                "type": "integer",
+                "description": "Items in the answer."
+              }
+            }
+          },
+          "strategiesTried": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The requested strategy first, then each fallback that ran."
+          },
+          "consent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "personalized"
+            ],
+            "properties": {
+              "personalized": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why personal signals were not read (no_subject, no_consent, engine_unavailable, ...)."
+              }
+            }
+          },
+          "timingsMs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Milliseconds per pipeline stage (catalog, engine, signals, lookalike, rank); engine is the time spent in engine calls."
+          }
+        }
+      },
+      "RecommendFatigue": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "after",
+          "withinDays"
+        ],
+        "description": "Demote, or leave out, an item the person was shown `after` times within `withinDays` days and never clicked (docs/recommendations.md, section 6). It reads the organic impressions the org keeps with impression memory (PUT /api/v1/recommend/settings `impressionMemory`), so it needs the opt-in, a subject and the subject's consent; without them it does nothing and the answer carries `warnings: [\"fatigue_inactive\"]`. A pinned item is never fatigued.",
+        "properties": {
+          "after": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Times the item was shown (summed over the window) before it counts as fatigued."
+          },
+          "withinDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "The window, in days, counted back from today."
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.8,
+            "description": "How much a fatigued item's score is cut: score x (1 - weight)."
+          },
+          "exclude": {
+            "type": "boolean",
+            "default": false,
+            "description": "Leave a fatigued item out instead of demoting it (in re-rank mode `removed` lists it with reason `fatigued`)."
+          }
+        }
+      },
       "RecommendFilters": {
         "type": "object",
         "additionalProperties": false,
@@ -40749,6 +40878,10 @@
             "type": "boolean",
             "description": "true keeps items with an image; false keeps items without."
           },
+          "excludeAnchors": {
+            "type": "boolean",
+            "description": "Default true: the anchors (itemId, itemIds, seenIds) are not returned. false lets an anchor that also ranks stay in viewed_together and bought_together; similar and more_from_owner never return their anchors."
+          },
           "interactedOnly": {
             "type": "array",
             "maxItems": 3,
@@ -40858,6 +40991,39 @@
               ]
             },
             "description": "Keep items whose gender is any of these."
+          }
+        }
+      },
+      "RecommendItemExplain": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "base",
+          "final",
+          "components"
+        ],
+        "properties": {
+          "base": {
+            "type": "number",
+            "description": "The strategy's own score before any rule."
+          },
+          "final": {
+            "type": "number",
+            "description": "The score returned for the item."
+          },
+          "components": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "The terms of base by name (for example taste, coSignal, popularity, taxonomy, category, brand, attributes, freshness); they add up to base. A re-rank also carries caller, personal and query, the sides of the blend."
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendRuleHit"
+            },
+            "description": "The rules that moved the score after base, in the order applied."
           }
         }
       },
@@ -40999,7 +41165,8 @@
               "candidate",
               "stated_preference",
               "interest",
-              "followed_owner"
+              "followed_owner",
+              "ending_soon"
             ],
             "x-enum-descriptions": [
               "Matches your interests",
@@ -41020,7 +41187,8 @@
               "Selected for you",
               "Matches your saved preferences",
               "Based on what you viewed",
-              "New from someone you follow"
+              "New from someone you follow",
+              "Ending soon"
             ]
           },
           "text": {
@@ -41051,6 +41219,18 @@
               "viewed"
             ],
             "description": "back_in_stock and price_dropped: how the person touched the item (the strongest of offered, saved, viewed, within filters.seenWithinDays). Absent when they did not."
+          },
+          "anchor": {
+            "$ref": "#/components/schemas/RecommendReasonAnchor",
+            "description": "The item itemId names, ready to show: its title, image and url (in the request's locale when the item has a translation). Present whenever itemId is. For code similar, `matched` also lists what the item shares with the anchor: taxonomy, category, brand, attributes.<key> for each attribute with a value in common, and department, gender, size, color, material, condition."
+          },
+          "field": {
+            "type": "string",
+            "description": "What the reason matched on: the item field of a stated preference (code stated_preference: brand, size, ...) or the kind of the strongest interest (code interest: brand, category, size)."
+          },
+          "value": {
+            "type": "string",
+            "description": "The value of field: the item's own brand or size for a stated preference (Nike, 10.5), the interest's value for an interest (nike). Also fills {value} in a reason text."
           }
         },
         "type": "object",
@@ -41059,7 +41239,28 @@
           "code",
           "text"
         ],
-        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner."
+        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner.\nending_soon: 'Ending soon'. ending_soon strategy: the item's availableUntil is within 72 hours."
+      },
+      "RecommendReasonAnchor": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
       },
       "RecommendRequest": {
         "type": "object",
@@ -41118,9 +41319,10 @@
               "recently_updated",
               "lookalike",
               "from_followed",
+              "ending_soon",
               "for_query"
             ],
-            "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed. from_followed lists new items (last 30 days) from the owners in the subject's followed_owners, newest first; it needs the recommendations purpose and a followed owner, else the fallbacks answer."
+            "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed. from_followed lists new items (last 30 days) from the owners in the subject's followed_owners, newest first; it needs the recommendations purpose and a followed owner, else the fallbacks answer. ending_soon lists items whose availableUntil is within the next 72 hours, the soonest end first (reason ending_soon); it reads the catalog only, so it needs no consent and a person's taste only orders items that end at the same time."
           },
           "context": {
             "$ref": "#/components/schemas/LookalikeContext",
@@ -41132,7 +41334,7 @@
           },
           "itemId": {
             "type": "string",
-            "description": "Anchor for similar, viewed_together, bought_together."
+            "description": "Anchor for similar, viewed_together, bought_together and more_from_owner. Send itemId or itemIds, not both."
           },
           "segmentId": {
             "type": "string",
@@ -41279,6 +41481,12 @@
                 "material",
                 "department",
                 "gender",
+                "groupId",
+                "images",
+                "imageWidth",
+                "imageHeight",
+                "availableFrom",
+                "availableUntil",
                 "id",
                 "itemId",
                 "score",
@@ -41289,7 +41497,7 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender, groupId, images, imageWidth, imageHeight, availableFrom, availableUntil. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. image brings images, imageWidth and imageHeight with it (images and the two sizes alone select the same group); price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
             "maxItems": 32
           },
           "propertyId": {
@@ -41301,7 +41509,7 @@
             "type": "string",
             "maxLength": 35,
             "pattern": "^[A-Za-z0-9_-]+$",
-            "description": "Words `reason.text` in this language (a BCP 47 tag; shipped: en, es, fr, de, it, pt, nl, ja; other tags fall back to their language, then en), from the same templates as explain=display on profile reads, with the org's own texts on top (PUT /api/v1/explain-templates). Without it the default English texts are returned. A localised text keeps the item title and, for `interest`, the number of the subject's own recently viewed items."
+            "description": "Words `reason.text` in this language (a BCP 47 tag; shipped: en, es, fr, de, it, pt, nl, ja; other tags fall back to their language, then en), from the same templates as explain=display on profile reads, with the org's own texts on top (PUT /api/v1/explain-templates). Without it the default English texts are returned. A localised text keeps the item title and, for `interest`, the number of the subject's own recently viewed items. It also picks the item's translations (items[].translations on PUT /catalogs/items): the exact tag, else the language (es-MX reads es, es reads the first es-*), else the item's own title, url and image; the item's `locale` then names the tag served. filters.locale does the same when this is not sent, and keeps an item that has a translation for it."
           },
           "weights": {
             "type": "object",
@@ -41415,6 +41623,43 @@
             },
             "description": "Blend 2 to 5 strategies into one list: each is ranked on its own and the lists are interleaved by `share` (a smooth weighted round-robin), an item once, at the first component to offer it. `strategy` and `mix` together are a 400. Not with candidateIds, candidates, query, offset or personalWeight. The answer has `strategy: mix`, `mix[]` (how many items each component served) and `strategy` on every item. Scores of a blended answer are positions (1 - position/n), not model scores. A slot can store a default."
           },
+          "itemIds": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 256
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    },
+                    "weight": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "description": "How much this anchor counts against the others. Default 1."
+                    }
+                  }
+                }
+              ]
+            },
+            "description": "Up to 50 anchors for similar, viewed_together, bought_together and more_from_owner, each an item id or {id, weight}. They replace seenIds as anchors (seenIds stay exclusions) and exclude itemId: send itemId or itemIds, not both (400 naming itemId). similar scores each item by the weighted mean of its similarity to the anchors the catalog knows and names the anchor that contributed most in reason.itemId; viewed_together and bought_together multiply each anchor's pair counts by its weight."
+          },
+          "sponsored": {
+            "$ref": "#/components/schemas/RecommendSponsored",
+            "description": "Place paid candidates at fixed positions (docs/recommendations.md, \"Sponsored placements\"). Show the `Sponsored` label wherever you render the items yourself."
+          },
           "personalWeight": {
             "type": "number",
             "minimum": 0,
@@ -41438,6 +41683,21 @@
             "maximum": 900,
             "default": 0,
             "description": "Skips this many ranked items before limit is taken, to page through a search or a re-rank. Valid only with query, candidateIds or candidates; the response's total is the number of candidates kept after the filters."
+          },
+          "explain": {
+            "type": "boolean",
+            "default": false,
+            "description": "true adds `explain` to the answer and to every item: the stage counters, the strategies tried, the consent verdict, and per item its score by term and the rules that moved it. Server credentials only: a public key gets 403 server_only. Never cached."
+          },
+          "whyNot": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "description": "Item ids to account for: the answer's `whyNot` names, for each, the stage that left it out (not_in_catalog, not_a_candidate, filtered, excluded, sensitive, no_signal, diversity, limit) or its place in the list (returned). Server credentials only. A personal cause (viewed, purchased, hidden) is named only when the subject's consent allowed it to be read."
           },
           "timeoutMs": {
             "type": "integer",
@@ -41612,11 +41872,12 @@
                     "avoided",
                     "over_budget",
                     "preference",
+                    "fatigued",
                     "unavailable",
                     "unknown",
                     "diversity"
                   ],
-                  "description": "seen (in seenIds), viewed, purchased, hidden, excluded (filters.excludeIds), unknown (not in the catalog; filters.knownOnly), unavailable (out of stock, available:false, or status sold or ended, whatever filters.inStock says), diversity (rules.diversity cap) or filtered (any other filter). Candidates cut only by limit are not listed."
+                  "description": "seen (in seenIds), viewed, purchased, hidden, excluded (filters.excludeIds), unknown (not in the catalog; filters.knownOnly), unavailable (out of stock, available:false, or status sold or ended, whatever filters.inStock says), fatigued (rules.fatigue with exclude: the person was shown it too often without a click), diversity (rules.diversity cap) or filtered (any other filter). Candidates cut only by limit are not listed."
                 },
                 "by": {
                   "type": "string",
@@ -41784,6 +42045,14 @@
                   "type": "string",
                   "description": "Blended answers: the component (strategy) that supplied this item."
                 },
+                "exploration": {
+                  "type": "boolean",
+                  "description": "true on an item rules.explore added to the list; its reason.code is exploration."
+                },
+                "sponsored": {
+                  "type": "boolean",
+                  "description": "true on an item placed by request.sponsored (reason.code `sponsored`). Absent otherwise. Label it wherever you render it."
+                },
                 "relevance": {
                   "type": "number",
                   "minimum": 0,
@@ -41815,6 +42084,10 @@
                       "description": "With query: how well the item matches what was searched, 0..1. The personal side was multiplied by 0.25 + 0.75 x this before the blend."
                     }
                   }
+                },
+                "explain": {
+                  "$ref": "#/components/schemas/RecommendItemExplain",
+                  "description": "Only with request.explain or request.whyNot."
                 },
                 "clickUrl": {
                   "type": "string",
@@ -41899,6 +42172,42 @@
                     "baby"
                   ],
                   "description": "Who the item is for."
+                },
+                "groupId": {
+                  "type": "string",
+                  "description": "The variation group of the item. A collapsed answer holds one member per group."
+                },
+                "images": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 10,
+                  "items": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "description": "Every image of the item in display order; the first is the primary `image`. An item stored with only an image has [image]. Returned with image (or when named)."
+                },
+                "imageWidth": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20000,
+                  "description": "Width in pixels of the primary image."
+                },
+                "imageHeight": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20000,
+                  "description": "Height in pixels of the primary image."
+                },
+                "availableFrom": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "The item is served from this instant on. Never in an answer before it."
+                },
+                "availableUntil": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "The item is served until this instant, exclusive; ending_soon ranks by it."
                 }
               },
               "additionalProperties": false
@@ -41974,6 +42283,20 @@
             },
             "description": "Blended answers (strategy mix): one entry per component, in request order."
           },
+          "sponsored": {
+            "$ref": "#/components/schemas/RecommendSponsoredReport"
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "fatigue_inactive"
+              ],
+              "description": "fatigue_inactive: rules.fatigue did nothing because the org has not turned impression memory on, there is no subject, or the subject did not consent."
+            },
+            "description": "Things the request asked for that did not apply."
+          },
           "searchId": {
             "type": "string",
             "description": "The request's searchId."
@@ -41982,6 +42305,17 @@
             "type": "integer",
             "minimum": 0,
             "description": "Query and re-rank modes: the number of candidates kept after the filters, before offset and limit."
+          },
+          "explain": {
+            "$ref": "#/components/schemas/RecommendExplain",
+            "description": "Only with request.explain or request.whyNot."
+          },
+          "whyNot": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendWhyNot"
+            },
+            "description": "One entry per id of request.whyNot, in request order, without repeats."
           },
           "simulated": {
             "type": "boolean",
@@ -41993,6 +42327,36 @@
           }
         },
         "additionalProperties": false
+      },
+      "RecommendRuleHit": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule"
+        ],
+        "properties": {
+          "rule": {
+            "type": "string",
+            "enum": [
+              "stated_preference",
+              "session",
+              "boost",
+              "bury",
+              "pin",
+              "fatigue"
+            ]
+          },
+          "field": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "multiplier": {
+            "type": "number",
+            "description": "The factor the rule applied to the score; a pin has none."
+          }
+        }
       },
       "RecommendRules": {
         "type": "object",
@@ -42038,7 +42402,7 @@
                 }
               }
             },
-            "description": "Rescale matching items by 1 + weight. field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department and gender (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
+            "description": "Rescale matching items by 1 + weight. field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department, gender and groupId (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
           },
           "bury": {
             "type": "array",
@@ -42074,7 +42438,7 @@
                 }
               }
             },
-            "description": "Rescale matching items by 1 - weight (weight 0 to 1). field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department and gender (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
+            "description": "Rescale matching items by 1 - weight (weight 0 to 1). field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department, gender and groupId (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
           },
           "diversity": {
             "type": "object",
@@ -42091,7 +42455,7 @@
                 "minimum": 1
               }
             },
-            "description": "At most max items per value of field in the list. field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department and gender (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
+            "description": "At most max items per value of field in the list. field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department, gender and groupId (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
           },
           "countOwnerInteractions": {
             "type": "boolean",
@@ -42102,6 +42466,31 @@
             "minimum": 1,
             "maximum": 10,
             "description": "How many interactions of one person on one item count per day. Default 1."
+          },
+          "explore": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Gives every visitor a spread of items the strategy did not rank, whatever the strategy: ceil(limit x share) of the positions go to catalog items the ranked list does not contain, picked from a stable sample of the whole filtered catalog by a hash of the day, the subject and the item (they rotate daily and differ per subject). Each carries reason.code exploration and exploration: true, score 0. Not applied to re-rank mode, text search or a paged list.",
+            "properties": {
+              "share": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 0.5,
+                "default": 0,
+                "description": "Share of the list, 0 to 0.5. 0 turns it off."
+              }
+            }
+          },
+          "fatigue": {
+            "$ref": "#/components/schemas/RecommendFatigue"
+          },
+          "collapse": {
+            "type": "string",
+            "enum": [
+              "groupId",
+              "none"
+            ],
+            "description": "groupId (the default for a catalog request): one item per variation group (items that share groupId, the sizes or colors of one product). The member kept is a pinned one, else the in-stock member in the subject's stated size (needs consent), else the best scored; it takes the group's best score, so a size match never lowers the group. For similar, viewed_together and bought_together the anchor's own group is left out. Removed candidates of a re-rank are listed with reason collapsed. none: every member is a separate item. In re-rank mode (candidateIds) the default is none, so a caller's own list is only thinned when groupId is sent."
           }
         }
       },
@@ -42216,6 +42605,149 @@
             "maximum": 1,
             "default": 0.6,
             "description": "Confidence recorded with persisted preferences."
+          }
+        }
+      },
+      "RecommendSponsored": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Paid candidates placed at fixed positions among the organic items (docs/recommendations.md, \"Sponsored placements\"). A candidate must pass what an organic item passes (filters, stock, seenIds, excludeIds, the person's hides, sensitive items of a personal answer, fatigue with exclude) and reach `minRelevance`; the best `max` by relevance (ties: higher bid, then id) are inserted at `positions`. Placed items are marked `sponsored: true`, have reason `sponsored` and the relevance as score; they never enter the diversity counts or the pins. A slot may store `positions`, `minRelevance` and `max`; the request brings the `candidates` (and may send its own positions).",
+        "properties": {
+          "candidates": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "$ref": "#/components/schemas/RecommendSponsoredCandidate"
+            },
+            "description": "The paid items. A candidate never also appears as an organic item."
+          },
+          "positions": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "description": "1-based places in the answer, each at most `limit`. A position past the end of a short list appends; the organic list is not padded with extra sponsored items."
+          },
+          "minRelevance": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.3,
+            "description": "The relevance a candidate needs: its score under the strategy that answered, divided by the best organic score of the same ranking (when the strategy gives it no score: its taste divided by the best taste, with consent, else 0)."
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many are placed, at most the number of positions (default: all positions)."
+          }
+        }
+      },
+      "RecommendSponsoredCandidate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "A catalog item id (an id the catalog does not hold is dropped with `unknown_item`)."
+          },
+          "bid": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0,
+            "description": "What the caller pays, in the caller's own unit. Bivrotha does not bill it: it only breaks a tie between equally relevant candidates, and it is never returned."
+          }
+        }
+      },
+      "RecommendSponsoredReport": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "requested",
+          "eligible",
+          "placed",
+          "dropped"
+        ],
+        "description": "What became of request.sponsored.",
+        "properties": {
+          "requested": {
+            "type": "integer",
+            "description": "Candidates sent."
+          },
+          "eligible": {
+            "type": "integer",
+            "description": "Candidates that passed the filters and reached minRelevance."
+          },
+          "placed": {
+            "type": "integer",
+            "description": "Candidates placed in `items`."
+          },
+          "dropped": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "reason"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "unknown_item",
+                    "filtered",
+                    "hidden",
+                    "below_relevance",
+                    "no_position"
+                  ],
+                  "description": "unknown_item (not in the catalog), filtered (stock, a filter, seenIds, excludeIds, sensitive, fatigue), hidden (the person's own hide list), below_relevance (under minRelevance), no_position (eligible, but more than max or than there were positions, or the organic list was empty)."
+                }
+              }
+            }
+          }
+        }
+      },
+      "RecommendWhyNot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "stage"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stage": {
+            "type": "string",
+            "enum": [
+              "not_in_catalog",
+              "not_a_candidate",
+              "filtered",
+              "excluded",
+              "sensitive",
+              "no_signal",
+              "diversity",
+              "limit",
+              "returned"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "description": "filtered: the rule (in_stock, price, currency, category, brand, owner, locale, condition, size, color, material, department, gender, created_since, has_image, attribute:<key>, retired, not_live, unknown, session, preference, interacted_only). excluded: seen, viewed, purchased, hidden, anchor, excludeIds, fatigued, earlier_rail, or withheld when the cause is personal and consent did not allow reading it. not_a_candidate: head_order:<order of the catalog read>. no_signal: the strategy that scored 0. diversity: empty, or collapsed for a variation group. limit: the rank below the cut (offset when a re-rank page skipped it). returned: its position."
           }
         }
       },
