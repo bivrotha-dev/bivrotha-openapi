@@ -33359,7 +33359,6 @@
                   "unauthorized",
                   "origin_not_allowed",
                   "secret_key_in_browser",
-                  "identifiers_server_only",
                   "server_only",
                   "policy_denied",
                   "visitor_token_invalid",
@@ -40496,23 +40495,19 @@
         ]
       },
       "QuotaExceeded": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Error"
-          }
-        ],
-        "type": "object",
-        "required": [
-          "meter",
-          "scope",
-          "limit",
-          "used",
-          "resetsAt",
-          "upgradeUrl",
-          "retryable"
-        ],
-        "description": "The body of `429 quota_exceeded` (OP-45): what ran out, how much, until when and where to fix it. `retryable` is always false and `Retry-After` is the seconds until `resetsAt`; the same fields ride in the error of a batch receipt. A `429 rate_limited` is a different answer: it has `retryable: true` and a wait of 1 to 2 seconds.",
         "properties": {
+          "scope": {
+            "enum": [
+              "org_sub_limit",
+              "plan",
+              "dev_allowance",
+              "spend_cap",
+              "property_budget",
+              "key_budget"
+            ],
+            "type": "string",
+            "description": "Whose limit it is: `plan`, the plan's monthly quota; `dev_allowance`, the non-production allowance of the plan; `spend_cap`, the organization's monthly spend cap on overage (set with PUT /api/v1/billing/limits; `limit` and `used` are the plan's lookups); `property_budget` or `key_budget`, a monthly lookup budget the organization set on the property or key that made the call (`limit` is the budget, `used` this month's lookups of it). A budget refuses only that property or key; another one still answers."
+          },
           "error": {
             "type": "string",
             "enum": [
@@ -40529,17 +40524,6 @@
               "recommend_nonpersonal_calls"
             ],
             "description": "The meter that is used up. `dev_activation_calls` and `dev_accepted_events` are the non-production allowance (dev, staging and test-mode properties)."
-          },
-          "scope": {
-            "type": "string",
-            "enum": [
-              "plan",
-              "dev_allowance",
-              "spend_cap",
-              "property_budget",
-              "key_budget"
-            ],
-            "description": "Whose limit it is: `plan`, the plan's monthly quota; `dev_allowance`, the non-production allowance of the plan; `spend_cap`, the organization's monthly spend cap on overage (set with PUT /api/v1/billing/limits; `limit` and `used` are the plan's lookups); `property_budget` or `key_budget`, a monthly lookup budget the organization set on the property or key that made the call (`limit` is the budget, `used` this month's lookups of it). A budget refuses only that property or key; another one still answers."
           },
           "limit": {
             "type": "integer",
@@ -40567,7 +40551,23 @@
               false
             ]
           }
-        }
+        },
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          }
+        ],
+        "type": "object",
+        "required": [
+          "meter",
+          "scope",
+          "limit",
+          "used",
+          "resetsAt",
+          "upgradeUrl",
+          "retryable"
+        ],
+        "description": "The body of `429 quota_exceeded` (OP-45): what ran out, how much, until when and where to fix it. `retryable` is always false and `Retry-After` is the seconds until `resetsAt`; the same fields ride in the error of a batch receipt. A `429 rate_limited` is a different answer: it has `retryable: true` and a wait of 1 to 2 seconds."
       },
       "RateLimitBucket": {
         "type": "object",
@@ -42243,6 +42243,7 @@
                 "owner",
                 "locale",
                 "status",
+                "sellScore",
                 "updatedAt",
                 "listedAt",
                 "description",
