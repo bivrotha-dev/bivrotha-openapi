@@ -47214,6 +47214,70 @@
               }
             }
           },
+          "computedMeta": {
+            "type": "object",
+            "description": "Section `computed` with `include=computed.meta`, and with `explain=1`: per computed trait its value and what the value is. `computedAt` is when the profile was read; `windowStart` the start of the window (null for the lifetime and for a trait with no window); `firstEventAt` and `lastEventAt` the first and last event the trait read, when it keeps them.",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "type",
+                "source"
+              ],
+              "properties": {
+                "value": {},
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "text",
+                    "time",
+                    "list",
+                    "map",
+                    "money"
+                  ],
+                  "description": "number; text (most_frequent); time (last_at, first_at: an RFC 3339 time); list (top_k); map (a keyed trait); money (an amount with a currency)."
+                },
+                "computedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "windowStart": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "windowDays": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "null for the lifetime."
+                },
+                "firstEventAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "lastEventAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "first_party"
+                  ]
+                }
+              }
+            }
+          },
           "minConfidence": {
             "type": "number",
             "description": "Echo of the `minConfidence` the read asked for."
