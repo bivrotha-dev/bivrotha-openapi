@@ -496,7 +496,14 @@
         },
         "x-since": "2026-12-19",
         "x-meter": "accepted_events",
-        "x-meter-units": "per_event"
+        "x-meter-units": "per_event",
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/app-tokens": {
@@ -978,7 +985,14 @@
         ],
         "x-since": "2026-12-01",
         "x-meter": "accepted_events",
-        "x-meter-units": "per_event"
+        "x-meter-units": "per_event",
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/bindings": {
@@ -1445,7 +1459,14 @@
         "x-since": "2026-12-01",
         "x-meter": "accepted_events",
         "x-meter-units": "per_event",
-        "description": "With a server secret, email and phone traits are linked as identifiers; with a public key they are dropped and the 202 carries the warning identifiers_server_only_dropped. identify covers a traits-only call (the spec has no separate traits call)."
+        "description": "With a server secret, email and phone traits are linked as identifiers; with a public key they are dropped and the 202 carries the warning identifiers_server_only_dropped. identify covers a traits-only call (the spec has no separate traits call).",
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/connectors/{name}": {
@@ -1612,7 +1633,14 @@
         ],
         "x-since": "2026-12-17",
         "x-meter": "accepted_events",
-        "x-meter-units": "per_event"
+        "x-meter-units": "per_event",
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       },
       "get": {
         "tags": [
@@ -5386,6 +5414,9 @@
           "409": {
             "$ref": "#/components/responses/Error"
           },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
           "500": {
             "$ref": "#/components/responses/Error"
           }
@@ -5438,7 +5469,16 @@
             "label": "curl",
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/bindings/<bindingId>/sync\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\""
           }
-        ]
+        ],
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "unauthorized"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        }
       }
     },
     "/v1/destinations/{id}/data-flow": {
@@ -6056,6 +6096,9 @@
           "404": {
             "$ref": "#/components/responses/Error"
           },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
           "500": {
             "$ref": "#/components/responses/Error"
           }
@@ -6108,7 +6151,281 @@
             "label": "curl",
             "source": "curl -s \"https://edge.bivrotha.com/v1/destinations/<id>/jobs/<jobId>\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\""
           }
-        ]
+        ],
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "unauthorized"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        }
+      }
+    },
+    "/v1/destinations/{id}/oauth": {
+      "delete": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "disconnectDestinationOAuth",
+        "summary": "Disconnect a destination's vendor account",
+        "description": "Revokes the refresh token at the vendor when the entry has a revoke endpoint, then removes the destination's `refresh_token` and `access_token`. A `client_id` and `client_secret` the destination holds stay, so it can be connected again. The destination's events are held (health `needs_reauth`) until it is connected again.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Disconnected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationOAuthDisconnected"
+                },
+                "example": {
+                  "disconnected": true,
+                  "revoked": true
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-sdk-name": "destinations.deleteOauth",
+        "x-sdk-aliases": [
+          "disconnectDestinationOAuth"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/destinations/<id>/oauth\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\""
+          }
+        ],
+        "x-meter": "none",
+        "x-error-codes": {
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "422": [
+            "oauth_not_supported"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        },
+        "x-since": "2026-12-19"
+      }
+    },
+    "/v1/destinations/{id}/oauth/start": {
+      "post": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "startDestinationOAuth",
+        "summary": "Start connecting a destination's vendor account (OAuth consent)",
+        "description": "Returns the vendor's consent URL for a destination whose catalog entry has `oauth.connect` true. The state in it is valid for 10 minutes and for one use, and binds the org, the destination and `userId`; the PKCE challenge is S256. The client is the destination's own `client_id` and `client_secret` when it has them, else the operator's client for the entry (`oauth.hosted`); with neither the answer is 409 `oauth_client_missing`. The vendor sends the browser to `redirectUri`, and the app's callback hands the code to `POST /v1/oauth/destinations/callback`.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The consent URL",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationOAuthStarted"
+                },
+                "example": {
+                  "authorizeUrl": "https://accounts.example.com/o/oauth2/v2/auth?client_id=1234.apps.example.com&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&redirect_uri=https%3A%2F%2Fapp.example.com%2Foauth%2Fdestinations%2Fcallback&response_type=code&scope=ads&state=5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10.Wm1dOQ",
+                  "state": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10.Wm1dOQ",
+                  "expiresAt": "2026-12-19T15:14:05Z"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DestinationOAuthStart"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-sdk-name": "destinations.oauthStart",
+        "x-sdk-aliases": [
+          "startDestinationOAuth"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/oauth/start\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\""
+          }
+        ],
+        "x-meter": "none",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "409": [
+            "oauth_client_missing"
+          ],
+          "422": [
+            "oauth_not_supported"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        },
+        "x-since": "2026-12-19"
       }
     },
     "/v1/destinations/{id}/preview": {
@@ -6534,6 +6851,9 @@
           "404": {
             "$ref": "#/components/responses/Error"
           },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
           "500": {
             "$ref": "#/components/responses/Error"
           }
@@ -6577,7 +6897,16 @@
             "label": "curl",
             "source": "curl -s \"https://edge.bivrotha.com/v1/destinations/<id>/replays\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\""
           }
-        ]
+        ],
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "unauthorized"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        }
       }
     },
     "/v1/destinations/{id}/replays/{replayId}": {
@@ -6616,6 +6945,9 @@
             "$ref": "#/components/responses/Error"
           },
           "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           },
           "500": {
@@ -6670,7 +7002,16 @@
             "label": "curl",
             "source": "curl -s \"https://edge.bivrotha.com/v1/destinations/<id>/replays/<replayId>\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\""
           }
-        ]
+        ],
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "unauthorized"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        }
       }
     },
     "/v1/destinations/{id}/resume": {
@@ -7183,6 +7524,9 @@
           "422": {
             "$ref": "#/components/responses/Error"
           },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
           "500": {
             "$ref": "#/components/responses/Error"
           }
@@ -7226,7 +7570,16 @@
             "label": "curl",
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/sync\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\""
           }
-        ]
+        ],
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "unauthorized"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        }
       }
     },
     "/v1/destinations/{id}/test": {
@@ -7574,7 +7927,14 @@
         ],
         "x-since": "2026-12-19",
         "x-meter": "accepted_events",
-        "x-meter-units": "per_event"
+        "x-meter-units": "per_event",
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       },
       "get": {
         "tags": [
@@ -9326,7 +9686,6 @@
         "x-sdk-aliases": [
           "group"
         ],
-        "description": "Same envelope; eventName is forced to group (associate a subject with an account/company).\n\nSide effects: Queues one `group` event: it associates the subject with the group and updates the group's traits. Needs the `analytics` purpose.\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_envelope`, `invalid_request`, `too_deep`, `bad_body`, `schema_rejected`, `pii_blocked`, `reserved_subject_prefix`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `policy_denied`, `visitor_token_invalid`, `too_large`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -9341,7 +9700,15 @@
         ],
         "x-since": "2026-12-17",
         "x-meter": "accepted_events",
-        "x-meter-units": "per_event"
+        "x-meter-units": "per_event",
+        "description": "Describes a group and records that the subject belongs to it. `attributes.group_id` is required and names the group. `attributes.group_type` sets the group's kind (store, team, account, any lower-case word); a call that leaves it out keeps the kind the group already has, and a new group is an `account`. With server credentials every other top-level attribute is merged into the group's traits (at most 100; a `null` removes a key; `network` must be a boolean). With a public key the attributes stay on the event and the group's traits do not change, so a visitor cannot rewrite what the organisation knows about a group. The response is the usual receipt; read the group back with `GET /v1/groups/{group}`. A test-mode call (`?test=1`) never reaches the engine and sets nothing.",
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/groups": {
@@ -9557,6 +9924,345 @@
         "x-meter": "none"
       }
     },
+    "/v1/groups/proposals": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "listGroupProposals",
+        "summary": "List proposed groups: people who share an address or a payment fingerprint; server credentials only.",
+        "description": "Off unless the organization turned `groupProposals.household.enabled` on (PUT /api/v1/orgs/{id}/settings). A proposal names two or more people (`members[].subject`) who share a postal address or a payment instrument token and each allow personalization; it is only a suggestion: nothing is created until someone accepts it with POST /v1/groups/proposals/{id}. The shared token is never returned, never shared with the network and never an identity key. Oldest first; page with cursor=nextCursor. The list is refreshed hourly. A group with the id `proposals` is read with `GET /v1/groups/proposals` as this list, not as that group.",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Only proposals of this group kind (exact), for example household.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "proposed (default), accepted, dismissed or all.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "proposed",
+                "accepted",
+                "dismissed",
+                "all"
+              ],
+              "default": "proposed"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Proposals per page, 1 to 200 (default 50).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass back the previous page's nextCursor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "{proposals, nextCursor}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupProposalList"
+                },
+                "example": {
+                  "proposals": [
+                    {
+                      "id": "7d9f3a52-3b0e-4f7e-9d0b-5f1c2a8e6b14",
+                      "kind": "household",
+                      "basis": "postal_address",
+                      "members": [
+                        {
+                          "subject": "account:a"
+                        },
+                        {
+                          "subject": "account:b"
+                        }
+                      ],
+                      "createdAt": "2026-12-19T10:00:00.000Z",
+                      "status": "proposed"
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable"
+          ]
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-meter": "none",
+        "x-sdk-name": "groups.proposals",
+        "x-sdk-aliases": [
+          "listGroupProposals"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/groups/proposals\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
+      }
+    },
+    "/v1/groups/proposals/{id}": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "decideGroupProposal",
+        "summary": "Accept or dismiss a proposed group; server credentials only.",
+        "description": "`accept` makes an ordinary group of the proposal's kind (`groupId`, else `<kind>:<12 characters of the proposal id>`) with the members that still allow personalization, as role `member`; read it with GET /v1/groups/{group} and find it under `groups` of each member's profile. A `groupId` that already exists must be a group of the same kind (409 group_kind_mismatch); its other members stay. `dismiss` keeps the proposal as a memory so the same people at the same value are not proposed again. Repeating a decision answers it again without changing anything; the other decision on a decided proposal is 409 proposal_decided. When fewer than two of the members allow personalization any more the proposal cannot be accepted (409 proposal_stale). `decidedBy` of the proposal is the `actor` you pass, else the credential.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The proposal id from the list.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "description": "Who decided, kept as `decidedBy` (at most 128 characters).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupProposalDecision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "{id, status, groupId}",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupProposalDecided"
+                },
+                "example": {
+                  "id": "7d9f3a52-3b0e-4f7e-9d0b-5f1c2a8e6b14",
+                  "status": "accepted",
+                  "groupId": "household:7d9f3a523b0e"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "404": [
+            "proposal_not_found"
+          ],
+          "409": [
+            "proposal_decided",
+            "proposal_stale",
+            "group_kind_mismatch"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable"
+          ]
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-meter": "none",
+        "x-sdk-name": "groups.createProposals",
+        "x-sdk-aliases": [
+          "decideGroupProposal"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/groups/proposals/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+          }
+        ]
+      }
+    },
     "/v1/groups/{group}": {
       "get": {
         "tags": [
@@ -9640,9 +10346,6 @@
           "401": {
             "$ref": "#/components/responses/Error"
           },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
           "429": {
             "$ref": "#/components/responses/Error",
             "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
@@ -9662,15 +10365,12 @@
           "burst": 400,
           "counter": "live"
         },
-        "description": "A group has no consent of its own: consent is recorded per person (`PUT /v1/consent/{subject}`). The roll-up counts a member only when that member's own stored consent covers `purpose` (`rollup.consentBasis` is `per_member`); the others are counted in `rollup.withheld`. With fewer than 2 consenting profiles only the counts are returned (`rollup.suppressed` is true), since an aggregate over one person is that person's profile.",
+        "description": "A group has no consent of its own: consent is recorded per person (`PUT /v1/consent/{subject}`). The roll-up counts a member only when that member's own stored consent covers `purpose` (`rollup.consentBasis` is `per_member`); the others are counted in `rollup.withheld`. With fewer than 2 consenting profiles only the counts are returned (`rollup.suppressed` is true), since an aggregate over one person is that person's profile. An id with no group is not an error: the answer is 200 with `known: false`, `kind: null` and empty `traits` and `members`.",
         "x-error-codes": {
           "401": [
             "missing_key",
             "bad_secret",
             "bad_token"
-          ],
-          "404": [
-            "not_found"
           ],
           "429": [
             "rate_limited"
@@ -9947,9 +10647,6 @@
           "401": {
             "$ref": "#/components/responses/Error"
           },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
           "429": {
             "$ref": "#/components/responses/Error",
             "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
@@ -9975,9 +10672,6 @@
             "bad_secret",
             "bad_token"
           ],
-          "404": [
-            "not_found"
-          ],
           "429": [
             "rate_limited"
           ],
@@ -9992,7 +10686,6 @@
         "x-sdk-aliases": [
           "deleteGroup"
         ],
-        "description": "Delete a group and its memberships (member profiles stay); server credentials only.\n\nSide effects: Deletes the group and its memberships; the members' profiles stay.\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`).\n\nErrors worth handling: `not_found`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -10001,7 +10694,8 @@
           }
         ],
         "x-since": "2026-12-19",
-        "x-meter": "none"
+        "x-meter": "none",
+        "description": "Deletes the group and its memberships; the member profiles stay. An id with no group is not an error: the answer is 200 with `deleted: false`."
       }
     },
     "/v1/handoff/issue": {
@@ -10703,6 +11397,13 @@
         "x-meter-units": "per_event",
         "description": {
           "$append": "Trait operators (identify and traits events): `$setOnce`, `$inc`, `$append`, `$remove` and `$unset` are top-level body fields next to `attributes`. Within one event they apply in the order set (the attributes), $setOnce, $inc, $append, $remove, $unset; one key may be named by one operator. A bad shape is a 400 invalid_envelope naming the field (for example `$inc.listings_count`). Warnings on the event's fate: trait_stale (a write that lost to a newer occurredAt) and trait_type (an operator that does not fit the stored value)."
+        },
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
         }
       }
     },
@@ -11447,7 +12148,14 @@
           {
             "$ref": "#/components/parameters/apiVersion"
           }
-        ]
+        ],
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/lookalike/score": {
@@ -11562,6 +12270,9 @@
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
               },
+              "Server-Timing": {
+                "$ref": "#/components/headers/ServerTiming"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -11666,11 +12377,139 @@
         "x-since": "2026-12-01",
         "x-meter": "activation_calls",
         "x-meter-units": 1,
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        },
         "parameters": [
           {
             "$ref": "#/components/parameters/apiVersion"
           }
         ]
+      }
+    },
+    "/v1/oauth/destinations/callback": {
+      "post": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "completeDestinationOAuth",
+        "summary": "Finish connecting a destination: exchange the vendor's code",
+        "description": "Called by the app's public callback with the `code` and `state` the vendor sent the browser back with. Uses the state up: a second call with it, an expired or unknown state, a state started under another org (`tenantId`) or by another user (`userId`) answers 400 `invalid_state` (the last two leave the state usable by its owner). Exchanges the code with PKCE, stores the refresh token sealed with the destination's other credentials, resumes a destination held for `needs_reauth`, and answers where to send the person. `error` set (the person declined) uses the state up and answers `connected: false`.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Connected, or declined",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationOAuthCompleted"
+                },
+                "example": {
+                  "destinationId": "8f2a6c1d-3e4b-4a5c-9d70-1b2c3d4e5f60",
+                  "tenantId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                  "redirectAfter": "/integrations",
+                  "connected": true,
+                  "scopes": [
+                    "ads"
+                  ],
+                  "mode": "hosted"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DestinationOAuthCallback"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-sdk-name": "oauth.destinationsCallback",
+        "x-sdk-aliases": [
+          "completeDestinationOAuth"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/oauth/destinations/callback\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\""
+          }
+        ],
+        "x-meter": "none",
+        "x-error-codes": {
+          "400": [
+            "invalid_request",
+            "invalid_state",
+            "oauth_exchange_failed",
+            "oauth_no_refresh_token"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "409": [
+            "oauth_client_missing"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        },
+        "x-since": "2026-12-19"
       }
     },
     "/v1/oauth/token": {
@@ -12223,7 +13062,14 @@
         "x-since": "2026-12-01",
         "description": "An <img> tag cannot read a reply, so this route always answers 200 with a 43-byte transparent GIF (`Cache-Control: no-store`) and states the outcome in the `X-Bivrotha-*` response headers; `?format=json` answers with the JSON of POST /v1/batch instead (for debugging). The URL may be at most `pixel.maxUrlBytes` bytes (GET /v1/limits, 8192) and carry at most `pixel.maxBatch` events (20). With no `Origin`, the origin of the `Referer` is checked against the property's allowed origins; with neither, the request is accepted only when the property's `pixelWithoutOrigin` is true (mail clients). Events accepted without any origin carry `provenance.sdk` = `pixel`. Events sent this way have receipts like any other: the edge generates `eventId` when there is none; send your own to look it up with GET /v1/events/{id} and a server key. The visitor token a property with `writeProof: visitor_token` asks for goes in `vt`.",
         "x-meter": "accepted_events",
-        "x-meter-units": "per_event"
+        "x-meter-units": "per_event",
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/predictions/scores/lookup": {
@@ -13124,7 +13970,14 @@
         ],
         "x-since": "2026-12-01",
         "x-meter": "activation_calls",
-        "x-meter-units": "per_subject"
+        "x-meter-units": "per_subject",
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/profiles/{subject}": {
@@ -13177,14 +14030,15 @@
           {
             "name": "explain",
             "in": "query",
-            "description": "1 adds an explain object to each value: the events behind interests, segments and scores. A debugging and transparency read, not part of the 30 ms lookup target: two more event queries over 366 days, expected p95 under 150 ms for one subject. Metered exactly like the same read without it.",
+            "description": "1 adds an explain object to each value: the events behind interests, segments and scores. A debugging and transparency read, not part of the 30 ms lookup target: two more event queries over 366 days, expected p95 under 150 ms for one subject. Metered exactly like the same read without it.\ndisplay is for end-user screens: the same evidence is read, then each value carries one sentence in `locale` (`reasonText`, with the template's `reasonCode`) and no `explain` block, event id, weight, definition or model input is returned, for every credential including a browser. The sentence is built only from the person's own activity. Values that are sensitive or serve security only are left out. The org may reword each sentence (PUT /api/v1/explain-templates).",
             "schema": {
               "type": "string",
               "enum": [
                 "0",
                 "1",
                 "true",
-                "false"
+                "false",
+                "display"
               ]
             }
           },
@@ -13241,6 +14095,17 @@
           },
           {
             "$ref": "#/components/parameters/rid"
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "description": "With explain=display, the language of reasonText: a BCP 47 tag. The shipped locales are en, es, fr, de, it, pt, nl and ja; a tag such as pt-BR reads as its language, any other as en. Default en. Ignored without explain=display.",
+            "schema": {
+              "type": "string",
+              "maxLength": 35,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "default": "en"
+            }
           },
           {
             "$ref": "#/components/parameters/profileScope"
@@ -13547,7 +14412,14 @@
         ],
         "x-since": "2026-12-19",
         "x-meter": "activation_calls",
-        "x-meter-units": 1
+        "x-meter-units": 1,
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/profiles/{subject}/contacts": {
@@ -14079,7 +14951,14 @@
         ],
         "x-since": "2026-12-19",
         "x-meter": "activation_calls",
-        "x-meter-units": 1
+        "x-meter-units": 1,
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/profiles/{subject}/messages": {
@@ -17270,7 +18149,7 @@
         ],
         "operationId": "recommend",
         "summary": "Rank catalog items for a subject",
-        "description": "The one recommend API (REC-12): this body is also accepted by the management API's POST /api/v1/recommend and sent by every SDK. Name a slot, or a catalog and a strategy; candidateIds switches to re-rank mode. A subject without consent or signal gets trending or popular items (fallback says why), never an error. Catalogs are written through the management API (PUT /api/v1/catalogs/items, POST /api/v1/catalogs/feeds) with a secret token; see docs/recommendations.md.",
+        "description": "The one recommend API (REC-12): this body is also accepted by the management API's POST /api/v1/recommend and sent by every SDK. Name a slot, or a catalog and a strategy; candidateIds switches to re-rank mode. A subject without consent or signal gets trending or popular items (fallback says why), never an error. Catalogs are written through the management API (PUT /api/v1/catalogs/items, POST /api/v1/catalogs/feeds) with a secret token; see docs/recommendations.md. Errors have one shape: 400 `invalid_request` (`fields[].path` and `fields[].rule` name what to fix; `bad_body` and `too_deep` for a body that is not JSON or nests too deep), 404 `unknown_slot`, 503 `recommend_unavailable` (`Retry-After: 2`), each with `requestId`; an engine outage is a 200 with a `fallback`, not an error. Every answer, errors included, carries `Server-Timing` with the stages edge, catalog, engine, signals, lookalike and rank that the call ran. See docs/recommendations.md, \"Errors\".",
         "requestBody": {
           "required": true,
           "content": {
@@ -17450,24 +18329,36 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "`invalid_request` (the body or `timeoutMs` is invalid: fix the request), `bad_body`, `too_deep`."
           },
           "401": {
             "$ref": "#/components/responses/Error",
-            "description": "Missing, unknown or wrong credentials; `error` says which."
+            "description": "Missing, unknown or wrong credentials; `error` says which. `missing_key`, `unknown_key`, `bad_secret`, `bad_token`."
           },
           "403": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "`origin_not_allowed`, `ip_not_allowed`, `server_only` (session.persist with a public key), `policy_denied` and the other credential codes."
           },
           "404": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "`unknown_slot`: the slot is not defined (PUT /api/v1/catalogs/slots), or send `catalog` and `strategy` instead."
+          },
+          "413": {
+            "$ref": "#/components/responses/Error",
+            "description": "`too_large`: the body is over the limit (`maxRecommendBodyBytes` in GET /v1/limits)."
+          },
+          "421": {
+            "$ref": "#/components/responses/Error",
+            "description": "`wrong_region`: the property's data lives in another region; the body names the right edge."
           },
           "429": {
             "$ref": "#/components/responses/Error",
-            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false). `rate_limited` clears after `Retry-After`; `quota_exceeded` does not clear until the next month or an upgrade."
           },
           "503": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "`recommend_unavailable` (retryable, `Retry-After: 2`)."
           }
         },
         "security": [
@@ -17515,7 +18406,9 @@
         ],
         "x-error-codes": {
           "400": [
-            "invalid_request"
+            "invalid_request",
+            "bad_body",
+            "too_deep"
           ],
           "401": [
             "missing_key",
@@ -17531,11 +18424,18 @@
             "app_not_allowed",
             "secret_key_in_browser",
             "policy_denied",
-            "network_not_enabled"
+            "network_not_enabled",
+            "simulate_not_allowed"
           ],
           "404": [
             "not_found",
             "unknown_slot"
+          ],
+          "413": [
+            "too_large"
+          ],
+          "421": [
+            "wrong_region"
           ],
           "429": [
             "rate_limited",
@@ -17560,7 +18460,14 @@
         ],
         "x-since": "2026-12-17",
         "x-meter": "activation_calls",
-        "x-meter-units": 1
+        "x-meter-units": 1,
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/recommend/batch": {
@@ -18177,7 +19084,14 @@
         ],
         "x-since": "2026-12-01",
         "x-meter": "accepted_events",
-        "x-meter-units": "per_event"
+        "x-meter-units": "per_event",
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/segments/{id}/membership/{subject}": {
@@ -18351,7 +19265,14 @@
         ],
         "x-since": "2026-12-01",
         "x-meter": "activation_calls",
-        "x-meter-units": 1
+        "x-meter-units": 1,
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
+        }
       }
     },
     "/v1/status": {
@@ -19022,6 +19943,13 @@
         "x-meter-units": "per_event",
         "description": {
           "$append": "Trait operators (identify and traits events): `$setOnce`, `$inc`, `$append`, `$remove` and `$unset` are top-level body fields next to `attributes`. Within one event they apply in the order set (the attributes), $setOnce, $inc, $append, $remove, $unset; one key may be named by one operator. A bad shape is a 400 invalid_envelope naming the field (for example `$inc.listings_count`). Warnings on the event's fate: trait_stale (a write that lost to a newer occurredAt) and trait_type (an operator that does not fit the stored value)."
+        },
+        "x-error-bodies": {
+          "429": {
+            "quota_exceeded": {
+              "$ref": "#/components/schemas/QuotaExceeded"
+            }
+          }
         }
       }
     },
@@ -21384,6 +22312,39 @@
           "mapping": {
             "type": "object",
             "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "oauth": {
+            "$ref": "#/components/schemas/CatalogEntryOAuth"
+          }
+        }
+      },
+      "CatalogEntryOAuth": {
+        "type": "object",
+        "description": "What an entry says about OAuth (IN-18).",
+        "required": [
+          "supported",
+          "connect",
+          "hosted",
+          "scopes"
+        ],
+        "properties": {
+          "supported": {
+            "type": "boolean",
+            "description": "`refresh_token` with `client_id` and `client_secret` keeps the access token fresh; `access_token` stays accepted."
+          },
+          "connect": {
+            "type": "boolean",
+            "description": "`POST /destinations/{id}/oauth/start` works for the entry."
+          },
+          "hosted": {
+            "type": "boolean",
+            "description": "The operator has a client for the entry: a destination can be connected without its own `client_id` and `client_secret`."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
               "type": "string"
             }
           }
@@ -23760,6 +24721,9 @@
           },
           "health": {
             "$ref": "#/components/schemas/DestinationHealth"
+          },
+          "oauth": {
+            "$ref": "#/components/schemas/DestinationOAuth"
           }
         }
       },
@@ -24546,6 +25510,226 @@
             ],
             "format": "date-time"
           }
+        }
+      },
+      "DestinationOAuth": {
+        "type": "object",
+        "readOnly": true,
+        "description": "The state of a destination's vendor credential (IN-18). Never holds a token. Present on destinations whose catalog entry has `oauth.supported`.",
+        "required": [
+          "connected",
+          "connectedAt",
+          "scopes",
+          "expiresAt",
+          "mode"
+        ],
+        "properties": {
+          "connected": {
+            "type": "boolean",
+            "description": "A refresh token or an access token is set."
+          },
+          "connectedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the credential was connected or first minted a token; null for a pasted token."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the access token last minted expires; it is renewed a minute before. Null for a pasted token."
+          },
+          "mode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "hosted",
+              "own_client",
+              "static_token",
+              null
+            ],
+            "description": "hosted: connected with the operator's client; own_client: the destination's `client_id` and `client_secret`; static_token: a pasted `access_token`, never refreshed."
+          }
+        }
+      },
+      "DestinationOAuthCallback": {
+        "type": "object",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 4096,
+            "description": "The authorization code. Empty when `error` is set."
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "error": {
+            "type": "string",
+            "description": "The vendor's `error` parameter when the person declined."
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The org of the signed-in session, when there is one; must be the org that started the flow."
+          },
+          "userId": {
+            "type": "string",
+            "description": "The user of the signed-in session, when there is one; must be the one that started the flow."
+          }
+        },
+        "example": {
+          "code": "4/0AbCd",
+          "state": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10.Wm1dOQ",
+          "tenantId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+          "userId": "usr_1"
+        }
+      },
+      "DestinationOAuthCompleted": {
+        "type": "object",
+        "required": [
+          "destinationId",
+          "tenantId",
+          "connected"
+        ],
+        "properties": {
+          "destinationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "redirectAfter": {
+            "type": "string",
+            "description": "The `redirectAfter` of the start; empty when none was given."
+          },
+          "connected": {
+            "type": "boolean",
+            "description": "false when the person declined at the vendor."
+          },
+          "error": {
+            "type": "string",
+            "description": "Why it was declined; present when `connected` is false."
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "hosted",
+              "own_client"
+            ]
+          }
+        },
+        "example": {
+          "destinationId": "8f2a6c1d-3e4b-4a5c-9d70-1b2c3d4e5f60",
+          "tenantId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+          "redirectAfter": "/integrations",
+          "connected": true,
+          "scopes": [
+            "ads"
+          ],
+          "mode": "hosted"
+        }
+      },
+      "DestinationOAuthDisconnected": {
+        "type": "object",
+        "required": [
+          "disconnected",
+          "revoked"
+        ],
+        "properties": {
+          "disconnected": {
+            "type": "boolean"
+          },
+          "revoked": {
+            "type": "boolean",
+            "description": "The vendor accepted the revoke; false when the entry has no revoke endpoint or the vendor refused."
+          }
+        },
+        "example": {
+          "disconnected": true,
+          "revoked": true
+        }
+      },
+      "DestinationOAuthStart": {
+        "type": "object",
+        "required": [
+          "redirectUri"
+        ],
+        "properties": {
+          "redirectUri": {
+            "type": "string",
+            "format": "uri",
+            "maxLength": 2000,
+            "description": "Where the vendor sends the browser back: the app's `/oauth/destinations/callback`. https, or http on a loopback host."
+          },
+          "redirectAfter": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Where the callback sends the person afterwards (a dashboard path). Kept as given; the app checks it."
+          },
+          "userId": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "The person who starts the flow; the callback must come from the same one."
+          }
+        },
+        "example": {
+          "redirectUri": "https://app.example.com/oauth/destinations/callback",
+          "redirectAfter": "/integrations",
+          "userId": "usr_1"
+        }
+      },
+      "DestinationOAuthStarted": {
+        "type": "object",
+        "required": [
+          "authorizeUrl",
+          "state",
+          "expiresAt"
+        ],
+        "properties": {
+          "authorizeUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The vendor's consent page, with `state` and `code_challenge`."
+          },
+          "state": {
+            "type": "string",
+            "description": "The state in the URL; single use."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "10 minutes after the start."
+          }
+        },
+        "example": {
+          "authorizeUrl": "https://accounts.example.com/o/oauth2/v2/auth?client_id=1234.apps.example.com&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256&redirect_uri=https%3A%2F%2Fapp.example.com%2Foauth%2Fdestinations%2Fcallback&response_type=code&scope=ads&state=5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10.Wm1dOQ",
+          "state": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10.Wm1dOQ",
+          "expiresAt": "2026-12-19T15:14:05Z"
         }
       },
       "DestinationPreview": {
@@ -25352,6 +26536,17 @@
               "wearer": {
                 "type": "string",
                 "maxLength": 256
+              },
+              "groupId": {
+                "type": "string",
+                "description": "Accepted alias of the top-level `groupId` (some callers put the group in the context). The top level wins when both are sent; the edge moves it up and the stored context does not keep it."
+              },
+              "groups": {
+                "type": "object",
+                "description": "Accepted alias of the top-level `groups`; the top level wins when both are sent.",
+                "additionalProperties": {
+                  "type": "string"
+                }
               }
             },
             "additionalProperties": false,
@@ -25454,10 +26649,14 @@
           "groups": {
             "type": "object",
             "maxProperties": 8,
-            "description": "Group kind to group id, for example {\"store\":\"store-1\"}.",
+            "description": "Every group the event is about, one per kind: kind to group id, for example {\"store\":\"981\",\"business\":\"12\"}. At most 8 entries; a kind is lower-case letters, digits and `_` (a letter first, up to 32 characters); an id is 1 to 256 characters. Each entry names the group `<kind>:<id>` (here `store:981`), which the analytics dimension `group:<kind>`, group computed traits and the `group` audience leaf read. When `groupId` is empty and there is exactly one entry, `groupId` becomes that reference. Naming a group never adds the subject as a member: membership comes from `group` events and `PUT /v1/groups/{group}`. A public key may send it; it is a label and grants nothing.",
             "additionalProperties": {
               "type": "string",
-              "maxLength": 256
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]{0,31}$"
             }
           },
           "seq": {
@@ -25894,7 +27093,7 @@
               {
                 "code": "quota_exceeded",
                 "status": 429,
-                "meaning": "The plan's monthly quota for events or lookups is used up; upgrade or wait for the next month. Dev and test-mode properties use a separate dev allowance of lookups, and the message says so when that is what ran out."
+                "meaning": "The plan's monthly quota for events or lookups is used up; upgrade or wait for the next month. Dev and test-mode properties use a separate dev allowance of lookups, and the message says so when that is what ran out. Not retried: the body carries `meter`, `scope`, `limit`, `used`, `resetsAt` and `upgradeUrl`, and `Retry-After` is the seconds to `resetsAt`."
               },
               {
                 "code": "network_daily_limit",
@@ -26020,6 +27219,66 @@
                 "code": "invalid_preferences",
                 "status": 422,
                 "meaning": "A preference entry breaks a rule: `fields` names each entry (path, rule), for example a weight outside 0..1, an `expiresAt` in the past or an unknown key."
+              },
+              {
+                "code": "not_same_org",
+                "status": 403,
+                "meaning": "A first-party handoff token was issued for another organisation than the key's."
+              },
+              {
+                "code": "invalid_state",
+                "status": 400,
+                "meaning": "The connect state of a destination's OAuth callback is unknown, expired or already used; start connecting again."
+              },
+              {
+                "code": "oauth_exchange_failed",
+                "status": 400,
+                "meaning": "The vendor refused the authorization code or the refresh token of a destination connect."
+              },
+              {
+                "code": "oauth_no_refresh_token",
+                "status": 400,
+                "meaning": "The vendor issued no refresh token; allow offline access and connect again."
+              },
+              {
+                "code": "oauth_client_missing",
+                "status": 409,
+                "meaning": "The destination has no OAuth client: set `client_id` and `client_secret` in its settings, or use a catalog entry the operator serves."
+              },
+              {
+                "code": "oauth_not_supported",
+                "status": 422,
+                "meaning": "The destination's catalog entry has no OAuth connect flow."
+              },
+              {
+                "code": "proposal_not_found",
+                "status": 404,
+                "meaning": "No group proposal with that id in this organisation."
+              },
+              {
+                "code": "proposal_decided",
+                "status": 409,
+                "meaning": "The proposal was already decided the other way (accepted or dismissed)."
+              },
+              {
+                "code": "proposal_stale",
+                "status": 409,
+                "meaning": "Fewer than two of the proposal's members still allow personalization, so it cannot be accepted."
+              },
+              {
+                "code": "group_kind_mismatch",
+                "status": 409,
+                "meaning": "`groupId` names a group that already exists with another kind than the proposal's."
+              },
+              {
+                "code": "slot_surface",
+                "status": 422,
+                "meaning": "The slot lists surfaces and the request named another; see `surfaces` of the slot."
+              },
+              {
+                "code": "simulate_not_allowed",
+                "status": 403,
+                "meaning": "`simulate` on POST /v1/recommend was sent with a public key, or for a property in production. It works with a server credential on a dev, staging or test-mode property only. Nothing was read."
               }
             ],
             "x-codes": [
@@ -26114,7 +27373,19 @@
               "reserved_subject_prefix",
               "source_paused",
               "unknown_change",
-              "invalid_preferences"
+              "invalid_preferences",
+              "not_same_org",
+              "invalid_state",
+              "oauth_exchange_failed",
+              "oauth_no_refresh_token",
+              "oauth_client_missing",
+              "oauth_not_supported",
+              "proposal_not_found",
+              "proposal_decided",
+              "proposal_stale",
+              "group_kind_mismatch",
+              "slot_surface",
+              "simulate_not_allowed"
             ],
             "description": "Stable machine code. `anyOf` lists every code of this host; any other string is a code added later.",
             "anyOf": [
@@ -26208,7 +27479,23 @@
                   "visitor_token_revoked",
                   "wait_too_many",
                   "unknown_change",
-                  "invalid_preferences"
+                  "invalid_preferences",
+                  "not_same_org",
+                  "invalid_state",
+                  "oauth_exchange_failed",
+                  "oauth_no_refresh_token",
+                  "oauth_client_missing",
+                  "oauth_not_supported",
+                  "proposal_not_found",
+                  "proposal_decided",
+                  "proposal_stale",
+                  "group_kind_mismatch",
+                  "slot_surface",
+                  "server_only_scope",
+                  "signature_mismatch",
+                  "signature_missing",
+                  "simulate_not_allowed",
+                  "timestamp_skew"
                 ]
               },
               {
@@ -27615,6 +28902,157 @@
           }
         }
       },
+      "GroupProposal": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "basis",
+          "members",
+          "createdAt",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "description": "The group kind proposed, for example household."
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "postal_address",
+              "payment_instrument"
+            ],
+            "description": "What the members share. The shared value is never returned."
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupProposalMember"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "RFC 3339 UTC."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "accepted",
+              "dismissed"
+            ]
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Decided proposals only: the group an accepted proposal made."
+          },
+          "decidedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Decided proposals only: RFC 3339 UTC."
+          },
+          "decidedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Decided proposals only: who decided."
+          }
+        }
+      },
+      "GroupProposalDecided": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "groupId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "dismissed"
+            ]
+          },
+          "groupId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The group of an accepted proposal; null when dismissed."
+          }
+        }
+      },
+      "GroupProposalDecision": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "dismiss"
+            ]
+          },
+          "groupId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "accept only: the id of the group to make or add the members to."
+          }
+        }
+      },
+      "GroupProposalList": {
+        "type": "object",
+        "required": [
+          "proposals",
+          "nextCursor"
+        ],
+        "properties": {
+          "proposals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GroupProposal"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Set only when more follow; pass it back as cursor."
+          }
+        }
+      },
+      "GroupProposalMember": {
+        "type": "object",
+        "required": [
+          "subject"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "The person's id as your events carry it."
+          }
+        }
+      },
       "GroupResponse": {
         "type": "object",
         "description": "A group (account, store, team) with its traits, roll-up and one page of members.",
@@ -27887,9 +29325,11 @@
           "id5",
           "panorama",
           "push_token",
+          "postal_address",
+          "payment_instrument",
           "device"
         ],
-        "description": "The built-in identifier kinds. A kind the organization declared (OrgIdentifierKind) is accepted too; a kind that is neither is a 400 naming subject.identifiers[i].kind (rule unknown_identifier_kind). email and phone are normalised and tokenised, and also set the traits reach.email and reach.sms (only that an address is on file, never the value); an email or phone with an empty value clears the flag. push_token is never tokenised or linked: it sets the trait reach.push, which the audience leaf `reachable` reads, the token itself is not kept (at most 4096 bytes), and an empty value clears the flag. device is an id of the caller's own, kept as a key scoped to the property. The rest are partner ids and are kept only with the advertising purpose."
+        "description": "The built-in identifier kinds. A kind the organization declared (OrgIdentifierKind) is accepted too; a kind that is neither is a 400 naming subject.identifiers[i].kind (rule unknown_identifier_kind). email and phone are normalised and tokenised, and also set the traits reach.email and reach.sms (only that an address is on file, never the value); an email or phone with an empty value clears the flag. push_token is never tokenised or linked: it sets the trait reach.push, which the audience leaf `reachable` reads, the token itself is not kept (at most 4096 bytes), and an empty value clears the flag. device is a device id of your own, kept as a property-scoped key. The uid2, euid, rampid, id5 and panorama kinds are partner ids and are kept only with the advertising purpose. postal_address (the customer's address as one line of text; the engine lower-cases, trims and collapses whitespace; at most 512 characters) and payment_instrument (an opaque processor fingerprint of a payment method: at most 128 characters of letters, digits and _ - . :, never a card number, so 12 to 19 digits is a 400) are for group proposals. They are for server credentials only like every identifier, tokenised for your organization alone (never shared with the network), never an identity key (no profiles merge because two people share one), and kept only when your organization turned `groupProposals.household.enabled` on and the person's consent allows personalization. The value itself is not stored."
       },
       "ImportBacklogRefusal": {
         "type": "object",
@@ -29560,6 +31000,12 @@
             "type": "string",
             "description": "Server credentials only: who or what set it."
           },
+          "reasonText": {
+            "$ref": "#/components/schemas/ReasonText"
+          },
+          "reasonCode": {
+            "$ref": "#/components/schemas/ReasonCode"
+          },
           "entries": {
             "type": "object",
             "description": "List preferences: value -> its detail. Expired entries are not shown.",
@@ -30356,6 +31802,12 @@
                     }
                   }
                 },
+                "reasonText": {
+                  "$ref": "#/components/schemas/ReasonText"
+                },
+                "reasonCode": {
+                  "$ref": "#/components/schemas/ReasonCode"
+                },
                 "sample": {
                   "type": "boolean",
                   "description": "true: a synthetic network interest of a dev or staging property that turned `networkSample` on (source is `network`). Generated at read time from the subject id; never stored and never on a production property. Absent for a real interest."
@@ -30436,6 +31888,12 @@
                       }
                     }
                   }
+                },
+                "reasonText": {
+                  "$ref": "#/components/schemas/ReasonText"
+                },
+                "reasonCode": {
+                  "$ref": "#/components/schemas/ReasonCode"
                 }
               }
             }
@@ -30534,6 +31992,12 @@
                   "minimum": 0,
                   "maximum": 100,
                   "description": "Where the score sits among the model's scores; also the trait predicted_percentile.<model>."
+                },
+                "reasonText": {
+                  "$ref": "#/components/schemas/ReasonText"
+                },
+                "reasonCode": {
+                  "$ref": "#/components/schemas/ReasonCode"
                 }
               }
             }
@@ -30704,6 +32168,39 @@
             "description": "explain=1, server credentials only. Per trait key: the value, who set it, and its history (the last 20 changes, newest first).",
             "additionalProperties": {
               "$ref": "#/components/schemas/TraitExplain"
+            }
+          },
+          "mergedInto": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Server credentials only. Present when the subject was the id of a profile that was merged away: the profile it went into, which is `profileId`. The retired id keeps resolving to it for as long as the kept profile exists; an unmerge gives the retired id its own profile back."
+          },
+          "requestedProfileId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Server credentials only. Present with `mergedInto`: the retired profile id the subject named."
+          },
+          "mergedFrom": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "Server credentials only. The retired profile ids that resolve to this profile, as far as your organization held an id on them. Absent when there are none."
+          },
+          "computedReasons": {
+            "type": "object",
+            "description": "explain=display only: one sentence per computed trait, under the same key as `computed`.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "reasonText": {
+                  "$ref": "#/components/schemas/ReasonText"
+                },
+                "reasonCode": {
+                  "$ref": "#/components/schemas/ReasonCode"
+                }
+              }
             }
           },
           "maturity": {
@@ -31483,8 +32980,24 @@
             "description": "Comma-separated keys or globs."
           },
           "explain": {
-            "type": "boolean",
-            "description": "Add the events behind each value. A debugging and transparency read: two more event queries per subject, not part of the 30 ms lookup target, metered exactly like the same read without it."
+            "description": "true adds the events behind each value (two more event queries per subject, not part of the 30 ms lookup target, metered exactly like the same read without it). \"display\" returns one sentence per value instead (`reasonText`, `reasonCode`; see `locale`) and no evidence; it reads the same evidence, so it costs the same as true.",
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "display"
+                ]
+              }
+            ]
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "With explain \"display\", the language of reasonText: a BCP 47 tag (shipped: en, es, fr, de, it, pt, nl, ja; other tags fall back to their language, then en). Default en."
           },
           "interests": {
             "type": "object",
@@ -31743,6 +33256,80 @@
           "PURPOSE_ANALYTICS"
         ]
       },
+      "QuotaExceeded": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Error"
+          }
+        ],
+        "type": "object",
+        "required": [
+          "meter",
+          "scope",
+          "limit",
+          "used",
+          "resetsAt",
+          "upgradeUrl",
+          "retryable"
+        ],
+        "description": "The body of `429 quota_exceeded` (OP-45): what ran out, how much, until when and where to fix it. `retryable` is always false and `Retry-After` is the seconds until `resetsAt`; the same fields ride in the error of a batch receipt. A `429 rate_limited` is a different answer: it has `retryable: true` and a wait of 1 to 2 seconds.",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "quota_exceeded"
+            ]
+          },
+          "meter": {
+            "type": "string",
+            "enum": [
+              "accepted_events",
+              "activation_calls",
+              "dev_activation_calls",
+              "dev_accepted_events",
+              "recommend_nonpersonal_calls"
+            ],
+            "description": "The meter that is used up. `dev_activation_calls` and `dev_accepted_events` are the non-production allowance (dev, staging and test-mode properties)."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "plan",
+              "dev_allowance",
+              "spend_cap",
+              "property_budget",
+              "key_budget"
+            ],
+            "description": "Whose limit it is: the plan's monthly quota, the non-production allowance of the plan, or a cap the organization set itself."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The quota of the meter this month."
+          },
+          "used": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "What was used when the block was decided (at least `limit`, except for a lookup grace)."
+          },
+          "resetsAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the meter starts again: the first instant of the next UTC month. A plan change lifts the block earlier."
+          },
+          "upgradeUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "The organization's billing page in the dashboard."
+          },
+          "retryable": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        }
+      },
       "RateLimitBucket": {
         "type": "object",
         "required": [
@@ -31860,6 +33447,23 @@
           }
         }
       },
+      "ReasonCode": {
+        "type": "string",
+        "enum": [
+          "interest_events",
+          "interest_network",
+          "pref_stated",
+          "pref_inferred",
+          "segment_member",
+          "prediction",
+          "computed"
+        ],
+        "description": "explain=display only: the template the sentence came from; the stable key to translate or restyle from."
+      },
+      "ReasonText": {
+        "type": "string",
+        "description": "explain=display only: one sentence a person can be shown, in the request's locale, built only from their own activity (for example \"Because you saved three Levi's items this month.\"). HTML-escaped; values from the person's data are cut to 64 characters. Absent for a value with no explanation to give."
+      },
       "Receipt": {
         "type": "object",
         "required": [
@@ -31890,7 +33494,8 @@
               "anonymous",
               "sampled",
               "overBudget",
-              "replaced"
+              "replaced",
+              "held"
             ],
             "description": "anonymous: consent lane, counted but never stored or profiled (has an id; GET /v1/events/{id} answers anonymous). sampled/overBudget: dropped by the property's sampling rules or daily budget."
           },
@@ -32517,6 +34122,28 @@
           "overBudget": {
             "type": "integer",
             "description": "Events dropped by the property's daily event budget."
+          },
+          "held": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many events of the request were held (receipt status `held`): the organization is at a hard cap and its events are kept for up to 72 hours instead of being refused. They are processed, with their original `occurredAt`, after an upgrade or when the month rolls over, and deleted if neither happens. Treat `held` as accepted and do not send the event again. Absent when none."
+          },
+          "heldUntil": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Present with `held`: when held events are deleted if the organization has not upgraded (72 hours after they arrived)."
+          },
+          "meter": {
+            "type": "string",
+            "enum": [
+              "accepted_events"
+            ],
+            "description": "Present with `held`: the meter that is at its cap."
+          },
+          "upgradeUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Present with `held`: the organization's billing page."
           }
         },
         "description": "The one 202 body of every write route. Every counter is always present, 0 included; warnings is [] when there are none; dryRun is false outside a dry run."
@@ -33014,6 +34641,8 @@
                 "stock",
                 "owner",
                 "locale",
+                "status",
+                "sellScore",
                 "updatedAt",
                 "listedAt",
                 "id",
@@ -33026,13 +34655,19 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, updatedAt, listedAt. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
             "maxItems": 32
           },
           "propertyId": {
             "type": "string",
             "format": "uuid",
             "description": "Management API only: the property whose flag binds a slot's experiment."
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "Words `reason.text` in this language (a BCP 47 tag; shipped: en, es, fr, de, it, pt, nl, ja; other tags fall back to their language, then en), from the same templates as explain=display on profile reads, with the org's own texts on top (PUT /api/v1/explain-templates). Without it the default English texts are returned. A localised text keeps the item title and, for `interest`, the number of the subject's own recently viewed items."
           },
           "weights": {
             "type": "object",
@@ -33145,6 +34780,90 @@
             "maximum": 900,
             "default": 0,
             "description": "Skips this many ranked items before limit is taken, to page through a search or a re-rank. Valid only with query, candidateIds or candidates; the response's total is the number of candidates kept after the filters."
+          },
+          "timeoutMs": {
+            "type": "integer",
+            "minimum": 20,
+            "maximum": 5000,
+            "description": "How long you wait, in milliseconds (also accepted as ?timeoutMs=, which wins). Past it the edge answers 200 with the best non-personal answer and fallback `deadline`: in catalog mode the cached anonymous answer for the same catalog, filters and limit (an empty list when none is cached yet), in re-rank mode your own order (strategy `keep_order`, no `removed`). A slot may carry a default (`timeoutMs` on PUT /api/v1/catalogs/slots); the request wins. The SDKs send their own timeout minus 50 ms. A value outside 20 to 5000 answers 400 naming `timeoutMs`."
+          },
+          "simulate": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Rank for a made-up person instead of a stored one, to build and test a recommender before there is traffic. Nothing is read about `subject`: no consent check, no stored profile, no engine call; the person is the object below. Allowed only for a server credential (property secret or server token) on a dev, staging or test-mode property; a public key or a live property answers 403 simulate_not_allowed. The ranking is the one a consented person with these signals would get: for_you scores each item by the cosine of `interests` and its taxonomy (the items of the catalog that hold any of the nodes join the candidates), `viewed` are excluded by default and are the anchors of similar, viewed_together and bought_together, `purchased` are excluded, `preferences` lift or remove items as stated preferences do. Co-view, co-buy, popular and trending counts are read as usual. `{}` is a consented person with no signal: the cold start can be seen on purpose (fallback cold_start). The answer has simulated true and a recId starting `sim_`; it is never written to the answer log and feedback sent with that recId is dropped. Not combinable with session.persist or wearer.",
+            "properties": {
+              "interests": {
+                "type": "object",
+                "maxProperties": 200,
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "description": "Taxonomy node id -> weight 0..1 (at most 200 nodes)."
+              },
+              "preferences": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "Stated preferences of the simulated person, as its profile would hold them.",
+                "properties": {
+                  "brand": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "maxItems": 100,
+                    "description": "Brands it likes: matching items are lifted."
+                  },
+                  "size": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "maxItems": 100,
+                    "description": "Sizes it wears: matching items are lifted."
+                  },
+                  "hidden_brands": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "maxItems": 100,
+                    "description": "Brands it never wants: matching items are removed."
+                  },
+                  "not_interested": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "maxItems": 100,
+                    "description": "Item ids or taxonomy and category nodes it never wants: matching items are removed."
+                  }
+                }
+              },
+              "viewed": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 100,
+                "description": "Item ids it viewed, newest first (at most 100). Excluded unless filters.excludeSeen is false; the anchors of the strategies that need one."
+              },
+              "purchased": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "maxItems": 100,
+                "description": "Item ids it bought (at most 100). Excluded unless filters.excludePurchased is false."
+              }
+            }
           }
         }
       },
@@ -33500,6 +35219,10 @@
             "type": "integer",
             "minimum": 0,
             "description": "Query and re-rank modes: the number of candidates kept after the filters, before offset and limit."
+          },
+          "simulated": {
+            "type": "boolean",
+            "description": "true when the answer was ranked for request.simulate: personalized is true, the recId starts `sim_`, and nothing about the subject was read or logged."
           }
         },
         "additionalProperties": false
@@ -35512,6 +37235,12 @@
         "schema": {
           "type": "string",
           "format": "date"
+        }
+      },
+      "Bivrotha-Notice": {
+        "description": "A change to a plan gate, limit, default or price that touches this call is announced for a later day (OP-91). One value per notice: `<kind>; effective=<YYYY-MM-DD>; id=<changelog entry id>`, kind being `gating`, `limits`, `pricing` or `default`. The value in force today applies until `effective`. Sent with `Sunset` (that day as an HTTP date) and `Link: <...>; rel=\"notice\"` (the announcement). Today: the profile reads that become lookups on 2027-01-18 (`limits`), while they are still counted as a preview. See the deprecation policy.",
+        "schema": {
+          "type": "string"
         }
       },
       "Bivrotha-Quota-Limit": {
