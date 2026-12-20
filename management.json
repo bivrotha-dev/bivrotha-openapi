@@ -2877,7 +2877,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -3443,7 +3443,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -3957,7 +3957,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -4478,7 +4478,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -5338,7 +5338,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -5831,7 +5831,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -6360,7 +6360,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -6374,7 +6374,7 @@
             "name": "stream",
             "in": "query",
             "required": false,
-            "description": "A revenue stream (EV-51): revenue (default: purchase and subscription revenue), gmv, fees, tax, shipping, payout, refund, platform_revenue or credit. A stream is never added to another.",
+            "description": "A revenue stream: revenue (default: purchase and subscription revenue), gmv, fees, tax, shipping, payout, refund, platform_revenue or credit. A stream is never added to another.",
             "schema": {
               "type": "string",
               "enum": [
@@ -6817,7 +6817,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "Only conversions that have a touch from this source, credited to those touches only: `url` (a page URL parameter), `attribute`, `event`, `code` (an attribution code) or `link` (a campaign link). EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Only conversions that have a touch from this source, credited to those touches only: `url` (a page URL parameter), `attribute`, `event`, `code` (an attribution code) or `link` (a campaign link). Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -9283,6 +9283,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -11188,6 +11189,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -21568,6 +21570,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -21746,6 +21749,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -22015,6 +22019,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -22283,6 +22288,7 @@
         ],
         "x-permission": "data.read",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -22473,6 +22479,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -22651,6 +22658,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -22920,6 +22928,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -23188,6 +23197,7 @@
         ],
         "x-permission": "data.read",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -89487,7 +89497,7 @@
             "name": "importId",
             "in": "query",
             "required": false,
-            "description": "EV-97: only the events one import run stored (`provenance.importId`, the run's id). Stands alone: no other selector is needed. A run of more than 50,000 events answers 202 `{status: \"deleting\", matched, jobId}` and the `events.delete` job finishes it; follow it at `GET /jobs/{id}`. The events of one import run (`provenance.importId`; the `importId` POST /v1/import echoes).",
+            "description": "Only the events one import run stored (`provenance.importId`, the run's id). Stands alone: no other selector is needed. A run of more than 50,000 events answers 202 `{status: \"deleting\", matched, jobId}` and the `events.delete` job finishes it; follow it at `GET /jobs/{id}`. The events of one import run (`provenance.importId`; the `importId` POST /v1/import echoes).",
             "schema": {
               "type": "string",
               "format": "uuid",
@@ -99428,7 +99438,7 @@
             "name": "pack",
             "in": "query",
             "required": false,
-            "description": "Only this named pack of the vocabulary (EV-47): `core`, `marketplace`, `app_lifecycle` or `live_commerce`. Absent: every event. An unknown name is 404 unknown_pack, with the list in `packs`.",
+            "description": "Only this named pack of the vocabulary: `core`, `marketplace`, `app_lifecycle` or `live_commerce`. Absent: every event. An unknown name is 404 unknown_pack, with the list in `packs`.",
             "schema": {
               "type": "string"
             }
@@ -99684,7 +99694,7 @@
             "name": "pack",
             "in": "query",
             "required": false,
-            "description": "Only this named pack of the vocabulary (EV-47): `core`, `marketplace`, `app_lifecycle` or `live_commerce`. Absent: every event. An unknown name is 404 unknown_pack, with the list in `packs`.",
+            "description": "Only this named pack of the vocabulary: `core`, `marketplace`, `app_lifecycle` or `live_commerce`. Absent: every event. An unknown name is 404 unknown_pack, with the list in `packs`.",
             "schema": {
               "type": "string"
             }
@@ -101882,7 +101892,7 @@
             "name": "by",
             "in": "query",
             "required": false,
-            "description": "owner, group, channel or payment_method answer per seller, per store, per sales channel or per payment method (EV-50), with `rows` as above. owner and group read an order's lines; orders that carry no channel or payment method are the row `key: null`. stream answers one row per revenue stream and currency (EV-51), not with `stream`. coupon or offer_id: answer per value of that attribute (and per currency) with `rows` in place of `currencies`: orders, gross, refunded and net as above, and, for orders that sent `price_list` (the undiscounted price), discountedOrders and discount = price_list - what was paid, in one currency, never converted. Orders sent without the attribute are the row `value: null`. Events stored before the dimension existed are read through their `coupon` or `offer_id` attribute.",
+            "description": "owner, group, channel or payment_method answer per seller, per store, per sales channel or per payment method, with `rows` as above. owner and group read an order's lines; orders that carry no channel or payment method are the row `key: null`. stream answers one row per revenue stream and currency, not with `stream`. coupon or offer_id: answer per value of that attribute (and per currency) with `rows` in place of `currencies`: orders, gross, refunded and net as above, and, for orders that sent `price_list` (the undiscounted price), discountedOrders and discount = price_list - what was paid, in one currency, never converted. Orders sent without the attribute are the row `value: null`. Events stored before the dimension existed are read through their `coupon` or `offer_id` attribute.",
             "schema": {
               "type": "string",
               "enum": [
@@ -101900,7 +101910,7 @@
             "name": "stream",
             "in": "query",
             "required": false,
-            "description": "A revenue stream (EV-51): revenue (default: purchase and subscription revenue), gmv, fees, tax, shipping, payout, refund, platform_revenue or credit. A stream is never added to another.",
+            "description": "A revenue stream: revenue (default: purchase and subscription revenue), gmv, fees, tax, shipping, payout, refund, platform_revenue or credit. A stream is never added to another.",
             "schema": {
               "type": "string",
               "enum": [
@@ -194430,6 +194440,7 @@
         "x-permission": "data.read",
         "x-plan-feature": "segments",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -363589,7 +363600,7 @@
               {
                 "code": "region_not_live",
                 "status": 409,
-                "meaning": "The target region has no running cell yet. The body lists `liveRegions`; `GET /status` shows `regions[].live`."
+                "meaning": "The target region has no running cell. The body lists `liveRegions`; `GET /status` shows `regions[].live`."
               },
               {
                 "code": "wrong_region",
@@ -506513,7 +506524,7 @@
                       },
                       "type": {
                         "type": "string",
-                        "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                        "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                       },
                       "of": {},
                       "required": {
@@ -506760,7 +506771,7 @@
                               },
                               "type": {
                                 "type": "string",
-                                "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                                "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                               },
                               "of": {},
                               "required": {
@@ -506864,7 +506875,7 @@
                                 },
                                 "type": {
                                   "type": "string",
-                                  "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                                  "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                                 },
                                 "of": {},
                                 "required": {
@@ -507122,7 +507133,7 @@
                         },
                         "type": {
                           "type": "string",
-                          "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                          "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                         },
                         "of": {},
                         "required": {
@@ -507218,7 +507229,7 @@
                               },
                               "type": {
                                 "type": "string",
-                                "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                                "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                               },
                               "of": {},
                               "required": {
@@ -507345,7 +507356,7 @@
                             },
                             "type": {
                               "type": "string",
-                              "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                              "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                             },
                             "of": {},
                             "required": {
@@ -507467,7 +507478,7 @@
                                       },
                                       "type": {
                                         "type": "string",
-                                        "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                                        "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                                       },
                                       "of": {},
                                       "required": {
@@ -511216,7 +511227,7 @@
           },
           {
             "type": "object",
-            "description": "?by=owner|group|channel|payment_method (EV-50). owner and group read the per-seller and per-store sums the engine stores from an order's lines (price x quantity per owner and group_id): gross is what the lines came to, orders the distinct orders they were in, and a refund is split across the lines in proportion to their amounts. channel and payment_method group the order's own labels. Every row carries its value as `key` (and `value`, as for coupon).",
+            "description": "?by=owner|group|channel|payment_method. owner and group read the per-seller and per-store sums the engine stores from an order's lines (price x quantity per owner and group_id): gross is what the lines came to, orders the distinct orders they were in, and a refund is split across the lines in proportion to their amounts. channel and payment_method group the order's own labels. Every row carries its value as `key` (and `value`, as for coupon).",
             "required": [
               "from",
               "to",
@@ -511288,7 +511299,7 @@
           },
           {
             "type": "object",
-            "description": "?by=stream (EV-51): one row per stream and currency, `revenue` first. Only `revenue` has refund records; for another stream gross sums the positive amounts and refunded the negative ones, so net is their sum.",
+            "description": "?by=stream: one row per stream and currency, `revenue` first. Only `revenue` has refund records; for another stream gross sums the positive amounts and refunded the negative ones, so net is their sum.",
             "required": [
               "from",
               "to",
@@ -593922,7 +593933,7 @@
               "string",
               "null"
             ],
-            "description": "EV-52: the currency money is also stored and reported in; null when none is set (displays as USD)."
+            "description": "The currency money is also stored and reported in; null when none is set (displays as USD)."
           },
           "supportAccess": {
             "type": "string",
@@ -594033,7 +594044,7 @@
             "x-since": "2026-12-19"
           },
           "reportingCurrency": {
-            "description": "EV-52: the currency money is also stored and reported in (`GET /events/revenue` `total`, analytics, lookalike seeds). A code with no daily rate is refused: 400 `unknown_currency`. null clears it. A change applies to events stored after it; the bases already stored are not restated.",
+            "description": "The currency money is also stored and reported in (`GET /events/revenue` `total`, analytics, lookalike seeds). A code with no daily rate is refused: 400 `unknown_currency`. null clears it. A change applies to events stored after it; the bases already stored are not restated.",
             "anyOf": [
               {
                 "type": "string",
@@ -660797,7 +660808,7 @@
             "type": "boolean"
           },
           "purgeSignals": {
-            "description": "RC-Q3: also delete the co-visit and co-buy rows, popularity row and view and purchase rows (rec_interactions) of the items the commit deletes. 409 item_in_other_catalog when another catalog of the org holds one of them.",
+            "description": "Also delete the co-visit and co-buy rows, popularity row and view and purchase rows (rec_interactions) of the items the commit deletes. 409 item_in_other_catalog when another catalog of the org holds one of them.",
             "type": "boolean",
             "x-since": "2026-12-19"
           }
@@ -660935,7 +660946,7 @@
             ]
           },
           "purgeSignals": {
-            "description": "RC-Q3: also delete the co-visit and co-buy rows that name the deleted ids, their popularity row and every view or purchase row of them (rec_interactions), in the same transaction. For an id that will be reused for something else. 409 item_in_other_catalog when another catalog of the org holds one of the ids. Not valid with filter. Also delete the viewed-together, bought-together and popularity rows of the ids and their view and purchase rows (rec_interactions). 409 item_in_other_catalog when another catalog of the org holds an id.",
+            "description": "Also delete the co-visit and co-buy rows that name the deleted ids, their popularity row and every view or purchase row of them (rec_interactions), in the same transaction. For an id that will be reused for something else. 409 item_in_other_catalog when another catalog of the org holds one of the ids. Not valid with filter. Also delete the viewed-together, bought-together and popularity rows of the ids and their view and purchase rows (rec_interactions). 409 item_in_other_catalog when another catalog of the org holds an id.",
             "type": "boolean",
             "x-since": "2026-12-19"
           }

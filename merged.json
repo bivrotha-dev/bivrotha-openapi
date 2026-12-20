@@ -2913,7 +2913,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -3479,7 +3479,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -3993,7 +3993,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -4514,7 +4514,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -5374,7 +5374,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -5867,7 +5867,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -6396,7 +6396,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -6410,7 +6410,7 @@
             "name": "stream",
             "in": "query",
             "required": false,
-            "description": "A revenue stream (EV-51): revenue (default: purchase and subscription revenue), gmv, fees, tax, shipping, payout, refund, platform_revenue or credit. A stream is never added to another.",
+            "description": "A revenue stream: revenue (default: purchase and subscription revenue), gmv, fees, tax, shipping, payout, refund, platform_revenue or credit. A stream is never added to another.",
             "schema": {
               "type": "string",
               "enum": [
@@ -6853,7 +6853,7 @@
             "name": "source",
             "in": "query",
             "required": false,
-            "description": "Only conversions that have a touch from this source, credited to those touches only: `url` (a page URL parameter), `attribute`, `event`, `code` (an attribution code) or `link` (a campaign link). EV-100: whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
+            "description": "Only conversions that have a touch from this source, credited to those touches only: `url` (a page URL parameter), `attribute`, `event`, `code` (an attribution code) or `link` (a campaign link). Whether imported history counts. `live` leaves out events stored by an import (`upstream` = `backfill`), `backfill` keeps only those, `any` (default) counts both. A shorthand for a filter on the `upstream` dimension; events of a run can also be told apart with the `import` dimension.",
             "schema": {
               "type": "string",
               "enum": [
@@ -9319,6 +9319,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -11224,6 +11225,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -21604,6 +21606,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -21782,6 +21785,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -22051,6 +22055,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -22319,6 +22324,7 @@
         ],
         "x-permission": "data.read",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -22509,6 +22515,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -22687,6 +22694,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -22956,6 +22964,7 @@
         ],
         "x-permission": "data.export",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -23224,6 +23233,7 @@
         ],
         "x-permission": "data.read",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -89523,7 +89533,7 @@
             "name": "importId",
             "in": "query",
             "required": false,
-            "description": "EV-97: only the events one import run stored (`provenance.importId`, the run's id). Stands alone: no other selector is needed. A run of more than 50,000 events answers 202 `{status: \"deleting\", matched, jobId}` and the `events.delete` job finishes it; follow it at `GET /jobs/{id}`. The events of one import run (`provenance.importId`; the `importId` POST /v1/import echoes).",
+            "description": "Only the events one import run stored (`provenance.importId`, the run's id). Stands alone: no other selector is needed. A run of more than 50,000 events answers 202 `{status: \"deleting\", matched, jobId}` and the `events.delete` job finishes it; follow it at `GET /jobs/{id}`. The events of one import run (`provenance.importId`; the `importId` POST /v1/import echoes).",
             "schema": {
               "type": "string",
               "format": "uuid",
@@ -99464,7 +99474,7 @@
             "name": "pack",
             "in": "query",
             "required": false,
-            "description": "Only this named pack of the vocabulary (EV-47): `core`, `marketplace`, `app_lifecycle` or `live_commerce`. Absent: every event. An unknown name is 404 unknown_pack, with the list in `packs`.",
+            "description": "Only this named pack of the vocabulary: `core`, `marketplace`, `app_lifecycle` or `live_commerce`. Absent: every event. An unknown name is 404 unknown_pack, with the list in `packs`.",
             "schema": {
               "type": "string"
             }
@@ -99720,7 +99730,7 @@
             "name": "pack",
             "in": "query",
             "required": false,
-            "description": "Only this named pack of the vocabulary (EV-47): `core`, `marketplace`, `app_lifecycle` or `live_commerce`. Absent: every event. An unknown name is 404 unknown_pack, with the list in `packs`.",
+            "description": "Only this named pack of the vocabulary: `core`, `marketplace`, `app_lifecycle` or `live_commerce`. Absent: every event. An unknown name is 404 unknown_pack, with the list in `packs`.",
             "schema": {
               "type": "string"
             }
@@ -101918,7 +101928,7 @@
             "name": "by",
             "in": "query",
             "required": false,
-            "description": "owner, group, channel or payment_method answer per seller, per store, per sales channel or per payment method (EV-50), with `rows` as above. owner and group read an order's lines; orders that carry no channel or payment method are the row `key: null`. stream answers one row per revenue stream and currency (EV-51), not with `stream`. coupon or offer_id: answer per value of that attribute (and per currency) with `rows` in place of `currencies`: orders, gross, refunded and net as above, and, for orders that sent `price_list` (the undiscounted price), discountedOrders and discount = price_list - what was paid, in one currency, never converted. Orders sent without the attribute are the row `value: null`. Events stored before the dimension existed are read through their `coupon` or `offer_id` attribute.",
+            "description": "owner, group, channel or payment_method answer per seller, per store, per sales channel or per payment method, with `rows` as above. owner and group read an order's lines; orders that carry no channel or payment method are the row `key: null`. stream answers one row per revenue stream and currency, not with `stream`. coupon or offer_id: answer per value of that attribute (and per currency) with `rows` in place of `currencies`: orders, gross, refunded and net as above, and, for orders that sent `price_list` (the undiscounted price), discountedOrders and discount = price_list - what was paid, in one currency, never converted. Orders sent without the attribute are the row `value: null`. Events stored before the dimension existed are read through their `coupon` or `offer_id` attribute.",
             "schema": {
               "type": "string",
               "enum": [
@@ -101936,7 +101946,7 @@
             "name": "stream",
             "in": "query",
             "required": false,
-            "description": "A revenue stream (EV-51): revenue (default: purchase and subscription revenue), gmv, fees, tax, shipping, payout, refund, platform_revenue or credit. A stream is never added to another.",
+            "description": "A revenue stream: revenue (default: purchase and subscription revenue), gmv, fees, tax, shipping, payout, refund, platform_revenue or credit. A stream is never added to another.",
             "schema": {
               "type": "string",
               "enum": [
@@ -194466,6 +194476,7 @@
         "x-permission": "data.read",
         "x-plan-feature": "segments",
         "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -275694,7 +275705,7 @@
             "source": "curl -s \"https://edge.bivrotha.com/v1/audiences/<id>/members/<subject>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "activation_calls",
         "x-meter-units": 1,
         "x-error-bodies": {
@@ -275992,7 +276003,7 @@
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/audiences/<id>/members:check\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subjects\":[\"account:u_1\",\"anon:anon_42\"]}'"
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "activation_calls",
         "x-meter-units": "per_100_subjects",
         "x-error-bodies": {
@@ -277179,7 +277190,7 @@
             }
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -277444,7 +277455,7 @@
             }
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -279195,7 +279206,7 @@
             "resolver"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "x-sdk-name": "connectors.panel",
         "x-sdk-aliases": [
@@ -284631,7 +284642,7 @@
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/aggregate\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"id\":\"audience_sources:aud_1:2026-W51\",\"name\":\"audience_sources\",\"attributes\":{\"audience\":\"aud_1\",\"members\":1240}}'"
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "servers": [
           {
@@ -285202,7 +285213,7 @@
           "scope": "none"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -285412,7 +285423,7 @@
           "scope": "none"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -290168,7 +290179,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -290646,7 +290657,7 @@
           "counter": "retract"
         },
         "x-sdk-name": "events.retractMany",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "x-error-codes": {
           "400": [
@@ -290722,7 +290733,7 @@
         ],
         "operationId": "edgeDeleteEvent",
         "summary": "Delete or retract one event your property sent (server credentials)",
-        "description": "Takes one event your property sent out of every report. Two forms share the route. With `?dryRun=1` (a count, nothing deleted) the call is the events:correct deletion of EV-103: it removes the stored event and everything built from it, refunds recorded against it go with it, and the answer is an `EventsDeleted` count; the key needs the scope `events:correct` (`full` covers it; `ingest` does not: 403 `insufficient_scope`), and 503 `corrections_unavailable` (retry) means nothing was changed. Without `dryRun` the call is the retraction of MK-68: revenue, lifetime value, attribution, counters, rollups and audiences are rebuilt as if the event had never arrived, through the same function as the management API's DELETE /api/v1/events. `replacedBy` names the event that takes its place and `reason` (200 characters) is kept on the deletion record. The route is idempotent: a retracted id answers `retracted: true` again, and an id that never produced a stored event (quarantined, dropped, test) answers `retracted: false` with its `status`; the answer also carries `matched` and `deleted` counts like the deletion form. An event the engine has not stored yet is a 409 `event_pending` with a Retry-After: retry once `GET /v1/events/{id}` says `stored`. A retracted id stays dead: sending the same id again answers `retracted` and stores nothing. An id the property does not have answers 200 with `matched` 0 and `deleted` 0, so a repeat is safe. Any UUID is accepted; a version other than 7 is mapped to the id ingest stored. Only the property's own events are reached, one id per call; the retraction has its own rate limit (a tenth of the live rate, scopes `retract_property` and `retract_org`, see GET /v1/limits). Server credentials only (403 `server_only` for a public key). Destinations that already received the event are not recalled. The deleted event stays in a 7-day undo copy that the organisation can restore from the dashboard or `POST /api/v1/events/restore`.",
+        "description": "Takes one event your property sent out of every report. Two forms share the route. With `?dryRun=1` (a count, nothing deleted) the call is the events:correct deletion: it removes the stored event and everything built from it, refunds recorded against it go with it, and the answer is an `EventsDeleted` count; the key needs the scope `events:correct` (`full` covers it; `ingest` does not: 403 `insufficient_scope`), and 503 `corrections_unavailable` (retry) means nothing was changed. Without `dryRun` the call is the retraction of MK-68: revenue, lifetime value, attribution, counters, rollups and audiences are rebuilt as if the event had never arrived, through the same function as the management API's DELETE /api/v1/events. `replacedBy` names the event that takes its place and `reason` (200 characters) is kept on the deletion record. The route is idempotent: a retracted id answers `retracted: true` again, and an id that never produced a stored event (quarantined, dropped, test) answers `retracted: false` with its `status`; the answer also carries `matched` and `deleted` counts like the deletion form. An event the engine has not stored yet is a 409 `event_pending` with a Retry-After: retry once `GET /v1/events/{id}` says `stored`. A retracted id stays dead: sending the same id again answers `retracted` and stores nothing. An id the property does not have answers 200 with `matched` 0 and `deleted` 0, so a repeat is safe. Any UUID is accepted; a version other than 7 is mapped to the id ingest stored. Only the property's own events are reached, one id per call; the retraction has its own rate limit (a tenth of the live rate, scopes `retract_property` and `retract_org`, see GET /v1/limits). Server credentials only (403 `server_only` for a public key). Destinations that already received the event are not recalled. The deleted event stays in a 7-day undo copy that the organisation can restore from the dashboard or `POST /api/v1/events/restore`.",
         "security": [
           {
             "edgePropertySecret": [],
@@ -290909,7 +290920,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -293244,7 +293255,7 @@
             "store_unavailable"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "servers": [
           {
@@ -293891,7 +293902,7 @@
             "store_unavailable"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "servers": [
           {
@@ -297425,7 +297436,7 @@
             "store_unavailable"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "servers": [
           {
@@ -298596,7 +298607,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "identity.relations.put",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -298839,7 +298850,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "identity.relations.delete",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -298987,7 +298998,7 @@
             "$ref": "#/components/responses/EdgeError"
           }
         },
-        "description": "JSON {\"events\": [...]} or NDJSON (Content-Type: application/x-ndjson, one Envelope per line), 1 to 1000 events, at most 5 MiB on the wire (gzip accepted). Judged per event like POST /v1/batch; ?atomic=1 stores nothing when any event is rejected. Imported events are stored with provenance.upstreamSource backfill, are not billed as live and skip sampling and budgets. They default to effects profile_only: profiles, traits, counters, audiences, journeys' state and analytics all update, and nothing is sent (no journey step, destination, webhook or audience notification); ?effects=all opts a run in and a per-event effects wins. A server credential gets the same lane from POST /v1/events and /v1/batch for any event older than 30 days. Events named identify, traits and group are accepted and behave as on their own routes: identify and traits skip schema checks, group needs attributes.group_id. identify, traits and group events are accepted with an occurredAt up to 395 days back; a historical trait write never replaces a newer value (the engine keeps the value with the newest observed time per property and warns trait_stale). To write the current traits of many accounts use POST /v1/traits/batch. Every row gets a receipt with its `index` (and, for NDJSON, its physical `line`); a row that fails its checks (envelope, schema mode reject, PII block) is one rejected receipt and does not stop the other rows (?atomic=1 turns that into a 400). ?dryRun=1 runs every check and stores nothing. ?receipts=errors keeps the answer to the rows that were not accepted. ?importId= stamps the run on its events. The rate is counted in events: 500 a second per organisation with a burst of 5,000 (scope `import_events`), on top of 40 requests a second per key and per organisation with a burst of 200 (scopes `import_property` and `import_org`); a dry run draws a tenth of its events. Every answer carries `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `RateLimit-Policy` for the events bucket (`500;w=1;burst=5000;scope=import_events`); a refusal is `429 rate_limited` with `scope`, `limit`, `burst` and `Retry-After`. Imported events are processed after live events; while more than `import.maxBacklogEvents` of them wait, the answer is `429 rate_limited` with `scope: import_backlog`, `Retry-After: 30` and the `backlog` object of `GET /v1/import/status` (schema ImportBacklogRefusal). Pace a backfill on `RateLimit-Remaining` and `Retry-After`; see docs/limits.md. Every request belongs to an import run (EV-97): the one `importId` (or the header X-Bivrotha-Import-Id) names, else a new one the edge mints and returns as `importId`. Requests with the same run id add up in GET /api/v1/imports (accepted, duplicate, quarantined, rejected, and the time range of the accepted events), and the whole run can be deleted with DELETE /api/v1/events?importId=<id> (dryRun=1 counts first). A row older than the retention policy that covers its event name and purposes (PUT /api/v1/retention) is rejected with `past_retention` and stored nowhere, so it is not deleted again by the nightly job; a row older than 395 days is rejected with `backfill_window`.",
+        "description": "JSON {\"events\": [...]} or NDJSON (Content-Type: application/x-ndjson, one Envelope per line), 1 to 1000 events, at most 5 MiB on the wire (gzip accepted). Judged per event like POST /v1/batch; ?atomic=1 stores nothing when any event is rejected. Imported events are stored with provenance.upstreamSource backfill, are not billed as live and skip sampling and budgets. They default to effects profile_only: profiles, traits, counters, audiences, journeys' state and analytics all update, and nothing is sent (no journey step, destination, webhook or audience notification); ?effects=all opts a run in and a per-event effects wins. A server credential gets the same lane from POST /v1/events and /v1/batch for any event older than 30 days. Events named identify, traits and group are accepted and behave as on their own routes: identify and traits skip schema checks, group needs attributes.group_id. identify, traits and group events are accepted with an occurredAt up to 395 days back; a historical trait write never replaces a newer value (the engine keeps the value with the newest observed time per property and warns trait_stale). To write the current traits of many accounts use POST /v1/traits/batch. Every row gets a receipt with its `index` (and, for NDJSON, its physical `line`); a row that fails its checks (envelope, schema mode reject, PII block) is one rejected receipt and does not stop the other rows (?atomic=1 turns that into a 400). ?dryRun=1 runs every check and stores nothing. ?receipts=errors keeps the answer to the rows that were not accepted. ?importId= stamps the run on its events. The rate is counted in events: 500 a second per organisation with a burst of 5,000 (scope `import_events`), on top of 40 requests a second per key and per organisation with a burst of 200 (scopes `import_property` and `import_org`); a dry run draws a tenth of its events. Every answer carries `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `RateLimit-Policy` for the events bucket (`500;w=1;burst=5000;scope=import_events`); a refusal is `429 rate_limited` with `scope`, `limit`, `burst` and `Retry-After`. Imported events are processed after live events; while more than `import.maxBacklogEvents` of them wait, the answer is `429 rate_limited` with `scope: import_backlog`, `Retry-After: 30` and the `backlog` object of `GET /v1/import/status` (schema ImportBacklogRefusal). Pace a backfill on `RateLimit-Remaining` and `Retry-After`; see docs/limits.md. Every request belongs to an import run: the one `importId` (or the header X-Bivrotha-Import-Id) names, else a new one the edge mints and returns as `importId`. Requests with the same run id add up in GET /api/v1/imports (accepted, duplicate, quarantined, rejected, and the time range of the accepted events), and the whole run can be deleted with DELETE /api/v1/events?importId=<id> (dryRun=1 counts first). A row older than the retention policy that covers its event name and purposes (PUT /api/v1/retention) is rejected with `past_retention` and stored nowhere, so it is not deleted again by the nightly job; a row older than 395 days is rejected with `backfill_window`.",
         "parameters": [
           {
             "name": "dryRun",
@@ -299122,7 +299133,7 @@
               "type": "string",
               "maxLength": 256
             },
-            "description": "POST /v1/import only: the header form of `importId`; the query parameter wins when both are sent. A UUID names a run (EV-97): every request that carries it adds its rows to the same run, which GET /api/v1/imports lists and DELETE /api/v1/events?importId= or DELETE /api/v1/imports/{id}?events=1 undoes as a unit. With neither, the edge mints a UUID for the request and returns it as `importId` of the 202. Any other text is still stamped as provenance.importId (a label the events can be deleted by) but makes no run. A UUID that belongs to another property or organisation is 404 `import_not_found`; nothing is stored."
+            "description": "POST /v1/import only: the header form of `importId`; the query parameter wins when both are sent. A UUID names a run: every request that carries it adds its rows to the same run, which GET /api/v1/imports lists and DELETE /api/v1/events?importId= or DELETE /api/v1/imports/{id}?events=1 undoes as a unit. With neither, the edge mints a UUID for the request and returns it as `importId` of the 202. Any other text is still stamped as provenance.importId (a label the events can be deleted by) but makes no run. A UUID that belongs to another property or organisation is 404 `import_not_found`; nothing is stored."
           },
           {
             "name": "API-Version",
@@ -305133,7 +305144,7 @@
         "x-sdk-aliases": [
           "getProfileContext"
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "activation_calls",
         "x-meter-units": 1,
         "x-codeSamples": [
@@ -305743,7 +305754,7 @@
         },
         "x-meter": "accepted_events",
         "x-sdk-name": "profiles.setRiskFlag",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter-units": "per_event",
         "x-codeSamples": [
           {
@@ -308807,7 +308818,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.relations.put",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -309026,7 +309037,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.listStandingQueries",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "description": "List the subject's saved searches (standing queries): the searches that alert them to new and back-in-stock items.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
@@ -309262,7 +309273,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.getStandingQuery",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "description": "One standing query of the subject.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `not_found`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
@@ -309498,7 +309509,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.putStandingQuery",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "requestBody": {
           "required": true,
           "content": {
@@ -309739,7 +309750,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.deleteStandingQuery",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "description": "Remove a standing query and the matches it had not yet sent.\n\nSide effects: Changes data of the property; the summary says what.\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `not_found`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
@@ -312671,7 +312682,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -312873,7 +312884,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -313068,7 +313079,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -405257,7 +405268,7 @@
               {
                 "code": "region_not_live",
                 "status": 409,
-                "meaning": "The target region has no running cell yet. The body lists `liveRegions`; `GET /status` shows `regions[].live`."
+                "meaning": "The target region has no running cell. The body lists `liveRegions`; `GET /status` shows `regions[].live`."
               },
               {
                 "code": "wrong_region",
@@ -548181,7 +548192,7 @@
                       },
                       "type": {
                         "type": "string",
-                        "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                        "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                       },
                       "of": {},
                       "required": {
@@ -548428,7 +548439,7 @@
                               },
                               "type": {
                                 "type": "string",
-                                "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                                "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                               },
                               "of": {},
                               "required": {
@@ -548532,7 +548543,7 @@
                                 },
                                 "type": {
                                   "type": "string",
-                                  "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                                  "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                                 },
                                 "of": {},
                                 "required": {
@@ -548790,7 +548801,7 @@
                         },
                         "type": {
                           "type": "string",
-                          "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                          "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                         },
                         "of": {},
                         "required": {
@@ -548886,7 +548897,7 @@
                               },
                               "type": {
                                 "type": "string",
-                                "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                                "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                               },
                               "of": {},
                               "required": {
@@ -549013,7 +549024,7 @@
                             },
                             "type": {
                               "type": "string",
-                              "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                              "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                             },
                             "of": {},
                             "required": {
@@ -549135,7 +549146,7 @@
                                       },
                                       "type": {
                                         "type": "string",
-                                        "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or (EV-61) quantity, duration, percent, country, url, item_ref"
+                                        "description": "string, number, integer, boolean, timestamp, enum, array, object, money, decimal, taxonomy_ref, or quantity, duration, percent, country, url, item_ref"
                                       },
                                       "of": {},
                                       "required": {
@@ -552884,7 +552895,7 @@
           },
           {
             "type": "object",
-            "description": "?by=owner|group|channel|payment_method (EV-50). owner and group read the per-seller and per-store sums the engine stores from an order's lines (price x quantity per owner and group_id): gross is what the lines came to, orders the distinct orders they were in, and a refund is split across the lines in proportion to their amounts. channel and payment_method group the order's own labels. Every row carries its value as `key` (and `value`, as for coupon).",
+            "description": "?by=owner|group|channel|payment_method. owner and group read the per-seller and per-store sums the engine stores from an order's lines (price x quantity per owner and group_id): gross is what the lines came to, orders the distinct orders they were in, and a refund is split across the lines in proportion to their amounts. channel and payment_method group the order's own labels. Every row carries its value as `key` (and `value`, as for coupon).",
             "required": [
               "from",
               "to",
@@ -552956,7 +552967,7 @@
           },
           {
             "type": "object",
-            "description": "?by=stream (EV-51): one row per stream and currency, `revenue` first. Only `revenue` has refund records; for another stream gross sums the positive amounts and refunded the negative ones, so net is their sum.",
+            "description": "?by=stream: one row per stream and currency, `revenue` first. Only `revenue` has refund records; for another stream gross sums the positive amounts and refunded the negative ones, so net is their sum.",
             "required": [
               "from",
               "to",
@@ -635590,7 +635601,7 @@
               "string",
               "null"
             ],
-            "description": "EV-52: the currency money is also stored and reported in; null when none is set (displays as USD)."
+            "description": "The currency money is also stored and reported in; null when none is set (displays as USD)."
           },
           "supportAccess": {
             "type": "string",
@@ -635701,7 +635712,7 @@
             "x-since": "2026-12-19"
           },
           "reportingCurrency": {
-            "description": "EV-52: the currency money is also stored and reported in (`GET /events/revenue` `total`, analytics, lookalike seeds). A code with no daily rate is refused: 400 `unknown_currency`. null clears it. A change applies to events stored after it; the bases already stored are not restated.",
+            "description": "The currency money is also stored and reported in (`GET /events/revenue` `total`, analytics, lookalike seeds). A code with no daily rate is refused: 400 `unknown_currency`. null clears it. A change applies to events stored after it; the bases already stored are not restated.",
             "anyOf": [
               {
                 "type": "string",
@@ -702465,7 +702476,7 @@
             "type": "boolean"
           },
           "purgeSignals": {
-            "description": "RC-Q3: also delete the co-visit and co-buy rows, popularity row and view and purchase rows (rec_interactions) of the items the commit deletes. 409 item_in_other_catalog when another catalog of the org holds one of them.",
+            "description": "Also delete the co-visit and co-buy rows, popularity row and view and purchase rows (rec_interactions) of the items the commit deletes. 409 item_in_other_catalog when another catalog of the org holds one of them.",
             "type": "boolean",
             "x-since": "2026-12-19"
           }
@@ -702603,7 +702614,7 @@
             ]
           },
           "purgeSignals": {
-            "description": "RC-Q3: also delete the co-visit and co-buy rows that name the deleted ids, their popularity row and every view or purchase row of them (rec_interactions), in the same transaction. For an id that will be reused for something else. 409 item_in_other_catalog when another catalog of the org holds one of the ids. Not valid with filter. Also delete the viewed-together, bought-together and popularity rows of the ids and their view and purchase rows (rec_interactions). 409 item_in_other_catalog when another catalog of the org holds an id.",
+            "description": "Also delete the co-visit and co-buy rows that name the deleted ids, their popularity row and every view or purchase row of them (rec_interactions), in the same transaction. For an id that will be reused for something else. 409 item_in_other_catalog when another catalog of the org holds one of the ids. Not valid with filter. Also delete the viewed-together, bought-together and popularity rows of the ids and their view and purchase rows (rec_interactions). 409 item_in_other_catalog when another catalog of the org holds an id.",
             "type": "boolean",
             "x-since": "2026-12-19"
           }
@@ -792533,7 +792544,7 @@
           "unit"
         ],
         "additionalProperties": false,
-        "description": "The value of an attribute whose registered type is `quantity` (EV-55). `unit` is one of the units of the data/units.json list (weight g, kg, oz, lb; length mm, cm, m, in, ft; volume ml, l, fl_oz, gal; area cm2, m2, ft2; count ea); a field may allow only some dimensions. A refusal is the rule `type:quantity` with a reason: not_object, extra_keys, value_invalid, unit_unknown or wrong_dimension. Other types added with it: `duration` (seconds; an ISO 8601 string is rewritten with the warning duration_rewritten), `percent` (0 to 100), `country` (ISO 3166-1 alpha-2; lower case is rewritten with country_rewritten), `url` (http or https, at most 2048 characters) and `item_ref` (1 to 256 characters; an id the catalog does not hold adds the warning item_ref:unknown). Registered fields may also carry min, max, minLength, maxLength, pattern, minItems, maxItems and each, refused with the rules minimum, maximum, min_length, max_length, pattern, min_items and max_items.",
+        "description": "The value of an attribute whose registered type is `quantity`. `unit` is one of the units of the data/units.json list (weight g, kg, oz, lb; length mm, cm, m, in, ft; volume ml, l, fl_oz, gal; area cm2, m2, ft2; count ea); a field may allow only some dimensions. A refusal is the rule `type:quantity` with a reason: not_object, extra_keys, value_invalid, unit_unknown or wrong_dimension. Other types added with it: `duration` (seconds; an ISO 8601 string is rewritten with the warning duration_rewritten), `percent` (0 to 100), `country` (ISO 3166-1 alpha-2; lower case is rewritten with country_rewritten), `url` (http or https, at most 2048 characters) and `item_ref` (1 to 256 characters; an id the catalog does not hold adds the warning item_ref:unknown). Registered fields may also carry min, max, minLength, maxLength, pattern, minItems, maxItems and each, refused with the rules minimum, maximum, min_length, max_length, pattern, min_items and max_items.",
         "properties": {
           "value": {
             "oneOf": [
@@ -800478,7 +800489,7 @@
           "type": "string",
           "maxLength": 256
         },
-        "description": "POST /v1/import only: the header form of `importId`; the query parameter wins when both are sent. A UUID names a run (EV-97): every request that carries it adds its rows to the same run, which GET /api/v1/imports lists and DELETE /api/v1/events?importId= or DELETE /api/v1/imports/{id}?events=1 undoes as a unit. With neither, the edge mints a UUID for the request and returns it as `importId` of the 202. Any other text is still stamped as provenance.importId (a label the events can be deleted by) but makes no run. A UUID that belongs to another property or organisation is 404 `import_not_found`; nothing is stored."
+        "description": "POST /v1/import only: the header form of `importId`; the query parameter wins when both are sent. A UUID names a run: every request that carries it adds its rows to the same run, which GET /api/v1/imports lists and DELETE /api/v1/events?importId= or DELETE /api/v1/imports/{id}?events=1 undoes as a unit. With neither, the edge mints a UUID for the request and returns it as `importId` of the 202. Any other text is still stamped as provenance.importId (a label the events can be deleted by) but makes no run. A UUID that belongs to another property or organisation is 404 `import_not_found`; nothing is stored."
       },
       "EdgeprofileInterestContext": {
         "name": "interestContext",
