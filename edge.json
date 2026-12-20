@@ -4770,7 +4770,6 @@
             "engine_unavailable"
           ]
         },
-        "x-sdk-name": "destinations.previewFunction",
         "x-sdk-aliases": [
           "previewDestinationFunction"
         ],
@@ -4779,8 +4778,14 @@
             "lang": "Shell",
             "label": "curl",
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/functions/preview\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"function\":{\"source\":\"function request(e){return null}\",\"allowedHosts\":[\"api.vendor.example\"]}}'"
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/functions/preview\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"function\":{\"source\":\"function request(e, c) { return {method:'\\''POST'\\'', url:'\\''https://api.vendor.example/v1/events'\\'', headers:{authorization:'\\''Bearer {{ secret.API_KEY }}'\\''}, body:{n:e.name}} }\",\"allowedHosts\":[\"api.vendor.example\"]},\"event\":{\"name\":\"order_completed\",\"attributes\":{\"total\":12.3}},\"config\":{\"API_KEY\":\"k\"},\"consentPurpose\":\"analytics\"}'"
           }
-        ]
+        ],
+        "x-sdk-name": "destinations.functionsPreview"
       }
     },
     "/v1/destinations/{id}": {
@@ -6699,7 +6704,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/oauth/start\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/oauth/start\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"redirectUri\":\"https://app.example.com/oauth/destinations/callback\",\"redirectAfter\":\"/integrations\",\"userId\":\"usr_1\"}'"
           }
         ],
         "x-meter": "none",
@@ -10632,7 +10637,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/groups/proposals/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/groups/proposals/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"action\":\"accept\",\"groupId\":\"household:7d9f3a523b0e\"}'"
           }
         ]
       }
@@ -11326,7 +11331,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/issue\" \\\n  -H \"X-Bivrotha-Key: $BV_PUBLIC_KEY\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/issue\" \\\n  -H \"X-Bivrotha-Key: $BV_PUBLIC_KEY\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"anon_8f2c1d\",\"audience\":\"https://shop.example.com\",\"tcf_purposes\":[true,true,false,false,false,false,false,false,false,false]}'"
           }
         ],
         "parameters": [
@@ -12892,7 +12897,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/oauth/destinations/callback\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/oauth/destinations/callback\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"code\":\"4/0AbCd\",\"state\":\"5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10.Wm1dOQ\",\"tenantId\":\"5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10\",\"userId\":\"usr_1\"}'"
           }
         ],
         "x-meter": "none",
@@ -19106,7 +19111,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/recommend/batch\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/recommend/batch\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"anon_42\",\"purpose\":\"personalization\",\"dedupe\":true,\"requests\":[{\"slot\":\"home\",\"catalog\":\"shop\",\"strategy\":\"trending\",\"limit\":6},{\"catalog\":\"shop\",\"strategy\":\"for_you\",\"limit\":6}]}'"
           }
         ]
       }
