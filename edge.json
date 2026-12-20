@@ -47343,25 +47343,8 @@
                   "properties": {
                     "system": {
                       "type": "string",
-                      "enum": [
-                        "us",
-                        "uk",
-                        "eu",
-                        "fr",
-                        "it",
-                        "de",
-                        "jp",
-                        "cn",
-                        "kr",
-                        "au",
-                        "br",
-                        "mx",
-                        "alpha",
-                        "cm",
-                        "in",
-                        "mondopoint"
-                      ],
-                      "description": "The sizing system of the values, in any case."
+                      "pattern": "^[A-Za-z]{2,12}$",
+                      "description": "The sizing system of the values, in any case (us, uk, eu, fr, it, de, jp, cn, kr, au, br, mx, alpha, cm, in, mondopoint); one the table does not know places nothing."
                     },
                     "values": {
                       "type": "array",
