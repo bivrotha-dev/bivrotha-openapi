@@ -53849,7 +53849,7 @@
                         "route": "Route"
                       },
                       "since": "2026-12-17T09:30:00Z",
-                      "plan": "planned 7777-Q1",
+                      "plan": "in progress",
                       "fixedIn": "Fixed in",
                       "fixedOn": "Fixed on",
                       "summary": "Summary",
@@ -245779,6 +245779,9 @@
                 },
                 "plan": {
                   "description": "Open limits only: \"planned <year>-Q<n>\", \"in progress\" or \"wont_fix\"; none = open",
+                  "examples": [
+                    "in progress"
+                  ],
                   "type": "string",
                   "pattern": "^(planned \\d{4}-Q[1-4]|in progress|wont_fix)$"
                 },
@@ -246910,7 +246913,7 @@
               "type": "string",
               "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
             },
-            "description": "Natural-key dedupe (EV-18): the top-level attributes whose values make one fact, for example [\"order_id\"]. The edge joins their values into a dedupe key for every event of this name that carries none, and a second event with the same key is a duplicate of the first (reason dedupe_key). Each name must be a required scalar field of the event's schema (the registered one, else the standard vocabulary's), else 422 with fields[].path uniqueBy[i]. Omitted keeps the saved list; [] clears it. Applied by the edge within about 30 seconds."
+            "description": "Natural-key dedupe: the top-level attributes whose values make one fact, for example [\"order_id\"]. The edge joins their values into a dedupe key for every event of this name that carries none, and a second event with the same key is a duplicate of the first (reason dedupe_key). Each name must be a required scalar field of the event's schema (the registered one, else the standard vocabulary's), else 422 with fields[].path uniqueBy[i]. Omitted keeps the saved list; [] clears it. Applied by the edge within about 30 seconds."
           },
           "interestSignal": {
             "type": "string",
@@ -270680,7 +270683,7 @@
               },
               "duplicateMismatch": {
                 "type": "integer",
-                "description": "Of duplicate: repeats of an event id whose body differed from the first one (EV-17)."
+                "description": "Of duplicate: repeats of an event id whose body differed from the first one."
               },
               "anonymous": {
                 "type": "integer",
@@ -270741,7 +270744,7 @@
                 },
                 "duplicateMismatch": {
                   "type": "integer",
-                  "description": "Of duplicate: repeats of an event id whose body differed from the first one (EV-17)."
+                  "description": "Of duplicate: repeats of an event id whose body differed from the first one."
                 },
                 "anonymous": {
                   "type": "integer",
@@ -270820,7 +270823,7 @@
                 },
                 "duplicateMismatch": {
                   "type": "integer",
-                  "description": "Of duplicate: repeats of an event id whose body differed from the first one (EV-17)."
+                  "description": "Of duplicate: repeats of an event id whose body differed from the first one."
                 },
                 "anonymous": {
                   "type": "integer",
@@ -270918,7 +270921,7 @@
                 },
                 "duplicateMismatch": {
                   "type": "integer",
-                  "description": "Of duplicate: repeats of an event id whose body differed from the first one (EV-17)."
+                  "description": "Of duplicate: repeats of an event id whose body differed from the first one."
                 },
                 "anonymous": {
                   "type": "integer",
@@ -296311,11 +296314,11 @@
           },
           "dedupe": {
             "type": "object",
-            "description": "How long an event id is remembered by the edge (EV-16). The full block, with the scope and the lanes, is `dedupe` in the edge's GET /v1/limits.",
+            "description": "How long an event id is remembered by the edge. The full block, with the scope and the lanes, is `dedupe` in the edge's GET /v1/limits.",
             "properties": {
               "windowSeconds": {
                 "type": "integer",
-                "description": "A live or imported event id stays a duplicate for this long after its first accepted send: 395 days unless the operator set BV_DEDUPE_DAYS."
+                "description": "A live or imported event id stays a duplicate for this long after its first accepted send: 395 days unless the operator set another value."
               }
             }
           },

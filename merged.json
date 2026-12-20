@@ -53885,7 +53885,7 @@
                         "route": "Route"
                       },
                       "since": "2026-12-17T09:30:00Z",
-                      "plan": "planned 7777-Q1",
+                      "plan": "in progress",
                       "fixedIn": "Fixed in",
                       "fixedOn": "Fixed on",
                       "summary": "Summary",
@@ -157303,7 +157303,7 @@
             "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
           }
         },
-        "description": "Always 200 for a well-formed subject: an unknown subject is {known:false} (PRO-9), a denied purpose answers with consent and access only. The browser form (public key + visitor token) never returns identifiers, and its consent section is only the granted purposes. Sections are traits, preferences, interests, segments, predictions, flags, consent, activity, identities, computed and groups; interests, identities and groups are cut to a stated size and `truncated` says by how much. The largest document without explain is 256 KiB; a typical one is under 16 KiB. It counts one lookup (activation_calls) when it answers 200 with known: true; an unknown subject, a 304 and every error are free. A Free plan has 1,000 of them a month in production. The document carries an `etag` and an ETag header; If-None-Match answers 304. With `afterEvent` the read can wait for one event (read your own write). With explain=1 a server credential also gets `traitsExplain` (EV-74): for each trait, its value, who set it (`setBy`: eventId, source, propertyId, op, at) and the last 20 changes, newest first.",
+        "description": "Always 200 for a well-formed subject: an unknown subject is {known:false} (PRO-9), a denied purpose answers with consent and access only. The browser form (public key + visitor token) never returns identifiers, and its consent section is only the granted purposes. Sections are traits, preferences, interests, segments, predictions, flags, consent, activity, identities, computed and groups; interests, identities and groups are cut to a stated size and `truncated` says by how much. The largest document without explain is 256 KiB; a typical one is under 16 KiB. It counts one lookup (activation_calls) when it answers 200 with known: true; an unknown subject, a 304 and every error are free. A Free plan has 1,000 of them a month in production. The document carries an `etag` and an ETag header; If-None-Match answers 304. With `afterEvent` the read can wait for one event (read your own write). With explain=1 a server credential also gets `traitsExplain`: for each trait, its value, who set it (`setBy`: eventId, source, propertyId, op, at) and the last 20 changes, newest first.",
         "security": [
           {
             "edgePropertySecret": [],
@@ -267520,6 +267520,9 @@
                 },
                 "plan": {
                   "description": "Open limits only: \"planned <year>-Q<n>\", \"in progress\" or \"wont_fix\"; none = open",
+                  "examples": [
+                    "in progress"
+                  ],
                   "type": "string",
                   "pattern": "^(planned \\d{4}-Q[1-4]|in progress|wont_fix)$"
                 },
@@ -268651,7 +268654,7 @@
               "type": "string",
               "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$"
             },
-            "description": "Natural-key dedupe (EV-18): the top-level attributes whose values make one fact, for example [\"order_id\"]. The edge joins their values into a dedupe key for every event of this name that carries none, and a second event with the same key is a duplicate of the first (reason dedupe_key). Each name must be a required scalar field of the event's schema (the registered one, else the standard vocabulary's), else 422 with fields[].path uniqueBy[i]. Omitted keeps the saved list; [] clears it. Applied by the edge within about 30 seconds."
+            "description": "Natural-key dedupe: the top-level attributes whose values make one fact, for example [\"order_id\"]. The edge joins their values into a dedupe key for every event of this name that carries none, and a second event with the same key is a duplicate of the first (reason dedupe_key). Each name must be a required scalar field of the event's schema (the registered one, else the standard vocabulary's), else 422 with fields[].path uniqueBy[i]. Omitted keeps the saved list; [] clears it. Applied by the edge within about 30 seconds."
           },
           "interestSignal": {
             "type": "string",
@@ -292421,7 +292424,7 @@
               },
               "duplicateMismatch": {
                 "type": "integer",
-                "description": "Of duplicate: repeats of an event id whose body differed from the first one (EV-17)."
+                "description": "Of duplicate: repeats of an event id whose body differed from the first one."
               },
               "anonymous": {
                 "type": "integer",
@@ -292482,7 +292485,7 @@
                 },
                 "duplicateMismatch": {
                   "type": "integer",
-                  "description": "Of duplicate: repeats of an event id whose body differed from the first one (EV-17)."
+                  "description": "Of duplicate: repeats of an event id whose body differed from the first one."
                 },
                 "anonymous": {
                   "type": "integer",
@@ -292561,7 +292564,7 @@
                 },
                 "duplicateMismatch": {
                   "type": "integer",
-                  "description": "Of duplicate: repeats of an event id whose body differed from the first one (EV-17)."
+                  "description": "Of duplicate: repeats of an event id whose body differed from the first one."
                 },
                 "anonymous": {
                   "type": "integer",
@@ -292659,7 +292662,7 @@
                 },
                 "duplicateMismatch": {
                   "type": "integer",
-                  "description": "Of duplicate: repeats of an event id whose body differed from the first one (EV-17)."
+                  "description": "Of duplicate: repeats of an event id whose body differed from the first one."
                 },
                 "anonymous": {
                   "type": "integer",
@@ -318052,11 +318055,11 @@
           },
           "dedupe": {
             "type": "object",
-            "description": "How long an event id is remembered by the edge (EV-16). The full block, with the scope and the lanes, is `dedupe` in the edge's GET /v1/limits.",
+            "description": "How long an event id is remembered by the edge. The full block, with the scope and the lanes, is `dedupe` in the edge's GET /v1/limits.",
             "properties": {
               "windowSeconds": {
                 "type": "integer",
-                "description": "A live or imported event id stays a duplicate for this long after its first accepted send: 395 days unless the operator set BV_DEDUPE_DAYS."
+                "description": "A live or imported event id stays a duplicate for this long after its first accepted send: 395 days unless the operator set another value."
               }
             }
           },
