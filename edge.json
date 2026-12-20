@@ -126,7 +126,7 @@
         ],
         "operationId": "alias",
         "summary": "Merge two identities (e.g. anonymous id into account id); server credentials only.",
-        "description": "Alias needs personalization consent for either id: the engine checks the stored receipt and answers 403 policy_denied without it (a server SDK checks its local consent state first). A clash answers 409: identity_conflict (error.details: conflictId, reason second_account, different_accounts, limit_reached or shared_device, accounts [the account already linked to the anonymous id, the account in the request], profiles) or identity_frozen (details: profileId, keys, cap). Many pairs at once: POST /v1/alias/batch. Joins an anonymous id to an account id and says what happened. With ?dryRun=1 the edge asks the profile store what the alias would do, computed on a copy of the touched identity clusters, and answers 200 with `Preference-Applied: dry-run` and the same four fields: nothing is merged, moved, audited or recorded. In a dry run `profileId` is null when no profile exists yet (the alias would create one). A conflict or a frozen cluster answers 409 as it would for real.",
+        "description": "Alias needs personalization consent for either id: the engine checks the stored receipt and answers 403 policy_denied without it (a server SDK checks its local consent state first). A clash answers 409: identity_conflict (error.details: conflictId, reason second_account, different_accounts, limit_reached or shared_device, accounts [the account already linked to the anonymous id, the account in the request], profiles) or identity_frozen (details: profileId, keys, cap). Many pairs at once: POST /v1/alias/batch. Joins an anonymous id to an account id and says what happened. With ?dryRun=1 the edge asks the profile store what the alias would do, computed on a copy of the touched identity clusters, and answers 200 with `Preference-Applied: dry-run` and the same four fields: nothing is merged, moved, audited or recorded. In a dry run `profileId` is null when no profile exists yet (the alias would create one). A conflict or a frozen cluster answers 409 as it would for real. The same route changes an account id: send `{previousAccountId, accountId}` instead of an anonymous id (server credentials; with ?dryRun=1 it reports what would move). The profile that held the old id holds the new one, the old id stays a retired id of the profile so reads and late events that still carry it reach the same profile, and the change feed gets `identity_rekeyed`. 404 `not_found` when the old id is unknown, 409 `target_exists` when the new id belongs to another profile (this route never merges), 409 `identity_frozen`.",
         "security": [
           {
             "propertySecret": [],
@@ -141,7 +141,14 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AliasRequest"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/AliasRequest"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AliasRekeyRequest"
+                  }
+                ]
               },
               "example": {
                 "anonymousId": "anon_42",
@@ -162,6 +169,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/TestWrite"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AliasRekeyResult"
                     }
                   ]
                 },
@@ -208,6 +218,10 @@
           },
           "403": {
             "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "not_found: `previousAccountId` is not an account id of this organization."
           },
           "409": {
             "description": "identity_conflict or identity_frozen; the top-level `details` says which ids and why. With an `Idempotency-Key` it is also `idempotency_in_progress` (the first request with that key is still running; retry with the same key), as an ordinary error body.",
@@ -277,8 +291,13 @@
             "bad_secret",
             "bad_token"
           ],
+          "404": [
+            "not_found"
+          ],
           "409": [
-            "idempotency_in_progress"
+            "idempotency_in_progress",
+            "target_exists",
+            "identity_frozen"
           ],
           "422": [
             "idempotency_key_reused"
@@ -22883,20 +22902,14 @@
         }
       },
       "AliasConflict": {
-        "type": "object",
-        "description": "The 409 body of POST /v1/alias.",
-        "required": [
-          "error",
-          "message",
-          "details"
-        ],
         "properties": {
           "error": {
-            "type": "string",
             "enum": [
+              "target_exists",
               "identity_conflict",
               "identity_frozen"
-            ]
+            ],
+            "type": "string"
           },
           "message": {
             "type": "string"
@@ -22910,12 +22923,25 @@
           "docs": {
             "type": "string"
           }
-        }
+        },
+        "type": "object",
+        "description": "The 409 body of POST /v1/alias.",
+        "required": [
+          "error",
+          "message",
+          "details"
+        ]
       },
       "AliasConflictDetails": {
-        "type": "object",
-        "description": "Why an alias was refused. For identity_conflict: conflictId, reason, accounts, profiles. For identity_frozen: profileId, keys, cap. Only ids the tenant owns appear.",
         "properties": {
+          "fromProfileId": {
+            "type": "string",
+            "description": "target_exists: the profile that holds the old account id."
+          },
+          "toProfileId": {
+            "type": "string",
+            "description": "target_exists: the profile that already holds the new account id."
+          },
           "conflictId": {
             "type": [
               "string",
@@ -22959,7 +22985,9 @@
             "type": "integer",
             "description": "identity_frozen: the cluster cap."
           }
-        }
+        },
+        "type": "object",
+        "description": "Why an alias was refused. For identity_conflict: conflictId, reason, accounts, profiles. For identity_frozen: profileId, keys, cap. Only ids the tenant owns appear."
       },
       "AliasPair": {
         "type": "object",
@@ -22987,6 +23015,99 @@
           }
         },
         "additionalProperties": false
+      },
+      "AliasRekeyRequest": {
+        "type": "object",
+        "description": "Changes an account id: the profile that holds `previousAccountId` holds `accountId` from now on. The old id keeps resolving to the profile (reads, and events that still carry it). Never merges: when `accountId` already belongs to another profile the answer is 409 `target_exists`; merging two accounts is `POST /api/v1/identity/rekey` with `merge: true`.",
+        "required": [
+          "previousAccountId",
+          "accountId"
+        ],
+        "properties": {
+          "previousAccountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "The account id to replace."
+          },
+          "accountId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "The account id that replaces it."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AliasRekeyResult": {
+        "type": "object",
+        "description": "What a change of account id did.",
+        "required": [
+          "profileId",
+          "from",
+          "to",
+          "merged",
+          "retired",
+          "moved",
+          "dryRun"
+        ],
+        "properties": {
+          "profileId": {
+            "type": "string",
+            "description": "The profile both ids resolve to."
+          },
+          "from": {
+            "type": "string",
+            "description": "The old account id."
+          },
+          "to": {
+            "type": "string",
+            "description": "The new account id."
+          },
+          "merged": {
+            "type": "boolean",
+            "description": "Always false on this route."
+          },
+          "mergeId": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Always null on this route."
+          },
+          "retired": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The account ids that were retired: the old one."
+          },
+          "moved": {
+            "type": "object",
+            "description": "How many stored rows followed the new id.",
+            "properties": {
+              "preferences": {
+                "type": "integer"
+              },
+              "consent": {
+                "type": "integer"
+              },
+              "groups": {
+                "type": "integer"
+              },
+              "externalIds": {
+                "type": "integer"
+              }
+            }
+          },
+          "eventsMoved": {
+            "type": "integer",
+            "description": "Events are never rewritten: 0."
+          },
+          "dryRun": {
+            "type": "boolean"
+          }
+        }
       },
       "AliasRequest": {
         "type": "object",
