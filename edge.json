@@ -467,6 +467,7 @@
             "auth_unavailable"
           ]
         },
+        "x-since": "2026-12-19",
         "x-meter": "accepted_events",
         "x-meter-units": "per_event"
       }
@@ -593,7 +594,8 @@
           "503": [
             "engine_unavailable"
           ]
-        }
+        },
+        "x-since": "2026-12-19"
       }
     },
     "/v1/app-tokens/challenge": {
@@ -689,7 +691,8 @@
           "501": [
             "not_configured"
           ]
-        }
+        },
+        "x-since": "2026-12-19"
       }
     },
     "/v1/batch": {
@@ -911,6 +914,130 @@
         "x-since": "2026-12-01",
         "x-meter": "accepted_events",
         "x-meter-units": "per_event"
+      }
+    },
+    "/v1/bindings": {
+      "get": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "listBindings",
+        "summary": "The destinations an audience is bound to",
+        "description": "Every binding of one audience, across the destinations of the org.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "audienceId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The audience id."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The bindings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingList"
+                },
+                "example": {
+                  "bindings": [
+                    {
+                      "id": "c3f5b2a4-0f1e-4a8b-9c0d-1e2f3a4b5c6d",
+                      "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                      "catalogId": "webhook.signed",
+                      "name": "Orders webhook",
+                      "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
+                      "url": "https://hooks.example.com/audiences",
+                      "config": {},
+                      "events": [
+                        "audience_entered",
+                        "audience_exited"
+                      ],
+                      "onErasure": "forward",
+                      "lastSyncedAt": null,
+                      "lastReconciledAt": null,
+                      "remoteCount": null,
+                      "createdAt": "2026-12-19T15:04:05Z"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error",
+            "description": "invalid_request: audienceId is missing or not a uuid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        }
       }
     },
     "/v1/catalog": {
@@ -1492,6 +1619,20 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ConsentChange"
+                },
+                "example": {
+                  "changeId": "chg_01JK3Z8F2Q",
+                  "kind": "revoke",
+                  "source": "api_revoke",
+                  "subject": "subj_7f3c1a9e4b2d",
+                  "revoked": [
+                    "advertising"
+                  ],
+                  "erase": false,
+                  "createdAt": "2026-12-19T15:04:05Z",
+                  "status": "completed",
+                  "completedAt": "2026-12-19T15:04:07Z",
+                  "effects": []
                 }
               }
             },
@@ -1511,6 +1652,9 @@
             "$ref": "#/components/responses/Error",
             "description": "unknown_change: no change with this id"
           },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
           "501": {
             "$ref": "#/components/responses/Error",
             "description": "not_available: changes are not readable on this host"
@@ -1525,7 +1669,23 @@
         "x-rate-limit": {
           "scope": "none"
         },
-        "x-meter": "none"
+        "x-meter": "none",
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "404": [
+            "unknown_change"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ]
+        }
       }
     },
     "/v1/consent/revoke": {
@@ -3299,6 +3459,206 @@
         "x-meter": "none"
       }
     },
+    "/v1/destinations/data-flow": {
+      "get": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "getDestinationsDataFlow",
+        "summary": "What was sent to every destination of the org, by purpose, region and field",
+        "description": "The record a data-processing register is built from: per destination the events sent, the purposes and consent receipts behind them, the countries of the people the data is about and the field names sent, over a period of UTC days (from the day deliveries were first recorded, kept 25 months). `?format=csv|md` answers the same record as a file.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "First UTC day of the period: a date (2026-12-01) or an RFC 3339 time. Default: 30 days before `to`."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Last day of the period, included: a date or an RFC 3339 time (a time of day includes that day). Default: today. The period is at most 13 months."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv",
+                "md"
+              ],
+              "default": "json"
+            },
+            "description": "`csv` and `md` answer the same record as a download (`text/csv`, `text/markdown`)."
+          },
+          {
+            "name": "groupId",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only destinations of this destination group."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data-flow record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationDataFlowReport"
+                },
+                "example": {
+                  "period": {
+                    "from": "2026-11-19",
+                    "to": "2026-12-20"
+                  },
+                  "recordingSince": "2026-10-01",
+                  "destinations": [
+                    {
+                      "destination": {
+                        "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                        "name": "Orders webhook",
+                        "catalogId": "webhook.signed",
+                        "vendor": "Example Hooks Ltd",
+                        "role": "processor",
+                        "vendorCountry": "DE",
+                        "groupId": null
+                      },
+                      "period": {
+                        "from": "2026-11-19",
+                        "to": "2026-12-20"
+                      },
+                      "recordingSince": "2026-10-01",
+                      "events": {
+                        "sent": 1840
+                      },
+                      "purposes": [
+                        {
+                          "purpose": "analytics",
+                          "events": 1840,
+                          "receipts": 212
+                        }
+                      ],
+                      "regions": [
+                        {
+                          "country": "DE",
+                          "events": 1200
+                        },
+                        {
+                          "country": "",
+                          "events": 640
+                        }
+                      ],
+                      "fields": [
+                        {
+                          "field": "email",
+                          "events": 900,
+                          "firstSent": "2026-11-19",
+                          "lastSent": "2026-12-19"
+                        }
+                      ],
+                      "consentSkipped": 37
+                    }
+                  ]
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error",
+            "description": "invalid_request: from, to or format is not valid, or the period is longer than 13 months"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        }
+      }
+    },
     "/v1/destinations/{id}": {
       "put": {
         "tags": [
@@ -3662,6 +4022,625 @@
         },
         "x-since": "2026-12-01",
         "x-meter": "none"
+      }
+    },
+    "/v1/destinations/{id}/bindings": {
+      "get": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "listDestinationBindings",
+        "summary": "The audiences bound to a destination",
+        "description": "Each binding sends one audience's enter and exit events to the destination. `config` holds the binding's own settings as sha256 hex digests, never the values.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The destination id."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The bindings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingList"
+                },
+                "example": {
+                  "bindings": [
+                    {
+                      "id": "c3f5b2a4-0f1e-4a8b-9c0d-1e2f3a4b5c6d",
+                      "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                      "catalogId": "webhook.signed",
+                      "name": "Orders webhook",
+                      "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
+                      "url": "https://hooks.example.com/audiences",
+                      "config": {},
+                      "events": [
+                        "audience_entered",
+                        "audience_exited"
+                      ],
+                      "onErasure": "forward",
+                      "lastSyncedAt": null,
+                      "lastReconciledAt": null,
+                      "remoteCount": null,
+                      "createdAt": "2026-12-19T15:04:05Z"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        }
+      },
+      "post": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "createDestinationBinding",
+        "summary": "Bind an audience to a destination",
+        "description": "Sends the audience's `audience_entered` and `audience_exited` events to the destination. With `sync` (default true) the audience's current members are queued at once and `syncEnqueued` says how many. An audience derived from network data is refused with 422 `network_derived_not_exportable`; a driver that takes no audiences with 422 `driver_not_audience_capable`; an audience already bound to this destination with 409 `binding_exists`. `?dryRun=1` validates and stores nothing.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The destination id."
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            },
+            "description": "Validate and answer what would be stored; nothing is stored or synced."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BindingCreate"
+              },
+              "example": {
+                "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
+                "events": [
+                  "audience_entered",
+                  "audience_exited"
+                ],
+                "onErasure": "forward",
+                "sync": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The binding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Binding"
+                },
+                "example": {
+                  "id": "c3f5b2a4-0f1e-4a8b-9c0d-1e2f3a4b5c6d",
+                  "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                  "catalogId": "webhook.signed",
+                  "name": "Orders webhook",
+                  "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
+                  "url": "https://hooks.example.com/audiences",
+                  "config": {},
+                  "events": [
+                    "audience_entered",
+                    "audience_exited"
+                  ],
+                  "onErasure": "forward",
+                  "lastSyncedAt": null,
+                  "lastReconciledAt": null,
+                  "remoteCount": null,
+                  "createdAt": "2026-12-19T15:04:05Z",
+                  "syncEnqueued": 1204
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error",
+            "description": "A malformed id or body, an unknown config key, or a required key that is neither given nor stored with the destination"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "The destination or the audience does not exist"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error",
+            "description": "binding_exists: this audience is already bound to this destination"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error",
+            "description": "network_derived_not_exportable or driver_not_audience_capable"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        }
+      }
+    },
+    "/v1/destinations/{id}/bindings/{bindingId}": {
+      "delete": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "deleteDestinationBinding",
+        "summary": "Remove a binding",
+        "description": "Stops sending the audience's events to the destination. Nothing already sent is recalled. `?dryRun=1` checks the binding exists and removes nothing.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The destination id."
+          },
+          {
+            "name": "bindingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The binding id."
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            },
+            "description": "Remove nothing."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingDeleted"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        }
+      }
+    },
+    "/v1/destinations/{id}/data-flow": {
+      "get": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "getDestinationDataFlow",
+        "summary": "What was sent to one destination, by purpose, region and field",
+        "description": "The data-flow record of one destination (see `GET /v1/destinations/data-flow`). A deleted destination keeps its record for audits and answers with `destination.deleted: true`.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The destination id."
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "First UTC day of the period: a date (2026-12-01) or an RFC 3339 time. Default: 30 days before `to`."
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Last day of the period, included: a date or an RFC 3339 time (a time of day includes that day). Default: today. The period is at most 13 months."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "csv",
+                "md"
+              ],
+              "default": "json"
+            },
+            "description": "`csv` and `md` answer the same record as a download (`text/csv`, `text/markdown`)."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data-flow record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DestinationDataFlow"
+                },
+                "example": {
+                  "destination": {
+                    "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                    "name": "Orders webhook",
+                    "catalogId": "webhook.signed",
+                    "vendor": "Example Hooks Ltd",
+                    "role": "processor",
+                    "vendorCountry": "DE",
+                    "groupId": null
+                  },
+                  "period": {
+                    "from": "2026-11-19",
+                    "to": "2026-12-20"
+                  },
+                  "recordingSince": "2026-10-01",
+                  "events": {
+                    "sent": 1840
+                  },
+                  "purposes": [
+                    {
+                      "purpose": "analytics",
+                      "events": 1840,
+                      "receipts": 212
+                    }
+                  ],
+                  "regions": [
+                    {
+                      "country": "DE",
+                      "events": 1200
+                    },
+                    {
+                      "country": "",
+                      "events": 640
+                    }
+                  ],
+                  "fields": [
+                    {
+                      "field": "email",
+                      "events": 900,
+                      "firstSent": "2026-11-19",
+                      "lastSent": "2026-12-19"
+                    }
+                  ],
+                  "consentSkipped": 37
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/markdown": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error",
+            "description": "invalid_request: the id, from, to or format is not valid"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        }
       }
     },
     "/v1/destinations/{id}/deliveries": {
@@ -4169,6 +5148,7 @@
             "internal"
           ]
         },
+        "x-since": "2026-12-01",
         "x-meter": "none"
       }
     },
@@ -4434,7 +5414,140 @@
         "x-rate-limit": {
           "scope": "none"
         },
+        "x-since": "2026-12-01",
         "x-meter": "none",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        }
+      }
+    },
+    "/v1/destinations/{id}/rotate-secret": {
+      "post": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "rotateDestinationSecret",
+        "summary": "Rotate a destination's signing secret",
+        "description": "For a driver that signs its deliveries with a secret (the signed webhook). An empty body moves the current secret to `previous_secret` and stores a new one: both sign until the receiver is updated. The new secret is shown once, in this answer. `{\"finish\": true}` drops the previous secret once the receiver only knows the new one. A driver with no rotatable secret answers 422 `driver_not_rotatable`; `finish` with no rotation in progress, 409 `no_rotation_in_progress`.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The destination id."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RotateSecretRequest"
+              },
+              "example": {
+                "finish": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The new secret, or that the rotation finished",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RotateSecretResult"
+                },
+                "example": {
+                  "secret": "whsec_Zm9yLWRvY3Mtb25seS1leGFtcGxlLXNlY3JldC12YWx1ZQ",
+                  "previousSecretValidUntil": null
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error",
+            "description": "no_rotation_in_progress: `finish` was sent but there is no previous secret"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error",
+            "description": "driver_not_rotatable: this destination has no secret to rotate"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -5392,6 +6505,7 @@
           "burst": 400,
           "counter": "live"
         },
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "x-error-codes": {
           "400": [
@@ -8659,7 +9773,8 @@
             "unavailable"
           ]
         },
-        "x-meter": "none"
+        "x-meter": "none",
+        "x-since": "2026-12-19"
       }
     },
     "/v1/pixel": {
@@ -8767,6 +9882,18 @@
                 "schema": {
                   "type": "string"
                 }
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
               },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
@@ -9011,7 +10138,8 @@
             "profile_unavailable"
           ]
         },
-        "x-meter": "none"
+        "x-meter": "none",
+        "x-since": "2026-12-19"
       }
     },
     "/v1/preferences/topics": {
@@ -9456,7 +10584,7 @@
           "profiles"
         ],
         "operationId": "lookupProfile",
-        "summary": "Find profiles by identifier: one subject (email, phone, external id), or a batch of up to 100 (25 with explain); server credentials only.",
+        "summary": "Find profiles by identifier: one subject (email, phone, external id), or a batch of up to 100 (1,000 for the cheap sections; 25 with explain); server credentials only.",
         "security": [
           {
             "propertySecret": [],
@@ -9606,6 +10734,16 @@
               "X-Bivrotha-Fallback": {
                 "$ref": "#/components/headers/BivrothaFallback"
               },
+              "Bivrotha-Consistent": {
+                "description": "`true` when the event named by `afterEvent` was processed before the document was built, else `false`.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -9656,7 +10794,7 @@
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
-        "description": "A batch is at most 100 identifiers, and at most 25 with explain (400 naming `subjects` over that): each explained document reads two more event queries, and the documents are built eight at a time, in the order asked. One failing subject does not fail the batch: its entry is {subject, error, message}. include and keys work as on GET /v1/profiles/{subject}; the options interests {limit, minScore, prefix} and lastEvents {limit} are the same as its query parameters, and `truncated` marks a cut list. An engine that does not answer is 503 engine_unavailable with Retry-After.",
+        "description": "A batch is at most 100 identifiers, at most 1,000 when include names only the cheap sections (segments, predictions, computed, preferences, consent, state; GET /v1/limits `batchLookup`), and at most 25 with explain (400 naming `subjects` over that): each explained document reads two more event queries, and the documents are built eight at a time, in the order asked. One failing subject does not fail the batch: its entry is {subject, error, message}. include and keys work as on GET /v1/profiles/{subject}; the options interests {limit, minScore, prefix} and lastEvents {limit} are the same as its query parameters, and `truncated` marks a cut list. An engine that does not answer is 503 engine_unavailable with Retry-After. It counts one lookup per known person returned (an unknown subject, an error slot and a failed call are free) and takes ceil(n / 100) request-units from the rate limit. With `afterEvent` in the body the batch waits once for that event.",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -9717,7 +10855,7 @@
             "in": "query",
             "style": "form",
             "explode": false,
-            "description": "Sections to return, a comma list: traits, preferences, interests, segments, predictions, flags, consent, activity, identities, computed, groups. Default: every section the caller may read. Singular forms such as trait also work, and audience for segments. An unknown name is a 400 on `include` that names it and lists the valid ones. With only `keys`, the document narrows to the sections the keys name.",
+            "description": "Sections to return, a comma list: traits, preferences, interests, segments, predictions, flags, consent, activity, identities, computed, groups, freshness. Default: every section the caller may read except `freshness`, which you ask for. Singular forms such as trait also work, and audience for segments. An unknown name is a 400 on `include` that names it and lists the valid ones. With only `keys`, the document narrows to the sections the keys name.",
             "schema": {
               "type": "array",
               "items": {
@@ -9815,6 +10953,44 @@
           },
           {
             "$ref": "#/components/parameters/deadlineMs"
+          },
+          {
+            "name": "wearer",
+            "in": "query",
+            "required": false,
+            "description": "A wearer id: the document gains `wearer` ({id, label, relation, halfLifeDays, confidence, stale}) and `preferences.size` carries that wearer's sizes instead of the person's. A wearer the subject does not have answers 422 naming `wearer`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+            }
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "description": "The `ETag` of an earlier answer. When the document has not changed the call answers 304 with no body, which is not a lookup and is never counted.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "afterEvent",
+            "in": "query",
+            "description": "An event id (the id a track or identify call answered with). The read waits until that event is processed, up to `waitMs`, so the document includes it. A lapsed wait is still a 200: `consistent` is false and `consistency.status` says where the event is. Public keys may use it. At most 20 reads of one credential wait at a time; past that the read answers at once with `consistent: false`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "waitMs",
+            "in": "query",
+            "description": "With `afterEvent`: the longest to wait, 0 to 2000 milliseconds, default 500. Ignored without `afterEvent`.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000,
+              "default": 500
+            }
           },
           {
             "$ref": "#/components/parameters/apiVersion"
@@ -9932,8 +11108,35 @@
               "X-Bivrotha-Fallback": {
                 "$ref": "#/components/headers/BivrothaFallback"
               },
+              "ETag": {
+                "description": "A validator of the document: it changes when any selected section, the purpose or the view changes, and stays the same for a subject with no writes. Send it back as If-None-Match.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Bivrotha-Consistent": {
+                "description": "`true` when the event named by `afterEvent` was processed before the document was built, else `false`.",
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "true",
+                    "false"
+                  ]
+                }
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified: the document is the one the `If-None-Match` tag names. No body, never counted as a lookup.",
+            "headers": {
+              "ETag": {
+                "description": "A validator of the document: it changes when any selected section, the purpose or the view changes, and stays the same for a subject with no writes. Send it back as If-None-Match.",
+                "schema": {
+                  "type": "string"
+                }
               }
             }
           },
@@ -9958,7 +11161,7 @@
             "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
           }
         },
-        "description": "Always 200 for a well-formed subject: an unknown subject is {known:false} (PRO-9), a denied purpose answers with consent and access only. The browser form (public key + visitor token) never returns identifiers, and its consent section is only the granted purposes. Sections are traits, preferences, interests, segments, predictions, flags, consent, activity, identities, computed and groups; interests, identities and groups are cut to a stated size and `truncated` says by how much. The largest document without explain is 256 KiB; a typical one is under 16 KiB. With explain=1 a server credential also gets `traitsExplain` (EV-74): for each trait, its value, who set it (`setBy`: eventId, source, propertyId, op, at) and the last 20 changes, newest first.",
+        "description": "Always 200 for a well-formed subject: an unknown subject is {known:false} (PRO-9), a denied purpose answers with consent and access only. The browser form (public key + visitor token) never returns identifiers, and its consent section is only the granted purposes. Sections are traits, preferences, interests, segments, predictions, flags, consent, activity, identities, computed and groups; interests, identities and groups are cut to a stated size and `truncated` says by how much. The largest document without explain is 256 KiB; a typical one is under 16 KiB. It counts one lookup (activation_calls) when it answers 200 with known: true; an unknown subject, a 304 and every error are free. A Free plan has 1,000 of them a month in production. The document carries an `etag` and an ETag header; If-None-Match answers 304. With `afterEvent` the read can wait for one event (read your own write). With explain=1 a server credential also gets `traitsExplain` (EV-74): for each trait, its value, who set it (`setBy`: eventId, source, propertyId, op, at) and the last 20 changes, newest first.",
         "security": [
           {
             "propertySecret": [],
@@ -10361,6 +11564,10 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "label": {
+                            "type": "string",
+                            "description": "For the features `intent` (browse, research, compare, purchase_ready) and `lifecycle` (new, returning, engaged, lapsing): the state the number stands for, as of the read. Empty for every other feature. The numbers are the org's own states under its rules (GET /api/v1/profiles/state-rules)."
                           }
                         }
                       }
@@ -10446,7 +11653,7 @@
             "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
           }
         },
-        "description": "The subject is resolved through the identity graph on the credential's property, like GET /v1/profiles/{subject}: account:, anon:, email:, contact:, network:, ext:<namespace>:<id> or a profile id all find the same person; features under each of that person's ids are merged. An id of the person whose consent denies the purpose is skipped; 403 policy_denied only when every id is denied.",
+        "description": "The subject is resolved through the identity graph on the credential's property, like GET /v1/profiles/{subject}: account:, anon:, email:, contact:, network:, ext:<namespace>:<id> or a profile id all find the same person; features under each of that person's ids are merged. An id of the person whose consent denies the purpose is skipped; 403 policy_denied only when every id is denied. The features are as of the person's last event, or of the daily sweep of idle profiles (see https://bivrotha.com/docs/freshness); read GET /v1/profiles/{subject} for interest scores decayed to the moment of the read.",
         "security": [
           {
             "propertySecret": [],
@@ -10912,6 +12119,220 @@
       }
     },
     "/v1/profiles/{subject}/preferences": {
+      "patch": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "patchPreferences",
+        "summary": "Add and remove entries of list preferences without sending the whole list (stated values; actor and server credentials as for PUT).",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "description": "Who or what set the values (a person, a model id); recorded in the history. Server only.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferencesPatch"
+              },
+              "example": {
+                "add": {
+                  "hidden_items": [
+                    "sku-42"
+                  ],
+                  "followed_sellers": [
+                    {
+                      "value": "shop_7",
+                      "weight": 0.8,
+                      "expiresAt": "2031-01-31T00:00:00Z"
+                    }
+                  ]
+                },
+                "remove": {
+                  "hidden_sellers": [
+                    "shop_9"
+                  ]
+                },
+                "ttlDays": 30
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Preferences, with `warnings` when a list was truncated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Preferences"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TestWrite"
+                    }
+                  ]
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "changed": 2,
+                  "preferences": {
+                    "followed_sellers": {
+                      "value": [
+                        "shop_7"
+                      ],
+                      "source": "stated",
+                      "confidence": 1,
+                      "updatedAt": "2026-12-19T10:00:01Z",
+                      "entries": {
+                        "shop_7": {
+                          "weight": 0.8,
+                          "expiresAt": "2031-01-31T00:00:00Z",
+                          "addedAt": "2026-12-19T10:00:01Z"
+                        }
+                      }
+                    },
+                    "hidden_items": {
+                      "count": 1,
+                      "updatedAt": "2026-12-19T10:00:01Z",
+                      "source": "stated"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Bivrotha-Test": {
+                "$ref": "#/components/headers/BivrothaTest"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error",
+            "description": "invalid_preferences: `fields` names each entry that is not valid (path, rule), for example a weight outside 0..1, an `expiresAt` in the past or an unknown key."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "422": [
+            "invalid_preferences"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "description": "`add` maps a key to entries: a value, or `{value, weight, expiresAt, addedAt, note}`. `remove` maps a key to values; when a key is in both, the removal runs first. A list holds at most 100 entries (10,000 for `hidden_items`, the hide list). Past the cap the oldest entries by `addedAt` are dropped and `warnings` carries `{code: \"truncated\", key, cap, dropped}`; a PATCH never answers 422 for length. `ttlDays` (1 to 365, default 90) is how long a `hidden_items` entry without its own `expiresAt` stays. Only list keys can be patched, and a PATCH takes no `?group=`. A bound key (`hidden_sellers`, `followed_sellers`, or a key the org bound to an item field) acts on recommendations at once. The body is limited to 256 KiB; page larger adds.",
+        "x-since": "2026-12-01"
+      },
       "get": {
         "tags": [
           "profiles"
@@ -11415,6 +12836,174 @@
         "x-meter": "none"
       }
     },
+    "/v1/profiles/{subject}/preferences/hidden-items": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "listHiddenItems",
+        "summary": "Page the subject's hide list (`hidden_items`): the item ids hidden for this person, newest first.",
+        "description": "The preferences read answers only `{count}` for `hidden_items`. Entries expire (90 days by default) and leave the list when the item leaves the catalog. `limit` is 1 to 1000 (default 100); pass `nextCursor` back as `cursor`.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 100
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "The previous page's `nextCursor`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of the hide list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HiddenItems"
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "count": 2,
+                  "items": [
+                    {
+                      "itemId": "sku-42",
+                      "addedAt": "2026-12-19T10:00:01Z",
+                      "expiresAt": "2027-03-19T10:00:01Z"
+                    }
+                  ],
+                  "nextCursor": "MjAyNi0xMi0xOQ"
+                }
+              }
+            },
+            "headers": {
+              "Bivrotha-Test": {
+                "$ref": "#/components/headers/BivrothaTest"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-19"
+      }
+    },
     "/v1/profiles/{subject}/preferences/history": {
       "get": {
         "tags": [
@@ -11438,6 +13027,16 @@
             "required": true,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": false,
+            "description": "Only this preference key.",
+            "schema": {
+              "type": "string",
+              "maxLength": 64
             }
           },
           {
@@ -11734,6 +13333,26 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProfileSubscriptions"
+                },
+                "example": {
+                  "email": {
+                    "state": "unsubscribed",
+                    "reason": "preference page",
+                    "source": "api",
+                    "updatedAt": "2026-12-19T15:04:05Z"
+                  },
+                  "sms": {
+                    "state": "subscribed",
+                    "reason": "",
+                    "source": "edge",
+                    "updatedAt": null
+                  },
+                  "push": {
+                    "state": "subscribed",
+                    "reason": "",
+                    "source": "edge",
+                    "updatedAt": null
+                  }
                 }
               }
             },
@@ -11749,6 +13368,9 @@
           "401": {
             "$ref": "#/components/responses/Error"
           },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
           "500": {
             "$ref": "#/components/responses/Error"
           }
@@ -11757,7 +13379,22 @@
         "x-rate-limit": {
           "scope": "none"
         },
-        "x-meter": "none"
+        "x-meter": "none",
+        "x-since": "2026-12-01",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        }
       }
     },
     "/v1/profiles/{subject}/subscriptions/{channel}": {
@@ -11817,6 +13454,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChannelState"
+                },
+                "example": {
+                  "state": "unsubscribed",
+                  "reason": "preference page",
+                  "source": "api",
+                  "updatedAt": "2026-12-19T15:04:05Z"
                 }
               }
             },
@@ -11830,6 +13473,9 @@
             "$ref": "#/components/responses/Error"
           },
           "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
             "$ref": "#/components/responses/Error"
           },
           "500": {
@@ -11847,10 +13493,722 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SubscriptionPut"
+              },
+              "example": {
+                "state": "unsubscribed",
+                "reason": "preference page"
               }
             }
           }
+        },
+        "x-since": "2026-12-01",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
         }
+      }
+    },
+    "/v1/profiles/{subject}/wearers": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "listWearers",
+        "summary": "List the subject's wearers: named sub-profiles with their own sizes, each with its confidence.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The wearers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Wearers"
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "wearers": [
+                    {
+                      "id": "mia",
+                      "label": "Mia",
+                      "relation": "child",
+                      "sizes": {
+                        "footwear.size_kids": [
+                          "3Y"
+                        ]
+                      },
+                      "halfLifeDays": 120,
+                      "updatedAt": "2026-12-10T09:00:00Z",
+                      "confidence": 0.96,
+                      "stale": false
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "The person has no wearer with this id."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-01"
+      }
+    },
+    "/v1/profiles/{subject}/wearers/{wearerId}": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "getWearer",
+        "summary": "One wearer of the subject.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "wearerId",
+            "in": "path",
+            "required": true,
+            "description": "The wearer's id, `^[a-z0-9][a-z0-9_-]{0,31}$`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The wearer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WearerOne"
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "wearer": {
+                    "id": "mia",
+                    "label": "Mia",
+                    "relation": "child",
+                    "sizes": {
+                      "footwear.size_kids": [
+                        "3Y"
+                      ]
+                    },
+                    "halfLifeDays": 120,
+                    "updatedAt": "2026-12-10T09:00:00Z",
+                    "confidence": 0.96,
+                    "stale": false
+                  }
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "The person has no wearer with this id."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-01"
+      },
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "putWearer",
+        "summary": "Set one wearer (create or replace) without rewriting the others. A public key may change only the current visitor's wearers.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "wearerId",
+            "in": "path",
+            "required": true,
+            "description": "The wearer's id, `^[a-z0-9][a-z0-9_-]{0,31}$`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "name": "actor",
+            "in": "query",
+            "required": false,
+            "description": "Who or what set the wearer; recorded in the preference history. Server only.",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WearerInput"
+              },
+              "example": {
+                "label": "Mia",
+                "relation": "child",
+                "sizes": {
+                  "footwear.size_kids": [
+                    "3Y"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored wearer and the whole list",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WearerSaved"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TestWrite"
+                    }
+                  ]
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "wearer": {
+                    "id": "mia",
+                    "label": "Mia",
+                    "relation": "child",
+                    "sizes": {
+                      "footwear.size_kids": [
+                        "3Y"
+                      ]
+                    },
+                    "halfLifeDays": 120,
+                    "updatedAt": "2026-12-10T09:00:00Z",
+                    "confidence": 0.96,
+                    "stale": false
+                  },
+                  "changed": true,
+                  "wearers": [
+                    {
+                      "id": "mia",
+                      "label": "Mia",
+                      "relation": "child",
+                      "sizes": {
+                        "footwear.size_kids": [
+                          "3Y"
+                        ]
+                      },
+                      "halfLifeDays": 120,
+                      "updatedAt": "2026-12-10T09:00:00Z",
+                      "confidence": 0.96,
+                      "stale": false
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "Bivrotha-Test": {
+                "$ref": "#/components/headers/BivrothaTest"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "The person has no wearer with this id."
+          },
+          "422": {
+            "$ref": "#/components/responses/Error",
+            "description": "invalid_preferences: the wearer breaks a rule (see WearerInput); `fields` names it."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-01"
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "deleteWearer",
+        "summary": "Remove one wearer. 404 when the subject has none with this id.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "wearerId",
+            "in": "path",
+            "required": true,
+            "description": "The wearer's id, `^[a-z0-9][a-z0-9_-]{0,31}$`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The remaining wearers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/WearerRemoved"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TestWrite"
+                    }
+                  ]
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "wearer": "mia",
+                  "removed": true,
+                  "wearers": []
+                }
+              }
+            },
+            "headers": {
+              "Bivrotha-Test": {
+                "$ref": "#/components/headers/BivrothaTest"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "The person has no wearer with this id."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-01"
       }
     },
     "/v1/recommend": {
@@ -12105,21 +14463,7 @@
           },
           "429": {
             "$ref": "#/components/responses/Error",
-            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the fair-use allowance of non-personal answers is used up (`quota_exceeded`, `retryable` false).",
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              }
-            }
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the fair-use allowance of non-personal answers is used up (`quota_exceeded`, `retryable` false)."
           },
           "503": {
             "$ref": "#/components/responses/Error"
@@ -12181,7 +14525,8 @@
             "recommend_unavailable"
           ]
         },
-        "x-meter": "none"
+        "x-meter": "none",
+        "x-since": "2026-12-19"
       },
       "post": {
         "tags": [
@@ -12195,15 +14540,22 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RecommendRequest",
-                "properties": {
-                  "timeoutMs": {
-                    "type": "integer",
-                    "minimum": 20,
-                    "maximum": 3000,
-                    "description": "Same as the timeoutMs query parameter."
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/RecommendRequest"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "timeoutMs": {
+                        "type": "integer",
+                        "minimum": 20,
+                        "maximum": 3000,
+                        "description": "Same as the timeoutMs query parameter."
+                      }
+                    }
                   }
-                }
+                ]
               },
               "examples": {
                 "slot": {
@@ -12555,6 +14907,7 @@
         "x-rate-limit": {
           "scope": "none"
         },
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "x-error-codes": {
           "404": [
@@ -13248,6 +15601,12 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SubscriptionSetResult"
+                },
+                "example": {
+                  "subject": "account:42",
+                  "channel": "email",
+                  "state": "unsubscribed",
+                  "updatedAt": "2026-12-19T15:04:05Z"
                 }
               }
             }
@@ -13325,7 +15684,8 @@
             "store_unavailable"
           ]
         },
-        "x-meter": "none"
+        "x-meter": "none",
+        "x-since": "2026-12-19"
       }
     },
     "/v1/test-data": {
@@ -13454,6 +15814,7 @@
             "store_unavailable"
           ]
         },
+        "x-since": "2026-12-19",
         "parameters": [
           {
             "$ref": "#/components/parameters/apiVersion"
@@ -13727,6 +16088,7 @@
           "burst": 400,
           "counter": "live"
         },
+        "x-since": "2026-12-01",
         "x-meter": "none",
         "x-error-codes": {
           "400": [
@@ -14058,6 +16420,7 @@
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
+        "x-since": "2026-12-01",
         "x-meter": "none",
         "x-error-codes": {
           "400": [
@@ -14984,6 +17347,10 @@
           "eventsMoved": {
             "type": "integer",
             "description": "Earlier anonymous events re-attributed to the profile."
+          },
+          "previousGuestExpired": {
+            "type": "boolean",
+            "description": "true when the anonymous id has stored events older than the moment its current profile started: an earlier guest profile of this visitor expired (see the retention of anonymous profiles, `guestRetentionDays`). The old history is not re-attached."
           }
         }
       },
@@ -15134,6 +17501,173 @@
           },
           "test": {
             "$ref": "#/components/schemas/Envelope/properties/test"
+          }
+        }
+      },
+      "Binding": {
+        "type": "object",
+        "description": "One audience bound to one destination.",
+        "required": [
+          "id",
+          "destinationId",
+          "audienceId",
+          "config",
+          "events",
+          "onErasure",
+          "lastSyncedAt",
+          "lastReconciledAt",
+          "remoteCount",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "destinationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "catalogId": {
+            "type": "string",
+            "description": "The driver's catalog id."
+          },
+          "name": {
+            "type": "string",
+            "description": "The destination's name."
+          },
+          "audienceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "url": {
+            "type": "string",
+            "description": "The endpoint of a signed webhook destination; every other driver leaves it out."
+          },
+          "config": {
+            "type": "object",
+            "description": "The binding's own settings: key to the sha256 hex digest of the value, never the value.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "audience_entered",
+                "audience_exited"
+              ]
+            }
+          },
+          "onErasure": {
+            "type": "string",
+            "description": "What happens when a member is erased: `forward` sends the exit, `skip` sends nothing. Empty means the destination's default.",
+            "enum": [
+              "",
+              "forward",
+              "skip"
+            ]
+          },
+          "lastSyncedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the audience was last synced to the destination.",
+            "format": "date-time"
+          },
+          "lastReconciledAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the destination's own list was last compared with the audience.",
+            "format": "date-time"
+          },
+          "remoteCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Members the destination reported at the last reconcile."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "syncEnqueued": {
+            "type": "integer",
+            "description": "How many current members the initial sync queued; only a create answers it."
+          }
+        }
+      },
+      "BindingCreate": {
+        "type": "object",
+        "required": [
+          "audienceId"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "audienceId": {
+            "type": "string",
+            "description": "The audience to bind.",
+            "format": "uuid"
+          },
+          "config": {
+            "type": "object",
+            "description": "Settings the driver takes per binding (the driver's binding keys); a key not given here must be stored with the destination.",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "events": {
+            "type": "array",
+            "description": "Default both. Other spellings of the two names are accepted.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "audience_entered",
+                "audience_exited"
+              ]
+            }
+          },
+          "onErasure": {
+            "type": "string",
+            "enum": [
+              "forward",
+              "skip"
+            ]
+          },
+          "sync": {
+            "type": "boolean",
+            "description": "Send the audience's current members through the binding once it exists. Default true."
+          }
+        }
+      },
+      "BindingDeleted": {
+        "type": "object",
+        "required": [
+          "ok"
+        ],
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      },
+      "BindingList": {
+        "type": "object",
+        "required": [
+          "bindings"
+        ],
+        "properties": {
+          "bindings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Binding"
+            }
           }
         }
       },
@@ -16537,8 +19071,7 @@
           "answers": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ConsentAnswer",
-              "type": "object"
+              "$ref": "#/components/schemas/ConsentAnswer"
             },
             "description": "The answer that wins per consent scope, read for the calling property. The answer in force per consent scope across the ids."
           },
@@ -17118,6 +19651,229 @@
           },
           "health": {
             "$ref": "#/components/schemas/DestinationHealth"
+          }
+        }
+      },
+      "DestinationDataFlow": {
+        "type": "object",
+        "description": "The data-flow record of one destination over a period.",
+        "required": [
+          "destination",
+          "period",
+          "recordingSince",
+          "events",
+          "purposes",
+          "regions",
+          "fields",
+          "consentSkipped"
+        ],
+        "properties": {
+          "destination": {
+            "type": "object",
+            "required": [
+              "id",
+              "name",
+              "catalogId",
+              "vendor",
+              "role",
+              "vendorCountry",
+              "groupId"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "catalogId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "vendor": {
+                "type": "string",
+                "description": "The vendor, or an empty string when the catalog does not name one."
+              },
+              "role": {
+                "type": "string",
+                "description": "The vendor's role: `processor`, `controller` or `joint_controller`."
+              },
+              "vendorCountry": {
+                "type": "string",
+                "description": "ISO 3166-1 alpha-2, or empty."
+              },
+              "groupId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "deleted": {
+                "type": "boolean",
+                "description": "True when the destination no longer exists; its record is kept for audits."
+              }
+            }
+          },
+          "period": {
+            "type": "object",
+            "description": "The window as UTC days, `to` exclusive.",
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          },
+          "recordingSince": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The first UTC day the organization's deliveries were recorded; the record holds nothing from before it. Null when nothing is recorded yet.",
+            "format": "date"
+          },
+          "events": {
+            "type": "object",
+            "required": [
+              "sent"
+            ],
+            "properties": {
+              "sent": {
+                "type": "integer",
+                "description": "Events sent in the period."
+              }
+            }
+          },
+          "purposes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "purpose",
+                "events",
+                "receipts"
+              ],
+              "properties": {
+                "purpose": {
+                  "type": "string",
+                  "description": "A purpose id; empty when none was recorded."
+                },
+                "events": {
+                  "type": "integer"
+                },
+                "receipts": {
+                  "type": "integer",
+                  "description": "Consent receipts behind those events."
+                }
+              }
+            }
+          },
+          "regions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "country",
+                "events"
+              ],
+              "properties": {
+                "country": {
+                  "type": "string",
+                  "description": "ISO 3166-1 alpha-2 of the person; empty when unknown."
+                },
+                "events": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "field",
+                "events",
+                "firstSent",
+                "lastSent"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "A field name sent, never a value."
+                },
+                "events": {
+                  "type": "integer"
+                },
+                "firstSent": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "lastSent": {
+                  "type": "string",
+                  "format": "date"
+                }
+              }
+            }
+          },
+          "consentSkipped": {
+            "type": "integer",
+            "description": "Events held back for lack of consent in the period."
+          }
+        }
+      },
+      "DestinationDataFlowReport": {
+        "type": "object",
+        "description": "The data-flow records of every destination of the org over a period.",
+        "required": [
+          "period",
+          "recordingSince",
+          "destinations"
+        ],
+        "properties": {
+          "period": {
+            "type": "object",
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date"
+              },
+              "to": {
+                "type": "string",
+                "format": "date"
+              }
+            }
+          },
+          "recordingSince": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "destinations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DestinationDataFlow"
+            }
           }
         }
       },
@@ -18909,6 +21665,11 @@
                 "code": "audience_unknown",
                 "status": 403,
                 "meaning": "`audience` of `/v1/handoff/issue` is not an allowed origin of a property that has handoff on."
+              },
+              {
+                "code": "invalid_preferences",
+                "status": 422,
+                "meaning": "A preference entry breaks a rule: `fields` names each entry (path, rule), for example a weight outside 0..1, an `expiresAt` in the past or an unknown key."
               }
             ],
             "description": "Stable machine code. `anyOf` lists every code of this host; any other string is a code added later.",
@@ -18940,7 +21701,6 @@
                   "unauthorized",
                   "origin_not_allowed",
                   "secret_key_in_browser",
-                  "identifiers_server_only",
                   "server_only",
                   "policy_denied",
                   "visitor_token_invalid",
@@ -18988,7 +21748,23 @@
                   "ambiguous_purpose",
                   "stale_receipt",
                   "unknown_kid",
-                  "model_not_found"
+                  "model_not_found",
+                  "app_not_registered",
+                  "app_token_invalid",
+                  "app_token_required",
+                  "attestation_invalid",
+                  "audience_unknown",
+                  "event_not_allowed",
+                  "handoff_scope",
+                  "idempotency_in_progress",
+                  "idempotency_key_reused",
+                  "reserved_subject_prefix",
+                  "source_paused",
+                  "url_too_long",
+                  "visitor_token_revoked",
+                  "wait_too_many",
+                  "unknown_change",
+                  "invalid_preferences"
                 ]
               },
               {
@@ -19074,7 +21850,16 @@
               "idempotency_key_reused",
               "idempotency_in_progress",
               "url_too_long",
-              "model_not_found"
+              "model_not_found",
+              "app_not_registered",
+              "app_token_invalid",
+              "app_token_required",
+              "attestation_invalid",
+              "event_not_allowed",
+              "reserved_subject_prefix",
+              "source_paused",
+              "unknown_change",
+              "invalid_preferences"
             ],
             "x-retryable": [
               "rate_limited",
@@ -19426,9 +22211,8 @@
             ]
           },
           "reason": {
-            "type": "string",
-            "description": "quarantined: bot:<rule>, policy:<rule> or schema:<rule>; anonymous: the consent-lane reason.",
-            "$ref": "#/components/schemas/FateReason"
+            "$ref": "#/components/schemas/FateReason",
+            "description": "quarantined: bot:<rule>, policy:<rule> or schema:<rule>; anonymous: the consent-lane reason."
           },
           "detail": {
             "type": "array",
@@ -19741,19 +22525,8 @@
             ]
           },
           "rule": {
-            "type": "string",
-            "examples": [
-              "required",
-              "uuid",
-              "one_of",
-              "min_items_1",
-              "max_length",
-              "unknown_field",
-              "name_normalised",
-              "enum",
-              "shared_anonymous_id"
-            ],
-            "$ref": "#/components/schemas/FieldRule"
+            "$ref": "#/components/schemas/FieldRule",
+            "description": "The rule that failed, one of the FieldRule values."
           },
           "message": {
             "type": "string"
@@ -19868,7 +22641,15 @@
               "unique_by_missing",
               "unknown_identifier_kind",
               "visitor_revoked",
-              "window_max_31_days"
+              "window_max_31_days",
+              "control_chars",
+              "key_chars",
+              "key_length",
+              "truncated",
+              "skew_ignored",
+              "range_20_3000",
+              "invalid_value",
+              "conflict"
             ]
           },
           {
@@ -19895,6 +22676,21 @@
             "type": "string",
             "title": "one_of_with_<field>",
             "pattern": "^one_of_with_[A-Za-z]+$"
+          },
+          {
+            "type": "string",
+            "title": "max_bytes_<n>",
+            "pattern": "^max_bytes_[0-9]+$"
+          },
+          {
+            "type": "string",
+            "title": "max_length_<n>",
+            "pattern": "^max_length_[0-9]+$"
+          },
+          {
+            "type": "string",
+            "title": "url_param_stripped:<name>",
+            "pattern": "^url_param_stripped:.+$"
           }
         ]
       },
@@ -20503,6 +23299,79 @@
           }
         }
       },
+      "HiddenItems": {
+        "type": "object",
+        "required": [
+          "subject",
+          "count",
+          "items",
+          "nextCursor"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "description": "Items on the list now."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "itemId",
+                "addedAt",
+                "expiresAt"
+              ],
+              "properties": {
+                "itemId": {
+                  "type": "string"
+                },
+                "addedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "expiresAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "HiddenItemsSummary": {
+        "type": "object",
+        "description": "`hidden_items` in a preferences read: the count only. Page the ids with GET /v1/profiles/{subject}/preferences/hidden-items.",
+        "required": [
+          "count"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "stated"
+            ]
+          }
+        }
+      },
       "IdentifierKind": {
         "type": "string",
         "enum": [
@@ -20514,9 +23383,10 @@
           "rampid",
           "id5",
           "panorama",
-          "push_token"
+          "push_token",
+          "device"
         ],
-        "description": "The built-in identifier kinds. A kind the organization declared (OrgIdentifierKind) is accepted too; a kind that is neither is a 400 naming subject.identifiers[i].kind (rule unknown_identifier_kind). email and phone are normalised and tokenised, and also set the traits reach.email and reach.sms (only that an address is on file, never the value); an email or phone with an empty value clears the flag. push_token is never tokenised or linked: it sets the trait reach.push, which the audience leaf `reachable` reads, the token itself is not kept (at most 4096 bytes), and an empty value clears the flag. The rest are partner ids and are kept only with the advertising purpose."
+        "description": "The built-in identifier kinds. A kind the organization declared (OrgIdentifierKind) is accepted too; a kind that is neither is a 400 naming subject.identifiers[i].kind (rule unknown_identifier_kind). email and phone are normalised and tokenised, and also set the traits reach.email and reach.sms (only that an address is on file, never the value); an email or phone with an empty value clears the flag. push_token is never tokenised or linked: it sets the trait reach.push, which the audience leaf `reachable` reads, the token itself is not kept (at most 4096 bytes), and an empty value clears the flag. device is an id of the caller's own, kept as a key scoped to the property. The rest are partner ids and are kept only with the advertising purpose."
       },
       "InterestChangeDetail": {
         "type": "object",
@@ -20906,6 +23776,62 @@
               "establishedDays": {
                 "type": "integer",
                 "default": 3
+              }
+            }
+          },
+          "freshness": {
+            "type": "object",
+            "description": "How stale each kind of value can be: how often the engine's periodic jobs run, in seconds, from the variables the engine reads (BV_UPKEEP_INTERVAL_SECS, BV_RULES_POLL_SECS, BV_SEGMENT_SYNC_SECS, BV_LOOKALIKE_REFRESH_SECS). The table that says what each number means is https://bivrotha.com/docs/freshness.",
+            "properties": {
+              "windowedAudiencesIdleSweepSeconds": {
+                "type": "integer",
+                "description": "The upkeep pass that moves idle profiles out of an audience whose window lapsed (day windows; seconds windows are woken within `timedAudiencesWakeSeconds`)."
+              },
+              "timedAudiencesWakeSeconds": {
+                "type": "integer",
+                "description": "Profiles with a seconds window or relative-time condition are re-evaluated this long after it lapses."
+              },
+              "preferenceReevaluationSeconds": {
+                "type": "integer",
+                "description": "A stated preference change reaches audiences within this many seconds."
+              },
+              "definitionSyncSeconds": {
+                "type": "integer",
+                "description": "A new or edited audience or computed-trait definition is applied within this many seconds."
+              },
+              "predictionsPublishSeconds": {
+                "type": "integer",
+                "description": "Prediction scores are republished on every upkeep pass."
+              },
+              "idleDecaySweepSeconds": {
+                "type": "integer",
+                "description": "The stored features of a profile idle for a day are refreshed this often."
+              },
+              "lookalikeReembedQuietSeconds": {
+                "type": "integer",
+                "description": "A changed profile is re-embedded for lookalikes after this long without a change."
+              },
+              "lookalikeReembedCheckSeconds": {
+                "type": "integer",
+                "description": "How often changed profiles are looked for."
+              },
+              "lookalikeRebuildSeconds": {
+                "type": "integer",
+                "description": "The lookalike index and seed percentiles are rebuilt when older than this."
+              },
+              "interestsInDocument": {
+                "type": "string",
+                "enum": [
+                  "at read"
+                ],
+                "description": "Interest scores in the profile document are decayed at the moment of the read."
+              },
+              "computedTraitsInDocument": {
+                "type": "string",
+                "enum": [
+                  "at read"
+                ],
+                "description": "Computed traits in the profile document are calculated at read."
               }
             }
           },
@@ -21858,6 +24784,13 @@
           "setBy": {
             "type": "string",
             "description": "Server credentials only: who or what set it."
+          },
+          "entries": {
+            "type": "object",
+            "description": "List preferences: value -> its detail. Expired entries are not shown.",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/PreferenceEntry"
+            }
           }
         }
       },
@@ -21901,6 +24834,13 @@
           "value": {
             "deprecated": true,
             "description": "Copy of after (null on removal)."
+          },
+          "changes": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "For a list preference: the values `added`, `removed` and `updated`."
           }
         },
         "additionalProperties": true
@@ -22023,6 +24963,79 @@
           }
         }
       },
+      "PreferenceEntry": {
+        "type": "object",
+        "description": "The detail kept for one value of a list preference.",
+        "properties": {
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 1,
+            "description": "How strongly the person holds it. A recommendation boost scales with it; a value without a weight counts as 1."
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the value leaves the list; null when it does not expire."
+          },
+          "addedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      },
+      "PreferenceEntryWrite": {
+        "description": "One element of a list written to a preference: a value, or a value with its own detail.",
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          {
+            "type": "object",
+            "required": [
+              "value"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "weight": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "default": 1
+              },
+              "expiresAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Must be in the future."
+              },
+              "addedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Not in the future; default now."
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 200
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      },
       "PreferenceHistory": {
         "type": "object",
         "required": [
@@ -22071,6 +25084,33 @@
                   "type": "string",
                   "format": "date-time",
                   "description": "When the row was written; equal to at unless backdated."
+                },
+                "changes": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "For a list preference: the values `added`, `removed` and `updated` by this write. A removal by expiry has setBy `expiry`.",
+                  "properties": {
+                    "added": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "removed": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    },
+                    "updated": {
+                      "type": "array",
+                      "items": {
+                        "type": "object"
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -22161,7 +25201,14 @@
             "type": "object",
             "description": "key -> the value in force.",
             "additionalProperties": {
-              "$ref": "#/components/schemas/Preference"
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/Preference"
+                },
+                {
+                  "$ref": "#/components/schemas/HiddenItemsSummary"
+                }
+              ]
             }
           },
           "group": {
@@ -22212,35 +25259,42 @@
             "type": "array",
             "description": "Non-fatal: entries of not_interested or category that look like a node (contain / or .) but are neither a listed network node (GET /v1/network/taxonomy) nor private/<kind>/<value>. Item ids stay legal: nothing is rejected. Present on a write.",
             "items": {
-              "type": "object",
-              "required": [
-                "code",
-                "key",
-                "value"
-              ],
-              "properties": {
-                "code": {
-                  "type": "string",
-                  "enum": [
-                    "unknown_interest_node"
-                  ]
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "key",
+                    "value"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "enum": [
+                        "unknown_interest_node"
+                      ]
+                    },
+                    "key": {
+                      "type": "string",
+                      "description": "not_interested or category."
+                    },
+                    "value": {
+                      "type": "string",
+                      "description": "The entry as sent."
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "suggestion": {
+                      "type": "string",
+                      "description": "The dotted form, when replacing / with . names a listed network node."
+                    }
+                  }
                 },
-                "key": {
-                  "type": "string",
-                  "description": "not_interested or category."
-                },
-                "value": {
-                  "type": "string",
-                  "description": "The entry as sent."
-                },
-                "message": {
-                  "type": "string"
-                },
-                "suggestion": {
-                  "type": "string",
-                  "description": "The dotted form, when replacing / with . names a listed network node."
+                {
+                  "$ref": "#/components/schemas/TruncatedWarning"
                 }
-              }
+              ]
             }
           },
           "definitions": {
@@ -22312,6 +25366,44 @@
           }
         }
       },
+      "PreferencesPatch": {
+        "type": "object",
+        "description": "Add and remove entries of list preferences.",
+        "properties": {
+          "add": {
+            "type": "object",
+            "description": "key -> entries to add.",
+            "additionalProperties": {
+              "type": "array",
+              "maxItems": 20000,
+              "items": {
+                "$ref": "#/components/schemas/PreferenceEntryWrite"
+              }
+            }
+          },
+          "remove": {
+            "type": "object",
+            "description": "key -> values to remove.",
+            "additionalProperties": {
+              "type": "array",
+              "maxItems": 20000,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
+          },
+          "ttlDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "default": 90,
+            "description": "How long a `hidden_items` entry without `expiresAt` stays."
+          }
+        },
+        "additionalProperties": false
+      },
       "PreferencesWrite": {
         "type": "object",
         "required": [
@@ -22321,7 +25413,7 @@
           "values": {
             "type": "object",
             "additionalProperties": true,
-            "description": "key -> value; null clears the key."
+            "description": "key -> value; null clears the key. A list value may hold entries `{value, weight, expiresAt, addedAt, note}` next to plain strings. A list over its cap (100, or 10000 for hidden_items) is cut to its head and answered with a `truncated` warning; it is not rejected."
           },
           "source": {
             "type": "string",
@@ -22390,7 +25482,60 @@
           },
           "traits": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": true,
+            "description": "Every own attribute of the person by key: `{value, source: first_party, observedAt}`. A trait that is a standard aspect also carries `method` (declared, observed, inferred), `basis` (stated, observed, derived, implied; absent on a value written before the basis was kept) and `confidence` (0..1 now, after decay); with explain=1 it carries `explain`: a derived value lists its inputs, the rule and the factor 0.95, an implied one the value that implies it and the factor 0.8, a stated or observed one the event (not in the browser form), the time and the half-life. An observed value that has decayed under 0.05 is left out.",
+            "properties": {
+              "aspect_affinities": {
+                "deprecated": true,
+                "x-successor": "affinities",
+                "x-deprecated-since": "2026-12-19",
+                "x-sunset": "2027-12-19",
+                "description": "Deprecated: the inferred affinity scores `{aspect key: score}`, labelled first_party. Read the `affinities` section instead (include=affinities): it carries, for each score, the aspects it comes from and the relation. Present in traits until the sunset date. With explain=1 its `explain` is one entry per aspect key: {score, cap: 1, paths: [{from, relation, weight, fromConfidence, contribution}]}; the contributions add up (capped at 1) to the score.",
+                "type": "object",
+                "properties": {
+                  "value": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    }
+                  },
+                  "source": {
+                    "type": "string",
+                    "enum": [
+                      "first_party"
+                    ]
+                  },
+                  "observedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "inferred"
+                    ]
+                  },
+                  "basis": {
+                    "type": "string",
+                    "enum": [
+                      "derived"
+                    ]
+                  },
+                  "confidence": {
+                    "type": "number"
+                  },
+                  "explain": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
           },
           "interests": {
             "type": "array",
@@ -22428,6 +25573,10 @@
                       },
                       "source": {
                         "type": "string"
+                      },
+                      "sharedDevice": {
+                        "type": "boolean",
+                        "description": "true when the signal came from an anonymous event of a device that carried more than one account; `weight` is then scaled by `sharedDeviceWeight`."
                       }
                     }
                   }
@@ -22700,6 +25849,10 @@
                 ],
                 "format": "date-time",
                 "description": "The last event by an actor that is not a person."
+              },
+              "guestExpiredBefore": {
+                "type": "boolean",
+                "description": "true when an anonymous id of this person has stored events older than the moment the profile first saw it: an earlier guest profile expired, so interests, computed traits and scores started again. Raw events, stated preferences and consent were kept."
               }
             }
           },
@@ -22708,7 +25861,40 @@
             "description": "Server credentials only.",
             "items": {
               "type": "object",
-              "additionalProperties": true
+              "additionalProperties": true,
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "anonymous_id, account_id, person_id (a `person:<id>` account), external_id (an id in another tool, see `namespace`), device_id (a `device` identifier a server sent), contact_token, network_id, or the name of an identifier kind the organization declared. An email or hashed_email shows as contact_token; the profile's own id is `profileId`."
+                },
+                "id": {
+                  "type": "string"
+                },
+                "namespace": {
+                  "type": "string",
+                  "description": "The namespace of an external_id."
+                },
+                "firstSeen": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "When this id was first seen on the profile; null for an id stored before key times were kept."
+                },
+                "lastSeen": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "When this id was last seen on the profile."
+                },
+                "sharedWith": {
+                  "type": "integer",
+                  "description": "anonymous_id and device_id only: how many distinct accounts were seen on this device or anonymous id (0 or 1 = not shared). Anonymous events of a device with more than one count for less (identity rule `sharedDeviceWeight`)."
+                }
+              }
             }
           },
           "computed": {
@@ -22932,6 +26118,315 @@
               }
             }
           },
+          "aspects": {
+            "type": "object",
+            "description": "Section `aspects` (only with include=aspects or keys=aspect.*; same purpose rule as traits, and a browser reads its own): the standard aspect values with how each is known. An observed value that has decayed under 0.05 is left out.",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "value",
+                "source",
+                "method",
+                "basis",
+                "confidence",
+                "observedAt",
+                "halfLifeDays",
+                "expiresAt"
+              ],
+              "properties": {
+                "value": {},
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "declared",
+                    "observed",
+                    "derived",
+                    "implied",
+                    "inferred",
+                    "third_party",
+                    "system"
+                  ],
+                  "description": "declared: the person said so; observed: seen in behaviour; derived: computed from other aspects (`from`); implied: followed from a true boolean; inferred: stored before the basis was kept; third_party: carried by an event from an upstream system; system: not a standard aspect."
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "declared",
+                    "observed",
+                    "inferred"
+                  ]
+                },
+                "basis": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "stated",
+                    "observed",
+                    "derived",
+                    "implied",
+                    null
+                  ]
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Now, after decay: an observed value halves every halfLifeDays, a stated value never decays. A derived value is 0.95 x its weakest input, an implied one 0.8 x the value that implies it."
+                },
+                "observedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "halfLifeDays": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "description": "The aspect's half-life (the org's when it set one); null = none."
+                },
+                "expiresAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time",
+                  "description": "When an observed value falls under 0.05 and is removed: observedAt + halfLifeDays x log2(0.9 / 0.05) days. null for stated, derived and implied values and for aspects without a half-life."
+                },
+                "from": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "A derived or implied value: the aspect keys it was computed from."
+                },
+                "explain": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "explain=1: as on a trait."
+                }
+              }
+            }
+          },
+          "affinities": {
+            "type": "object",
+            "description": "Section `affinities` (only with include=affinities or keys=affinity.*): aspects the person probably has but has not said, strongest first, at most 50. Filled for the purposes personalization and recommendations; {} for any other. Recomputed on every event of the person for the org.",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "score",
+                "via",
+                "relation"
+              ],
+              "properties": {
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "For each held aspect with a relation to this one: relation weight x the held value's confidence (refines 0.8, influences and predicts 0.6, correlates_with 0.5, enriches 0.4), summed and capped at 1."
+                },
+                "via": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The aspects the person holds that lead to it (only those the purpose lets the reader see)."
+                },
+                "relation": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The relation type that carries most of the score; null when via is empty."
+                }
+              }
+            }
+          },
+          "state": {
+            "type": "object",
+            "description": "Section `state`: the org's own intent and lifecycle for the person, computed at read time from its rules over its own events (docs/concepts/profile-state.md). Empty when the purpose is not allowed and for an unknown subject. keys=state.intent selects one.",
+            "properties": {
+              "intent": {
+                "$ref": "#/components/schemas/ProfileIntent"
+              },
+              "lifecycle": {
+                "$ref": "#/components/schemas/ProfileLifecycle"
+              }
+            }
+          },
+          "freshness": {
+            "type": "object",
+            "description": "Section `freshness` (only when `include` names it; server credentials only): when each part of the document was last computed and when the engine's periodic jobs run next. A time is null when it is not known: the subject has no stored state, no job has run yet, or the read is denied (the schedule is shown, nothing about the person). See https://bivrotha.com/docs/freshness.",
+            "properties": {
+              "traits": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The profile state's last write: the person's last processed event."
+              },
+              "interests": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The same time. The scores in `interests` are decayed to the moment of the read (`interestsDecayedAt`), not to this time."
+              },
+              "computed": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The same time: computed traits are calculated at read from counters stored up to it."
+              },
+              "interestsDecayedAt": {
+                "type": "string",
+                "format": "date-time",
+                "description": "The moment of this read: interest scores and aspect confidence are decayed to it."
+              },
+              "preferences": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The newest stated, inferred or network preference write."
+              },
+              "segments": {
+                "type": "object",
+                "properties": {
+                  "computedAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time",
+                    "description": "When the audience sweep last stamped the org's audiences."
+                  },
+                  "nextRunAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time",
+                    "description": "When the next sweep of idle profiles is due."
+                  }
+                }
+              },
+              "predictions": {
+                "type": "object",
+                "properties": {
+                  "scoredAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time",
+                    "description": "When the org's prediction pass last finished."
+                  },
+                  "nextRunAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time",
+                    "description": "When the next pass is due."
+                  },
+                  "models": {
+                    "type": "object",
+                    "description": "Every active model. `scoredAt` null means it has not scored yet; a model with a `scoredAt` and no entry in `predictions` scored this person and gave no score.",
+                    "additionalProperties": {
+                      "type": "object",
+                      "properties": {
+                        "scoredAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "trainedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "lookalikes": {
+                "type": "object",
+                "properties": {
+                  "scoredAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time",
+                    "description": "When the lookalike seed percentiles were last built."
+                  },
+                  "nextRunAt": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time",
+                    "description": "When the index is next due for a rebuild."
+                  }
+                }
+              }
+            }
+          },
+          "etag": {
+            "type": "string",
+            "description": "The validator of this document, also the `ETag` header: send it as `If-None-Match` and an unchanged document answers 304 with no body (never a lookup). It covers every selected section, the purpose and the view, and is the same for a subject with no writes."
+          },
+          "consistent": {
+            "type": "boolean",
+            "description": "Only with `afterEvent`: true when that event was processed before this document was built."
+          },
+          "consistency": {
+            "type": "object",
+            "description": "Only with `afterEvent`: where the event stands.",
+            "required": [
+              "afterEvent",
+              "status",
+              "waitedMs"
+            ],
+            "properties": {
+              "afterEvent": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "processed",
+                  "queued",
+                  "quarantined",
+                  "failed",
+                  "dropped",
+                  "test",
+                  "unknown"
+                ],
+                "description": "processed: the document includes the event. queued: not yet processed when the wait lapsed. quarantined, failed, dropped (no consent), test: the event will not reach the profile. unknown: no such event for this property."
+              },
+              "waitedMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000
+              }
+            }
+          },
           "scope": {
             "type": "string",
             "enum": [
@@ -23086,6 +26581,78 @@
           }
         }
       },
+      "ProfileIntent": {
+        "type": "object",
+        "required": [
+          "value",
+          "code",
+          "since"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "enum": [
+              "browse",
+              "research",
+              "compare",
+              "purchase_ready"
+            ]
+          },
+          "code": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "The value of the `intent` feature: 0 browse, 1 research, 2 compare, 3 purchase_ready."
+          },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the person reached this value (the time of the event that moved it). Null when it is not known: the value was computed before the time was recorded, or it was reached by the window passing and the engine has not yet noticed."
+          },
+          "explain": {
+            "$ref": "#/components/schemas/ProfileStateExplain"
+          }
+        }
+      },
+      "ProfileLifecycle": {
+        "type": "object",
+        "required": [
+          "value",
+          "code",
+          "since"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "enum": [
+              "new",
+              "returning",
+              "engaged",
+              "lapsing"
+            ]
+          },
+          "code": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "description": "The value of the `lifecycle` feature: 0 new, 1 returning, 2 engaged, 3 lapsing."
+          },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the person reached this value; for `lapsing` the moment idleness crossed the limit. Null when it is not known."
+          },
+          "explain": {
+            "$ref": "#/components/schemas/ProfileStateExplain"
+          }
+        }
+      },
       "ProfileLookupRequest": {
         "type": "object",
         "required": [
@@ -23096,11 +26663,11 @@
           "subjects": {
             "type": "array",
             "minItems": 1,
-            "maxItems": 100,
+            "maxItems": 1000,
             "items": {
               "type": "string"
             },
-            "description": "Identifiers in any form: an id, account:, anon:, email:, phone:, ext:."
+            "description": "Identifiers in any form: an id, account:, anon:, email:, phone:, ext:. At most 100, or at most 1,000 when `include` names only segments, predictions, computed, preferences, consent and state and `explain` is off (a 400 on `subjects` names both numbers and the list). A batch takes 1 request-unit of the rate limit per 100 subjects, rounded up, and counts one lookup per known person it returns."
           },
           "purpose": {
             "$ref": "#/components/schemas/Purpose"
@@ -23166,6 +26733,18 @@
             },
             "additionalProperties": false
           },
+          "afterEvent": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "An event id, waited for once for the whole batch, as on GET /v1/profiles/{subject}."
+          },
+          "waitMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000,
+            "default": 500,
+            "description": "With `afterEvent`: the longest to wait, in milliseconds."
+          },
           "scope": {
             "type": "string",
             "enum": [
@@ -23223,6 +26802,25 @@
           "personalized": {
             "type": "boolean",
             "description": "False on a deadline answer."
+          },
+          "consistent": {
+            "type": "boolean",
+            "description": "Only with `afterEvent`: true when that event was processed before the documents were built."
+          },
+          "consistency": {
+            "type": "object",
+            "description": "Only with `afterEvent`: where the event stands, as on a single document.",
+            "properties": {
+              "afterEvent": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "waitedMs": {
+                "type": "integer"
+              }
+            }
           }
         }
       },
@@ -23239,10 +26837,48 @@
           "identities",
           "computed",
           "groups",
-          "milestones"
+          "behavior",
+          "milestones",
+          "automation",
+          "aspects",
+          "affinities",
+          "state",
+          "freshness"
         ],
         "type": "string",
         "description": "A section of the profile document, as `include` names it. The list is the engine's SECTIONS table (data/profile-sections.json)."
+      },
+      "ProfileStateExplain": {
+        "type": "object",
+        "description": "explain=1: the rule that decided the value and the events it counted.",
+        "properties": {
+          "rule": {
+            "type": "string",
+            "description": "The field of the org's rules that decided it, e.g. purchase_ready_events or lapsing_after_days; `browse` and `returning` name the fall-through."
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "integer",
+                  "description": "Events of this name inside the rule's window."
+                },
+                "last": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                }
+              }
+            }
+          }
+        }
       },
       "ProfileSubscriptions": {
         "type": "object",
@@ -23450,9 +27086,8 @@
             "description": "anonymous: consent lane, counted but never stored or profiled (has an id; GET /v1/events/{id} answers anonymous). sampled/overBudget: dropped by the property's sampling rules or daily budget."
           },
           "reason": {
-            "type": "string",
-            "description": "quarantined: bot:<rule> or policy:<reason>. rejected: the error code, one of invalid_envelope, server_only, schema_rejected (the property's schemaMode is reject) or pii_blocked (its piiMode is block); fields names each path and rule. anonymous: declined, no_subject, opt_in_no_consent, consent_ref_unverified.",
-            "$ref": "#/components/schemas/ReceiptReason"
+            "$ref": "#/components/schemas/ReceiptReason",
+            "description": "quarantined: bot:<rule> or policy:<reason>. rejected: the error code, one of invalid_envelope, server_only, schema_rejected (the property's schemaMode is reject) or pii_blocked (its piiMode is block); fields names each path and rule. anonymous: declined, no_subject, opt_in_no_consent, consent_ref_unverified."
           },
           "fields": {
             "type": "array",
@@ -24117,14 +27752,14 @@
         }
       },
       "RecommendReason": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "code",
-          "text"
-        ],
-        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy, and the last fallback.\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).",
         "properties": {
+          "matched": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "code session_intent: what of the session the item satisfied (brand, category, size, priceMin, priceMax)."
+          },
           "code": {
             "type": "string",
             "enum": [
@@ -24182,7 +27817,14 @@
             ],
             "description": "similar and for_you: vector when item vectors lifted this item's score, catalog when only catalog fields and taxonomy did."
           }
-        }
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "text"
+        ],
+        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy, and the last fallback.\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests)."
       },
       "RecommendRequest": {
         "type": "object",
@@ -24329,6 +27971,14 @@
                   },
                   "description": "Item vector in the catalog's declared space, for an id the catalog does not store: similar and for_you rank it by vector similarity. Never stored. More than 1024 values or a non-finite value answers 422 naming candidates[n].vector; a length that does not match the declared dimensions is ignored for that candidate (the strategy falls back to vector_unavailable)."
                 },
+                "owner": {
+                  "type": "string",
+                  "description": "The seller of the item. `hidden_sellers` excludes it and `followed_sellers` boosts it. Filled from the stored catalog when omitted."
+                },
+                "seller": {
+                  "type": "string",
+                  "description": "Alias of owner."
+                },
                 "score": {
                   "type": "number",
                   "description": "The caller's own score for this candidate (a search engine's relevance, any scale, higher is better). It is the caller side of personalWeight and is not stored as an attribute."
@@ -24379,6 +28029,7 @@
                 "stock",
                 "owner",
                 "locale",
+                "sellScore",
                 "updatedAt",
                 "id",
                 "itemId",
@@ -24390,7 +28041,7 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, updatedAt. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, sellScore, updatedAt. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
             "maxItems": 32
           },
           "propertyId": {
@@ -24438,6 +28089,11 @@
           },
           "session": {
             "$ref": "#/components/schemas/RecommendSession"
+          },
+          "wearer": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+            "description": "Rank for one of the subject's wearers (a named sub-profile with its own sizes). The wearer's stated sizes stand in for the person's own, and the person's size interests are not used. Needs consent like every personal signal. A wearer the subject does not have answers 422 naming `wearer`."
           },
           "personalWeight": {
             "type": "number",
@@ -24552,6 +28208,10 @@
                     "diversity"
                   ],
                   "description": "seen (in seenIds), viewed, purchased, hidden, excluded (filters.excludeIds), unknown (not in the catalog; filters.knownOnly), unavailable (out of stock or available:false), diversity (rules.diversity cap) or filtered (any other filter). Candidates cut only by limit are not listed."
+                },
+                "by": {
+                  "type": "string",
+                  "description": "With reason `hidden`: the preference key that excluded it (hidden_items, not_interested, hidden_brands, hidden_sellers or a custom bound key)."
                 }
               }
             }
@@ -24760,6 +28420,16 @@
                 "type": "string"
               }
             }
+          },
+          "wearer": {
+            "type": "string",
+            "description": "The wearer the ranking used; absent when the request named none."
+          },
+          "wearerConfidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "0.5^(age/halfLifeDays) of the wearer's stated sizes since they were last changed: a child outgrows sizes, so an old value ranks as a weaker signal."
           },
           "searchId": {
             "type": "string",
@@ -24985,6 +28655,36 @@
           }
         }
       },
+      "RotateSecretRequest": {
+        "type": "object",
+        "properties": {
+          "finish": {
+            "type": "boolean",
+            "description": "Drop the previous secret."
+          }
+        }
+      },
+      "RotateSecretResult": {
+        "type": "object",
+        "description": "`secret` and `previousSecretValidUntil` on a rotation; `finished` when the previous secret was dropped.",
+        "properties": {
+          "secret": {
+            "type": "string",
+            "description": "The new signing secret (`whsec_` and 32 random bytes, base64url). Shown only here."
+          },
+          "previousSecretValidUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Always null: the previous secret signs until a `finish`.",
+            "format": "date-time"
+          },
+          "finished": {
+            "type": "boolean"
+          }
+        }
+      },
       "Rule": {
         "description": "Any code of GET /v1/rules. Every plain code is listed in the enum; a composite or parameterised code matches one of the patterns. The list is GET /v1/rules; new codes are additive, so a client treats a code it does not know as action none and raises an alert.",
         "oneOf": [
@@ -25130,7 +28830,15 @@
               "unique_by_missing",
               "unknown_identifier_kind",
               "visitor_revoked",
-              "window_max_31_days"
+              "window_max_31_days",
+              "control_chars",
+              "key_chars",
+              "key_length",
+              "truncated",
+              "skew_ignored",
+              "range_20_3000",
+              "invalid_value",
+              "conflict"
             ]
           },
           {
@@ -25167,6 +28875,21 @@
             "type": "string",
             "title": "one_of_with_<field>",
             "pattern": "^one_of_with_[A-Za-z]+$"
+          },
+          {
+            "type": "string",
+            "title": "max_bytes_<n>",
+            "pattern": "^max_bytes_[0-9]+$"
+          },
+          {
+            "type": "string",
+            "title": "max_length_<n>",
+            "pattern": "^max_length_[0-9]+$"
+          },
+          {
+            "type": "string",
+            "title": "url_param_stripped:<name>",
+            "pattern": "^url_param_stripped:.+$"
           }
         ]
       },
@@ -26035,6 +29758,35 @@
           }
         }
       },
+      "TruncatedWarning": {
+        "type": "object",
+        "required": [
+          "code",
+          "key",
+          "cap",
+          "dropped"
+        ],
+        "description": "A list was longer than its cap and was cut. Nothing is rejected for length.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "truncated"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "cap": {
+            "type": "integer",
+            "description": "100, or 10000 for hidden_items."
+          },
+          "dropped": {
+            "type": "integer",
+            "description": "Entries removed: the oldest by addedAt for a PATCH, the tail of the list for a PUT."
+          }
+        }
+      },
       "UnsubscribeToken": {
         "type": "object",
         "required": [
@@ -26101,6 +29853,186 @@
               "busy"
             ],
             "description": "busy: the edge already holds its maximum number of waiting requests (BV_EDGE_MAX_WAITERS, default 200) and did not wait. Poll GET /v1/events/{id} instead."
+          }
+        }
+      },
+      "Wearer": {
+        "type": "object",
+        "required": [
+          "id",
+          "label",
+          "relation"
+        ],
+        "description": "A named sub-profile of one person with its own sizes: a child, a partner, a pet.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "relation": {
+            "type": "string",
+            "enum": [
+              "self",
+              "child",
+              "partner",
+              "parent",
+              "friend",
+              "pet",
+              "other"
+            ],
+            "description": "`self` is the person: an event for that wearer moves the person's own sizes. Every other relation is someone else."
+          },
+          "sizes": {
+            "type": "object",
+            "maxProperties": 20,
+            "description": "Aspect key -> sizes, for example {\"footwear.size_kids\": [\"3Y\"]}. Keys match `^[a-z][a-z0-9_.]{0,63}$`; each holds at most 20 strings of 1 to 64 characters.",
+            "additionalProperties": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          },
+          "halfLifeDays": {
+            "type": "integer",
+            "minimum": 7,
+            "maximum": 730,
+            "description": "How fast the sizes go stale. Default 120 for a child, 365 for anyone else."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "description": "Set by the server when the sizes last changed."
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "readOnly": true,
+            "description": "0.5^(age/halfLifeDays) since updatedAt."
+          },
+          "stale": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "True when confidence is below 0.25."
+          }
+        }
+      },
+      "WearerInput": {
+        "type": "object",
+        "required": [
+          "label",
+          "relation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "$ref": "#/components/schemas/Wearer/properties/label"
+          },
+          "relation": {
+            "$ref": "#/components/schemas/Wearer/properties/relation"
+          },
+          "sizes": {
+            "$ref": "#/components/schemas/Wearer/properties/sizes"
+          },
+          "halfLifeDays": {
+            "$ref": "#/components/schemas/Wearer/properties/halfLifeDays"
+          }
+        }
+      },
+      "WearerOne": {
+        "type": "object",
+        "required": [
+          "subject",
+          "wearer"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "wearer": {
+            "$ref": "#/components/schemas/Wearer"
+          }
+        }
+      },
+      "WearerRemoved": {
+        "type": "object",
+        "required": [
+          "subject",
+          "wearer",
+          "removed",
+          "wearers"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "wearer": {
+            "type": "string"
+          },
+          "removed": {
+            "type": "boolean"
+          },
+          "wearers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Wearer"
+            }
+          }
+        }
+      },
+      "WearerSaved": {
+        "type": "object",
+        "required": [
+          "subject",
+          "wearer",
+          "changed",
+          "wearers"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "wearer": {
+            "$ref": "#/components/schemas/Wearer"
+          },
+          "changed": {
+            "type": "boolean",
+            "description": "False when the stored entry was already identical."
+          },
+          "wearers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Wearer"
+            }
+          }
+        }
+      },
+      "Wearers": {
+        "type": "object",
+        "required": [
+          "subject",
+          "wearers"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "wearers": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Wearer"
+            }
           }
         }
       },
