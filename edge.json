@@ -35242,7 +35242,9 @@
                     "consent",
                     "region_default",
                     "claimed",
-                    "necessary"
+                    "necessary",
+                    "legitimate_interest",
+                    "contract"
                   ]
                 }
               }
@@ -47584,7 +47586,9 @@
                         "consent",
                         "region_default",
                         "claimed",
-                        "necessary"
+                        "necessary",
+                        "legitimate_interest",
+                        "contract"
                       ]
                     }
                   }
@@ -47727,9 +47731,11 @@
             "enum": [
               "claimed",
               "stored",
-              "region_default"
+              "region_default",
+              "region_basis",
+              "basis"
             ],
-            "description": "Where purposes came from: claimed (the event's own purposes, limited to the stored ones when consent is stored), stored (the subject's stored consent; the event sent none) or region_default (an opt-out region's default purposes; nothing stored)."
+            "description": "Where purposes came from: claimed (the event's own purposes, limited to the stored ones when consent is stored), stored (the subject's stored consent; the event sent none), region_default (an opt-out region's default purposes; nothing stored), region_basis (nothing stored and the event named none: the purposes the region row runs on legitimate interest or contract, CS-2) or basis (a lawful-basis lane of the event policy, MK-66)."
           },
           "lane": {
             "type": "string",
@@ -52148,6 +52154,17 @@
                   "type": "string"
                 },
                 "description": "The purposes a DNT signal removes where honorDnt is true (default advertising, clean_room, research)."
+              },
+              "purposeBasis": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": [
+                    "legitimate_interest",
+                    "contract"
+                  ]
+                },
+                "description": "The purposes this region runs on legitimate interest or contract instead of consent (CS-2), by purpose: only analytics, personalization, recommendations and measurement can appear. A visitor who has not answered counts as granted for them in the browser SDK, until the person objects. Empty when every purpose needs consent."
               }
             }
           },
