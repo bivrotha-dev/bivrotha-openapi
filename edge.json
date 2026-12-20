@@ -48813,6 +48813,23 @@
               ]
             },
             "description": "Keep items whose gender is any of these."
+          },
+          "displayCurrency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "Convert: the buyer's currency (ISO 4217, one of the currencies of the daily reference rates). priceMin and priceMax are amounts in it; items in any currency stay candidates and are compared after conversion with the daily reference rate. Each answer item carries displayPrice and displayCurrency, and the answer fxAsOf. An item with no currency, or one without a rate, fails a price bound and passes when none is sent. A currency without a rate answers 400 naming filters.displayCurrency; sent together with currency it answers 400 too. `currency` keeps its meaning: it restricts to items priced in that currency and converts nothing."
+          },
+          "minDropPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "price_dropped: keep items whose price fell by at least this percent of the pre-drop price (0 to 100, default 0)."
+          },
+          "withinDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "description": "How recent the change must be: a price drop for price_dropped (default 30 days), a restock for back_in_stock and a listing for new_for_you (default 14 days)."
           }
         }
       },
@@ -50221,6 +50238,25 @@
                   "type": "string",
                   "format": "date-time",
                   "description": "The item is served until this instant, exclusive; ending_soon ranks by it."
+                },
+                "displayPrice": {
+                  "type": "number",
+                  "description": "With filters.displayCurrency: the item's price in that currency, rounded to its minor unit. Indicative (the daily reference rate of fxAsOf), never a charge amount. Absent for an item with no price, no currency or no rate. price and currency stay what the seller set."
+                },
+                "displayCurrency": {
+                  "type": "string",
+                  "description": "The currency of displayPrice: filters.displayCurrency."
+                },
+                "priceDroppedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "With price: when the price last fell. A second drop within 30 days keeps previousPrice at the original price and moves this time to the latest drop. Absent when the price has not fallen since it last rose."
+                },
+                "dropPercent": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100,
+                  "description": "With price: how far under previousPrice the price is, in percent with one decimal (30 = 30% off). Present whenever previousPrice is above price, for every strategy."
                 }
               },
               "additionalProperties": false
@@ -50367,6 +50403,11 @@
           },
           "model": {
             "$ref": "#/components/schemas/RecommendModel"
+          },
+          "fxAsOf": {
+            "type": "string",
+            "format": "date-time",
+            "description": "With filters.displayCurrency: when the exchange rates behind displayPrice were last refreshed. Daily reference rates, indicative; weekends are stale."
           }
         },
         "additionalProperties": false
