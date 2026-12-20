@@ -5389,7 +5389,7 @@
         ],
         "operationId": "createDestinationBinding",
         "summary": "Bind an audience to a destination",
-        "description": "Sends the audience's `audience_entered` and `audience_exited` events to the destination. With `sync` (default true) the audience's current members are queued at once and `syncEnqueued` says how many. An audience derived from network data is refused with 422 `network_derived_not_exportable`; a driver that takes no audiences with 422 `driver_not_audience_capable`; an audience already bound to this destination with 409 `binding_exists`. `?dryRun=1` validates and stores nothing.",
+        "description": "Sends the audience's `audience_entered` and `audience_exited` events to the destination. With `sync` (default true) the audience's current members are queued at once and `syncEnqueued` says how many. An audience derived from network data is refused with 422 `network_derived_not_exportable`; a destination whose driver takes no audience membership with 422 `destination_not_membership_capable`; an audience already bound to this destination with 409 `binding_exists`. `?dryRun=1` validates and stores nothing.",
         "security": [
           {
             "controlPlane": []
@@ -5515,7 +5515,7 @@
           },
           "422": {
             "$ref": "#/components/responses/Error",
-            "description": "network_derived_not_exportable or driver_not_audience_capable"
+            "description": "network_derived_not_exportable or destination_not_membership_capable"
           },
           "429": {
             "$ref": "#/components/responses/Error"
@@ -5561,13 +5561,332 @@
       }
     },
     "/v1/destinations/{id}/bindings/{bindingId}": {
+      "get": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "getDestinationBinding",
+        "summary": "One binding with its sync status",
+        "description": "The binding as the list answers it, with `status`: `state` (`pending`, `syncing`, `in_sync`, `degraded`, `disabled`), the initial sync, and the member counters of the last 30 days read from the delivery log (`membersSent`, `membersRefusedConsent`, `membersSuppressed`, `membersFailed`, `membersWithoutIdentifier`).",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The destination id."
+          },
+          {
+            "name": "bindingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The binding id."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The binding with its status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Binding"
+                },
+                "example": {
+                  "id": "c3f5b2a4-0f1e-4a8b-9c0d-1e2f3a4b5c6d",
+                  "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                  "catalogId": "ads.meta_custom_audience",
+                  "name": "Meta audiences",
+                  "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
+                  "config": {
+                    "audience_id": "2cf2f5a2d7a7e9a4c0f1c3f4a6d1b0f4a1d9b7d5a5f3c1e8b6a4d2c0e9f7b5a3"
+                  },
+                  "events": [
+                    "audience_entered",
+                    "audience_exited"
+                  ],
+                  "onErasure": "forward",
+                  "lastSyncedAt": "2026-12-20T10:00:00Z",
+                  "lastReconciledAt": null,
+                  "remoteCount": null,
+                  "createdAt": "2026-12-19T15:04:05Z",
+                  "enabled": true,
+                  "status": {
+                    "state": "in_sync",
+                    "initialSync": "done",
+                    "lastSyncAt": "2026-12-20T10:00:00Z",
+                    "membersSent": 120,
+                    "membersRefusedConsent": 14,
+                    "membersSuppressed": 2,
+                    "membersFailed": 0,
+                    "membersWithoutIdentifier": 5,
+                    "lastError": null,
+                    "audienceSize": 141
+                  }
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-20",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        }
+      },
+      "patch": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "patchDestinationBinding",
+        "summary": "Pause or resume a binding, or change its events",
+        "description": "`enabled: false` pauses the binding: no event is queued through it and no sync or reconcile runs; its config and delivery log stay. Resuming does not replay what it missed; a sync does. `?dryRun=1` validates and changes nothing.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The destination id."
+          },
+          {
+            "name": "bindingId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The binding id."
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            },
+            "description": "Validate and change nothing."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The binding with its status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Binding"
+                },
+                "example": {
+                  "id": "c3f5b2a4-0f1e-4a8b-9c0d-1e2f3a4b5c6d",
+                  "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                  "catalogId": "ads.meta_custom_audience",
+                  "name": "Meta audiences",
+                  "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
+                  "config": {
+                    "audience_id": "2cf2f5a2d7a7e9a4c0f1c3f4a6d1b0f4a1d9b7d5a5f3c1e8b6a4d2c0e9f7b5a3"
+                  },
+                  "events": [
+                    "audience_entered",
+                    "audience_exited"
+                  ],
+                  "onErasure": "forward",
+                  "lastSyncedAt": "2026-12-20T10:00:00Z",
+                  "lastReconciledAt": null,
+                  "remoteCount": null,
+                  "createdAt": "2026-12-19T15:04:05Z",
+                  "enabled": true,
+                  "status": {
+                    "state": "in_sync",
+                    "initialSync": "done",
+                    "lastSyncAt": "2026-12-20T10:00:00Z",
+                    "membersSent": 120,
+                    "membersRefusedConsent": 14,
+                    "membersSuppressed": 2,
+                    "membersFailed": 0,
+                    "membersWithoutIdentifier": 5,
+                    "lastError": null,
+                    "audienceSize": 141
+                  }
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-since": "2026-12-20",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BindingPatch"
+              },
+              "example": {
+                "enabled": false
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "tags": [
           "destinations"
         ],
         "operationId": "deleteDestinationBinding",
         "summary": "Remove a binding",
-        "description": "Stops sending the audience's events to the destination. Nothing already sent is recalled. `?dryRun=1` checks the binding exists and removes nothing.",
+        "description": "Stops sending the audience's events to the destination. Nothing already sent is recalled. `?dryRun=1` checks the binding exists and removes nothing. With `?remove=true` the binding is paused and every current member is sent as `audience_exited` with `removal: true` first (add `group` for an audience evaluated per group); the answer is `{ok, removing: true, jobId, total}` and the binding is removed when that `remove` job is done. A sync already running answers 409 `sync_running`.",
         "security": [
           {
             "controlPlane": []
@@ -5615,6 +5934,26 @@
               ]
             },
             "description": "Remove nothing."
+          },
+          {
+            "name": "remove",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            },
+            "description": "Empty the list at the destination (send audience_exited for every current member) before the binding goes."
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "description": "With remove: the group of an audience evaluated per group."
           },
           {
             "$ref": "#/components/parameters/apiVersion"
@@ -19116,6 +19455,10 @@
                           "enrolKey": {
                             "type": "string",
                             "description": "Only on a message of a journey that keys its enrolments (`entry.enrolKey`): the value that names the object the message is about, for example the id of a saved item. A person with several enrolments of one journey gets one message per key."
+                          },
+                          "test": {
+                            "type": "boolean",
+                            "description": "Only `true`, and only on a message made by a journey test send (`POST /journeys/{id}/test-send`): the app can badge it. A message of a real send has no `test` field."
                           }
                         },
                         "required": [
@@ -26874,9 +27217,8 @@
         }
       },
       "Binding": {
-        "type": "object",
-        "description": "One audience bound to one destination.",
         "required": [
+          "enabled",
           "id",
           "destinationId",
           "audienceId",
@@ -26889,6 +27231,13 @@
           "createdAt"
         ],
         "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "false while the binding is paused."
+          },
+          "status": {
+            "$ref": "#/components/schemas/BindingStatus"
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -26970,7 +27319,9 @@
             "type": "integer",
             "description": "How many current members the initial sync queued; only a create answers it."
           }
-        }
+        },
+        "type": "object",
+        "description": "One audience bound to one destination."
       },
       "BindingCreate": {
         "type": "object",
@@ -27023,6 +27374,19 @@
         "properties": {
           "ok": {
             "type": "boolean"
+          },
+          "removing": {
+            "type": "boolean",
+            "description": "Present with `?remove=true`: the members are being taken out of the list; the binding goes when the job is done."
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The `remove` job to follow with GET /v1/destinations/{id}/jobs/{jobId}."
+          },
+          "total": {
+            "type": "integer",
+            "description": "Members queued for removal."
           }
         }
       },
@@ -27037,6 +27401,121 @@
             "items": {
               "$ref": "#/components/schemas/Binding"
             }
+          }
+        }
+      },
+      "BindingPatch": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "At least one field.",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "false pauses the binding, true resumes it."
+          },
+          "events": {
+            "type": "array",
+            "minItems": 1,
+            "description": "The events it sends. Other spellings of the two names are accepted.",
+            "items": {
+              "type": "string",
+              "enum": [
+                "audience_entered",
+                "audience_exited"
+              ]
+            }
+          }
+        }
+      },
+      "BindingStatus": {
+        "type": "object",
+        "description": "The sync status of a binding, read from the delivery log and the sync jobs.",
+        "required": [
+          "state",
+          "initialSync",
+          "lastSyncAt",
+          "membersSent",
+          "membersRefusedConsent",
+          "membersSuppressed",
+          "membersFailed",
+          "membersWithoutIdentifier",
+          "lastError",
+          "audienceSize"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "syncing",
+              "in_sync",
+              "degraded",
+              "disabled"
+            ],
+            "description": "`pending`: nothing sent yet. `syncing`: a sync job is running or a delivery was retried in the last five minutes. `in_sync`: sending, nothing waiting, no failure in the last 24 hours. `degraded`: a delivery failed in the last 24 hours. `disabled`: paused."
+          },
+          "initialSync": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "running",
+              "done",
+              "skipped",
+              "failed"
+            ],
+            "description": "The first send of the current members. `skipped`: the binding was made with `sync: false` or only listens to exits."
+          },
+          "lastSyncAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When a delivery through the binding last succeeded."
+          },
+          "membersSent": {
+            "type": "integer",
+            "description": "Deliveries that reached the vendor, last 30 days."
+          },
+          "membersRefusedConsent": {
+            "type": "integer",
+            "description": "Members left out because no consent for the destination's purpose was on record."
+          },
+          "membersSuppressed": {
+            "type": "integer",
+            "description": "Members left out because their contact is on the suppression list."
+          },
+          "membersFailed": {
+            "type": "integer",
+            "description": "Deliveries that failed for good."
+          },
+          "membersWithoutIdentifier": {
+            "type": "integer",
+            "description": "Members the vendor cannot match: no email or phone."
+          },
+          "lastError": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The last failed delivery of the last 30 days.",
+            "required": [
+              "at",
+              "message"
+            ],
+            "properties": {
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          },
+          "audienceSize": {
+            "type": "integer",
+            "description": "Members of the audience now."
           }
         }
       },
@@ -30298,7 +30777,8 @@
             "enum": [
               "replay",
               "sync",
-              "reconcile"
+              "reconcile",
+              "remove"
             ]
           },
           "status": {
@@ -40971,6 +41451,15 @@
       },
       "RecommendReason": {
         "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "item",
+              "product",
+              "cluster"
+            ],
+            "description": "viewed_together, bought_together and the viewed_together reason of for_you: which signal put the item here. item: people viewed or bought this item with the anchor. product: they did so with another item that has the same productKey (the anchor, or this item, may have sold or been deleted since). cluster: the same for items of the same brand and category, when there is no productKey. An id pair always wins over a product pair and a product pair over a cluster pair; the lower levels count 0.6 of the higher."
+          },
           "matched": {
             "type": "array",
             "items": {
@@ -41267,7 +41756,6 @@
                 "owner",
                 "locale",
                 "status",
-                "sellScore",
                 "updatedAt",
                 "listedAt",
                 "description",
@@ -41279,6 +41767,7 @@
                 "material",
                 "department",
                 "gender",
+                "productKey",
                 "id",
                 "itemId",
                 "score",
@@ -41289,7 +41778,7 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
             "maxItems": 32
           },
           "propertyId": {
@@ -41705,6 +42194,11 @@
                   ],
                   "description": "The item's place in its life (catalog item status). Sold and ended items are never returned by a strategy, so this is active except for an item the caller named itself: a reserved item shown with filters.inStock false, or a candidate in re-rank mode."
                 },
+                "productKey": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "description": "The item's own key for the product it is an instance of (a GTIN, an MPN, a style code). Selectable with fields."
+                },
                 "sellScore": {
                   "type": "object",
                   "description": "The item's modelled chance to sell within the catalog's horizon, present when the catalog's sell-through score is on and the item is scored.",
@@ -41903,6 +42397,15 @@
               },
               "additionalProperties": false
             }
+          },
+          "signalLevel": {
+            "type": "string",
+            "enum": [
+              "item",
+              "product",
+              "cluster"
+            ],
+            "description": "The level of the signal behind the first item: item (pairs of the item itself), product (pairs of its productKey) or cluster (pairs of its brand and category). Absent for a strategy that reads no co-signals. Send it as `level` of recommendation_shown."
           },
           "surface": {
             "type": "string",
