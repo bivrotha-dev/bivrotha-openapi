@@ -15183,7 +15183,14 @@
                     },
                     "personalized": {
                       "type": "boolean",
-                      "description": "False on a deadline answer."
+                      "description": "False on a deadline answer. Also false on an answer served at a `non_personal` spend cap (`reason` says so)."
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "spend_cap"
+                      ],
+                      "description": "Present, with `personalized` false, when the organization's spend cap is reached and its `onCap` is `non_personal`: the call read no profile, answers the empty or non-personal shape of the route and is not counted as a lookup. Absent otherwise. With `block_reads` the same call is `429 quota_exceeded` with `scope: spend_cap`."
                     }
                   }
                 },
@@ -19577,7 +19584,14 @@
                     },
                     "personalized": {
                       "type": "boolean",
-                      "description": "False on a deadline answer."
+                      "description": "False on a deadline answer. Also false on an answer served at a `non_personal` spend cap (`reason` says so)."
+                    },
+                    "reason": {
+                      "type": "string",
+                      "enum": [
+                        "spend_cap"
+                      ],
+                      "description": "Present, with `personalized` false, when the organization's spend cap is reached and its `onCap` is `non_personal`: the call read no profile, answers the empty or non-personal shape of the route and is not counted as a lookup. Absent otherwise. With `block_reads` the same call is `429 quota_exceeded` with `scope: spend_cap`."
                     }
                   }
                 },
@@ -32856,6 +32870,13 @@
             "type": "boolean",
             "description": "False on a deadline answer."
           },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spend_cap"
+            ],
+            "description": "Present, with `personalized` false, when the organization's spend cap is reached and its `onCap` is `non_personal`: the call read no profile, answers the empty or non-personal shape of the route and is not counted as a lookup. Absent otherwise. With `block_reads` the same call is `429 quota_exceeded` with `scope: spend_cap`."
+          },
           "groups": {
             "type": "array",
             "description": "Section `groups` (server credentials only, at most 100): the groups the person belongs to under any of its ids.",
@@ -33613,6 +33634,13 @@
             "type": "boolean",
             "description": "False on a deadline answer."
           },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spend_cap"
+            ],
+            "description": "Present, with `personalized` false, when the organization's spend cap is reached and its `onCap` is `non_personal`: the call read no profile, answers the empty or non-personal shape of the route and is not counted as a lookup. Absent otherwise. With `block_reads` the same call is `429 quota_exceeded` with `scope: spend_cap`."
+          },
           "consistent": {
             "type": "boolean",
             "description": "Only with `afterEvent`: true when that event was processed before the documents were built."
@@ -33790,17 +33818,17 @@
               "property_budget",
               "key_budget"
             ],
-            "description": "Whose limit it is: the plan's monthly quota, the non-production allowance of the plan, or a cap the organization set itself."
+            "description": "Whose limit it is: `plan`, the plan's monthly quota; `dev_allowance`, the non-production allowance of the plan; `spend_cap`, the organization's monthly spend cap on overage (set with PUT /api/v1/billing/limits; `limit` and `used` are the plan's lookups); `property_budget` or `key_budget`, a monthly lookup budget the organization set on the property or key that made the call (`limit` is the budget, `used` this month's lookups of it). A budget refuses only that property or key; another one still answers."
           },
           "limit": {
             "type": "integer",
             "minimum": 0,
-            "description": "The quota of the meter this month."
+            "description": "The limit of the scope this month: the plan's quota of the meter, or the lookup budget of the property or key."
           },
           "used": {
             "type": "integer",
             "minimum": 0,
-            "description": "What was used when the block was decided (at least `limit`, except for a lookup grace)."
+            "description": "What was used when the block was decided (at least `limit`, except for a lookup grace or a spend cap, whose figures are the plan's lookups). A budget is checked about every 30 seconds, so `used` can exceed `limit` by the lookups of that time."
           },
           "resetsAt": {
             "type": "string",
@@ -34714,13 +34742,14 @@
         }
       },
       "RecommendBatchResponse": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "personalized",
-          "results"
-        ],
         "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spend_cap"
+            ],
+            "description": "Present, with `personalized` false, when the organization's spend cap is reached and its `onCap` is `non_personal`: the call read no profile, answers the empty or non-personal shape of the route and is not counted as a lookup. Absent otherwise. With `block_reads` the same call is `429 quota_exceeded` with `scope: spend_cap`."
+          },
           "personalized": {
             "type": "boolean",
             "description": "true when any rail read the subject's own data."
@@ -34739,7 +34768,13 @@
               ]
             }
           }
-        }
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "personalized",
+          "results"
+        ]
       },
       "RecommendFilters": {
         "type": "object",
@@ -35680,6 +35715,13 @@
                 "type": "string"
               }
             }
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spend_cap"
+            ],
+            "description": "Present, with `personalized` false, when the organization's spend cap is reached and its `onCap` is `non_personal`: the call read no profile, answers the empty or non-personal shape of the route and is not counted as a lookup. Absent otherwise. With `block_reads` the same call is `429 quota_exceeded` with `scope: spend_cap`."
           },
           "wearer": {
             "type": "string",
