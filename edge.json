@@ -27471,7 +27471,7 @@
               "null"
             ],
             "format": "date-time",
-            "description": "When a delivery through the binding last succeeded."
+            "description": "When a sync last sent the audience's members through the attachment."
           },
           "membersSent": {
             "type": "integer",
