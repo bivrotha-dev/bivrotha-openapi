@@ -3066,9 +3066,7 @@
         ],
         "x-since": "2026-12-01",
         "x-meter": "none",
-        "description": {
-          "$append": "A generic source can set `challenge.header` and `challenge.field` in its mapping: send `?source=<sourceKey>` and the answer is `{<field>: <value of that request header>}`."
-        }
+        "description": "A generic source can set `challenge.header` and `challenge.field` in its mapping: send `?source=<sourceKey>` and the answer is `{<field>: <value of that request header>}`."
       }
     },
     "/v1/connectors/{name}/panel": {
@@ -18059,9 +18057,7 @@
         "x-since": "2026-12-19",
         "x-meter": "accepted_events",
         "x-meter-units": "per_event",
-        "description": {
-          "$append": "Trait operators (identify and traits events): `$setOnce`, `$inc`, `$append`, `$remove` and `$unset` are top-level body fields next to `attributes`. Within one event they apply in the order set (the attributes), $setOnce, $inc, $append, $remove, $unset; one key may be named by one operator. A bad shape is a 400 invalid_envelope naming the field (for example `$inc.listings_count`). Warnings on the event's fate: trait_stale (a write that lost to a newer occurredAt) and trait_type (an operator that does not fit the stored value)."
-        },
+        "description": "Trait operators (identify and traits events): `$setOnce`, `$inc`, `$append`, `$remove` and `$unset` are top-level body fields next to `attributes`. Within one event they apply in the order set (the attributes), $setOnce, $inc, $append, $remove, $unset; one key may be named by one operator. A bad shape is a 400 invalid_envelope naming the field (for example `$inc.listings_count`). Warnings on the event's fate: trait_stale (a write that lost to a newer occurredAt) and trait_type (an operator that does not fit the stored value).",
         "x-error-bodies": {
           "429": {
             "quota_exceeded": {
@@ -19185,22 +19181,35 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "enum": [
-                        "conversion",
-                        "aov",
-                        "revenue",
-                        "ltv_band",
-                        "categories",
-                        "brands",
-                        "sizes",
-                        "next_items",
-                        "discount_responsiveness",
-                        "return_rate",
-                        "churn_risk",
-                        "channel_preference",
-                        "best_send_hour",
-                        "segment_rates",
-                        "event_rates"
+                      "description": "An outcome name, or attribute:<path> for the shares of any attribute of what the visitors bought (a path of attributes.<key>, color, material, department or gender; at most 8 per request). next_attributes returns the category, brand, size, priceBand, condition and productKey lists together; owners and next_attributes' brand and productKey are site scope only.",
+                      "anyOf": [
+                        {
+                          "enum": [
+                            "conversion",
+                            "aov",
+                            "revenue",
+                            "ltv_band",
+                            "categories",
+                            "brands",
+                            "sizes",
+                            "next_items",
+                            "discount_responsiveness",
+                            "return_rate",
+                            "churn_risk",
+                            "channel_preference",
+                            "best_send_hour",
+                            "segment_rates",
+                            "event_rates",
+                            "next_attributes",
+                            "price_band",
+                            "condition",
+                            "owners",
+                            "engagement"
+                          ]
+                        },
+                        {
+                          "pattern": "^attribute:(attributes\\.[a-z0-9_]{1,64}|color|material|department|gender)$"
+                        }
                       ]
                     }
                   },
@@ -20749,6 +20758,9 @@
           "403": {
             "$ref": "#/components/responses/Error"
           },
+          "410": {
+            "$ref": "#/components/responses/CursorExpired"
+          },
           "429": {
             "$ref": "#/components/responses/Error"
           },
@@ -20793,7 +20805,7 @@
           "burst": 400,
           "counter": "live"
         },
-        "description": "Changes after the cursor `after`, oldest first. `kinds` keeps only those kinds (rows of other kinds are skipped and `next` moves past them). A person's consent changes arrive as `consent_changed` rows: `GET /v1/profiles/changes?subject=acct-9&kinds=consent_changed` lists what was granted and withdrawn, when, and from where. Rows are kept 7 days; read the people who hold a consent now with `GET /api/v1/consent/subjects` on the management host. Kinds written for every profile: `trait_changed` (detail {key, from, to, method, eventId}: a trait took a new value or was removed), `state_changed` (detail {field: intent|lifecycle, from, to, since}: for example `intent` from `research` to `purchase_ready`), `computed_crossed` (detail {trait, value, previous, op, threshold, direction: up|down}: a computed trait passed a threshold its `notify` list names), `profile_created` (detail {profileId}) and `consent_changed`, `identity_merged` and the other kinds above. `kinds=state_changed,computed_crossed` keeps only those; a name that is not a change kind is a 400 naming `kinds`. A kind the organization switched off in the change settings is never written.",
+        "description": "Changes after the cursor `after`, oldest first. `kinds` keeps only those kinds (rows of other kinds are skipped and `next` moves past them). A person's consent changes arrive as `consent_changed` rows: `GET /v1/profiles/changes?subject=acct-9&kinds=consent_changed` lists what was granted and withdrawn, when, and from where. Rows are kept 7 days; read the people who hold a consent now with `GET /api/v1/consent/subjects` on the management host. Kinds written for every profile: `trait_changed` (detail {key, from, to, method, eventId}: a trait took a new value or was removed), `state_changed` (detail {field: intent|lifecycle, from, to, since}: for example `intent` from `research` to `purchase_ready`), `computed_crossed` (detail {trait, value, previous, op, threshold, direction: up|down}: a computed trait passed a threshold its `notify` list names), `profile_created` (detail {profileId}) and `consent_changed`, `identity_merged` and the other kinds above. `kinds=state_changed,computed_crossed` keeps only those; a name that is not a change kind is a 400 naming `kinds`. A kind the organization switched off in the change settings is never written. Rows are kept 7 days. A cursor older than the rows kept answers `410 cursor_expired`: the changes after it that were removed cannot be read any more, and the body says where to continue (`resyncFrom.after`, with `resyncFrom.at` the time of the oldest row still kept). Read the state of the people you follow again (`POST /v1/profiles/lookup`, or the `profiles` export), then continue from `resyncFrom.after`. `after=0` (or no `after`) is an explicit start from the oldest row kept and never answers 410. Every page carries `oldestAvailable`, the oldest row still kept, so a consumer can see how far it lags. To keep the feed beyond 7 days, export it: the warehouse export dataset `profile_changes` resumes from its own cursor.",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -20808,6 +20820,9 @@
             "insufficient_scope",
             "server_only",
             "policy_denied"
+          ],
+          "410": [
+            "cursor_expired"
           ],
           "429": [
             "rate_limited",
@@ -20878,6 +20893,13 @@
                     "description": "The engine could not be read; the stream stays open and the next poll retries.",
                     "data": {
                       "$ref": "#/components/schemas/StreamError"
+                    }
+                  },
+                  {
+                    "event": "cursor_expired",
+                    "description": "The cursor is older than the rows kept; sent once, then the stream closes. Reconnect with `resyncFrom.after` after reading the people you follow again.",
+                    "data": {
+                      "$ref": "#/components/schemas/CursorExpired"
                     }
                   }
                 ],
@@ -21010,7 +21032,7 @@
         "x-sdk-aliases": [
           "profileChangeStream"
         ],
-        "description": "Server-sent events of profile changes; reconnect with Last-Event-ID. Streams close after 10 minutes. `kinds` and `subject` filter the stream as they filter the feed.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
+        "description": "Server-sent events of profile changes; reconnect with Last-Event-ID. Streams close after 10 minutes. `kinds` and `subject` filter the stream as they filter the feed.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`. A `Last-Event-ID` (or `after`) older than the rows kept (7 days) is answered with one `cursor_expired` event and the stream closes; reconnecting with the same id gets the same event. Read the state again, then reconnect with `resyncFrom.after`.",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -24124,9 +24146,7 @@
         ],
         "x-since": "2026-12-01",
         "x-meter": "none",
-        "description": {
-          "$append": "A preference key is a name, or an aspect key (`domain.field`) the person can state: an aspect whose sources include `declared` that the org has switched on. The standard names `brand`, `hidden_brands`, `locale`, `condition`, `channel_email`, `channel_sms`, `channel_push` and `channel_in_app` stand for `commerce.favorite_brands`, `commerce.avoided_brands`, `communication_preferences.preferred_language`, `marketplace_buyer.preferred_item_condition` and the opt-in aspects `email_opt_in`, `sms_opt_in`, `push_opt_in` and `in_app_messages_enabled`; each fact has one entry, under the short name, with `aspect` naming the aspect."
-        }
+        "description": "A preference key is a name, or an aspect key (`domain.field`) the person can state: an aspect whose sources include `declared` that the org has switched on. The standard names `brand`, `hidden_brands`, `locale`, `condition`, `channel_email`, `channel_sms`, `channel_push` and `channel_in_app` stand for `commerce.favorite_brands`, `commerce.avoided_brands`, `communication_preferences.preferred_language`, `marketplace_buyer.preferred_item_condition` and the opt-in aspects `email_opt_in`, `sms_opt_in`, `push_opt_in` and `in_app_messages_enabled`; each fact has one entry, under the short name, with `aspect` naming the aspect."
       },
       "put": {
         "tags": [
@@ -24333,9 +24353,7 @@
         ],
         "x-since": "2026-12-19",
         "x-meter": "none",
-        "description": {
-          "$append": "A key may be an aspect key (`domain.field`) the person can state: `{\"values\": {\"commerce.favorite_brands\": [\"Nike\"]}}` writes the same entry as `{\"values\": {\"brand\": [\"Nike\"]}}`. The value must fit the aspect; a key that is not declarable is a 422 `invalid_preferences` with the rule `aspect is not declarable`. The value is a stated aspect value: audience `trait` leaves, derivations and lookalikes read it, and no event overrides it. Null removes it and the data decides again."
-        }
+        "description": "A key may be an aspect key (`domain.field`) the person can state: `{\"values\": {\"commerce.favorite_brands\": [\"Nike\"]}}` writes the same entry as `{\"values\": {\"brand\": [\"Nike\"]}}`. The value must fit the aspect; a key that is not declarable is a 422 `invalid_preferences` with the rule `aspect is not declarable`. The value is a stated aspect value: audience `trait` leaves, derivations and lookalikes read it, and no event overrides it. Null removes it and the data decides again. The standard key `sizes` takes an array of SizeEntry ({domain, value, system?, scale?, width?, length?}). A domain or system outside the lists is a 422 that names the allowed ones. Recommend lifts an item that names its garment domain (attributes size_domain, with size_system and size_scale, or an object-valued size) only when an entry of that domain is the same size in any system; the flat `size` list is not read for that item. An item with no domain, or a domain without entries, still uses the flat list."
       },
       "delete": {
         "tags": [
@@ -25020,6 +25038,691 @@
             "store_unavailable"
           ]
         }
+      }
+    },
+    "/v1/profiles/{subject}/standing-queries": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "listStandingQueries",
+        "summary": "List the subject's saved searches (standing queries): the searches that alert them to new and back-in-stock items.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/identityToken"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The standing queries, oldest first",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandingQueries"
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "queries": [
+                    {
+                      "id": "s_red_coat",
+                      "catalog": "main",
+                      "query": "red wool coat",
+                      "filters": {
+                        "category": "Women > Coats",
+                        "brand": [
+                          "Acme"
+                        ],
+                        "size": [
+                          "M"
+                        ],
+                        "price_max": 200,
+                        "currency": "USD"
+                      },
+                      "alerts": "daily",
+                      "createdAt": "2026-12-20T09:00:00Z",
+                      "updatedAt": "2026-12-20T09:00:00Z",
+                      "lastMatchedAt": null
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-sdk-name": "profiles.listStandingQueries",
+        "x-since": "2026-12-20"
+      }
+    },
+    "/v1/profiles/{subject}/standing-queries/{id}": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "getStandingQuery",
+        "summary": "One standing query of the subject.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The saved search's id: 1 to 128 characters, the one the browser or server chose.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/identityToken"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The standing query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandingQueryOne"
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "query": {
+                    "id": "s_red_coat",
+                    "catalog": "main",
+                    "query": "red wool coat",
+                    "filters": {
+                      "category": "Women > Coats",
+                      "brand": [
+                        "Acme"
+                      ],
+                      "size": [
+                        "M"
+                      ],
+                      "price_max": 200,
+                      "currency": "USD"
+                    },
+                    "alerts": "daily",
+                    "createdAt": "2026-12-20T09:00:00Z",
+                    "updatedAt": "2026-12-20T09:00:00Z",
+                    "lastMatchedAt": null
+                  }
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "The person has no standing query with this id."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-sdk-name": "profiles.getStandingQuery",
+        "x-since": "2026-12-20"
+      },
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "putStandingQuery",
+        "summary": "Save a search (create or replace) as a standing query. It needs the person's consent for recommendations or personalization. A public key may change only the current visitor's queries.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The saved search's id: 1 to 128 characters, the one the browser or server chose.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/identityToken"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The stored query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandingQuerySaved"
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "query": {
+                    "id": "s_red_coat",
+                    "catalog": "main",
+                    "query": "red wool coat",
+                    "filters": {
+                      "category": "Women > Coats",
+                      "brand": [
+                        "Acme"
+                      ],
+                      "size": [
+                        "M"
+                      ],
+                      "price_max": 200,
+                      "currency": "USD"
+                    },
+                    "alerts": "daily",
+                    "createdAt": "2026-12-20T09:00:00Z",
+                    "updatedAt": "2026-12-20T09:00:00Z",
+                    "lastMatchedAt": null
+                  },
+                  "created": true
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error",
+            "description": "invalid_standing_query: the query names neither a text nor a filter, or breaks a rule of its filters (a price bound needs a currency, price_min must not exceed price_max). standing_query_limit: the person already holds 200 standing queries."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "422": [
+            "invalid_standing_query",
+            "standing_query_limit"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-sdk-name": "profiles.putStandingQuery",
+        "x-since": "2026-12-20",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StandingQueryInput"
+              },
+              "example": {
+                "query": "red wool coat",
+                "filters": {
+                  "category": "Women > Coats",
+                  "brand": [
+                    "Acme"
+                  ],
+                  "size": [
+                    "M"
+                  ],
+                  "price_max": 200,
+                  "currency": "USD"
+                },
+                "alerts": "daily"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "deleteStandingQuery",
+        "summary": "Remove a standing query and the matches it had not yet sent.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The saved search's id: 1 to 128 characters, the one the browser or server chose.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/identityToken"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The query is removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandingQueryRemoved"
+                },
+                "example": {
+                  "subject": "account:u_1",
+                  "id": "s_red_coat",
+                  "removed": true
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "The person has no standing query with this id."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-sdk-name": "profiles.deleteStandingQuery",
+        "x-since": "2026-12-20"
       }
     },
     "/v1/profiles/{subject}/subscriptions": {
@@ -28295,9 +28998,7 @@
         "x-meter-units": 1,
         "deprecated": true,
         "summary": "Deprecated: use GET /v1/audiences/{id}/members/{subject}",
-        "description": {
-          "$append": "Deprecated: answers the same body as GET /v1/audiences/{id}/members/{subject} with `Deprecation: true`, `Sunset: 2027-12-31` and `Link: </v1/audiences/{id}/members/{subject}>; rel=\"successor-version\"` headers. `since` is the deprecated copy of `enteredAt`."
-        },
+        "description": "Deprecated: answers the same body as GET /v1/audiences/{id}/members/{subject} with `Deprecation: true`, `Sunset: 2027-12-31` and `Link: </v1/audiences/{id}/members/{subject}>; rel=\"successor-version\"` headers. `since` is the deprecated copy of `enteredAt`.",
         "x-error-bodies": {
           "429": {
             "quota_exceeded": {
@@ -29023,9 +29724,7 @@
         "x-since": "2026-12-01",
         "x-meter": "accepted_events",
         "x-meter-units": "per_event",
-        "description": {
-          "$append": "Trait operators (identify and traits events): `$setOnce`, `$inc`, `$append`, `$remove` and `$unset` are top-level body fields next to `attributes`. Within one event they apply in the order set (the attributes), $setOnce, $inc, $append, $remove, $unset; one key may be named by one operator. A bad shape is a 400 invalid_envelope naming the field (for example `$inc.listings_count`). Warnings on the event's fate: trait_stale (a write that lost to a newer occurredAt) and trait_type (an operator that does not fit the stored value)."
-        },
+        "description": "Trait operators (identify and traits events): `$setOnce`, `$inc`, `$append`, `$remove` and `$unset` are top-level body fields next to `attributes`. Within one event they apply in the order set (the attributes), $setOnce, $inc, $append, $remove, $unset; one key may be named by one operator. A bad shape is a 400 invalid_envelope naming the field (for example `$inc.listings_count`). Warnings on the event's fate: trait_stale (a write that lost to a newer occurredAt) and trait_type (an operator that does not fit the stored value).",
         "x-error-bodies": {
           "429": {
             "quota_exceeded": {
@@ -30227,6 +30926,16 @@
       }
     },
     "responses": {
+      "CursorExpired": {
+        "description": "cursor_expired: the cursor is older than the 7 days of rows kept. `resyncFrom.after` is where to continue.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/CursorExpired"
+            }
+          }
+        }
+      },
       "Error": {
         "description": "Error",
         "headers": {
@@ -34449,9 +35158,11 @@
               "consent",
               "region_default",
               "claimed",
+              "contract",
+              "legitimate_interest",
               "none"
             ],
-            "description": "What the kept purposes rest on: consent (the person's stored answers), region_default (nothing stored, an opt-out region collects by default), claimed (the event's own claim, when the caller was not judged against stored consent) or none (anonymous lane)."
+            "description": "What the kept purposes rest on: consent (the person's stored answers), region_default (nothing stored, an opt-out region collects by default), claimed (the event's own claim, when the caller was not judged against stored consent), contract or legitimate_interest (the person has no stored answer and the property's event policy has a lane for this server source and this event name, MK-66: the lane's purposes only, analytics, measurement and security, kept private and never used for personalization, recommendations or advertising; the controller declared the basis and its consentRef on the stored event is basis:<basis>:<source>) or none (anonymous lane). A property whose security lane is on (MK-99) keeps security on every event: a person with no answer, a decline or an expired grant is kept for security alone."
           },
           "mode": {
             "type": "string",
@@ -34905,6 +35616,62 @@
           "removed": {
             "type": "boolean"
           }
+        }
+      },
+      "CursorExpired": {
+        "type": "object",
+        "required": [
+          "error",
+          "message",
+          "resyncFrom",
+          "retentionDays"
+        ],
+        "description": "The change feed's answer to a cursor older than the rows kept (410), and the data of the stream's `cursor_expired` event.",
+        "properties": {
+          "error": {
+            "type": "string",
+            "enum": [
+              "cursor_expired"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "For example `changes before 2026-12-13T08:00:00Z were removed after 7 days; continue from after=40`."
+          },
+          "resyncFrom": {
+            "type": "object",
+            "description": "Where to continue after reading the state again.",
+            "required": [
+              "after",
+              "at"
+            ],
+            "properties": {
+              "after": {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "Pass as `after` (or `Last-Event-ID`): the highest change id that was removed, so the next read returns every row still kept."
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "Time of the oldest row still kept; changes before it are gone."
+              }
+            }
+          },
+          "retentionDays": {
+            "type": "integer",
+            "description": "How long the feed keeps rows (7).",
+            "example": 7
+          }
+        },
+        "example": {
+          "error": "cursor_expired",
+          "message": "changes before 2026-12-13T08:00:00Z were removed after 7 days; continue from after=40",
+          "resyncFrom": {
+            "after": "40",
+            "at": "2026-12-13T08:00:00Z"
+          },
+          "retentionDays": 7
         }
       },
       "DebugTokenOk": {
@@ -38983,6 +39750,18 @@
               "type:enum",
               "type:array",
               "type:object",
+              "type:quantity",
+              "type:duration",
+              "type:percent",
+              "type:country",
+              "type:url",
+              "type:item_ref",
+              "duration_rewritten",
+              "country_rewritten",
+              "minimum",
+              "maximum",
+              "min_items",
+              "item_ref:unknown",
               "range_1_500",
               "range_1_100",
               "range_60_2592000",
@@ -39082,6 +39861,7 @@
               "not_with_previousAccountId",
               "differs_from_previousAccountId",
               "purpose_not_for_group_subject",
+              "lane_free_text",
               "group_mismatch",
               "scope_required",
               "embed_match",
@@ -39142,6 +39922,23 @@
             "type": "string",
             "title": "url_param_stripped:<name>",
             "pattern": "^url_param_stripped:.+$"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "type:quantity",
+              "type:duration",
+              "type:percent",
+              "type:country",
+              "type:url",
+              "type:item_ref",
+              "duration_rewritten",
+              "country_rewritten",
+              "minimum",
+              "maximum",
+              "min_items",
+              "item_ref:unknown"
+            ]
           },
           {
             "type": "string",
@@ -41658,6 +42455,45 @@
             },
             "description": "Default per-person budgets of the spatial events (space_entered, space_left, object_inspected, try_on): events of one person over the number in one minute are dropped as sampled. A property that sets its own event rule for the name (PUT /api/v1/events/policy) turns the default off for it."
           },
+          "profile": {
+            "type": "array",
+            "description": "The limits of one profile, one row each: the same rows as `profile` of the management API's GET /limits and the table in the docs (Limits, Profiles). A person who reaches one is told on the event's fate (a warning, rule `profile.limit_reached`), in the change feed (kind `limit_reached`) and on the receipt of their next event (rule `profile.limit_reached:<key>`, path `subject`), at most 30 seconds after the engine recorded it.",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "max",
+                "per",
+                "past",
+                "told"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "description": "The limit, for example traits_per_profile."
+                },
+                "max": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "The cap; null when there is none unless the organisation sets one."
+                },
+                "per": {
+                  "type": "string",
+                  "description": "What one cap covers."
+                },
+                "past": {
+                  "type": "string",
+                  "description": "What happens to the write that would pass the cap."
+                },
+                "told": {
+                  "type": "string",
+                  "description": "How the sender finds out."
+                }
+              }
+            }
+          },
           "freshness": {
             "type": "object",
             "description": "How stale each kind of value can be: how often the engine's periodic jobs run, in seconds, from the variables the engine reads (BV_UPKEEP_INTERVAL_SECS, BV_RULES_POLL_SECS, BV_SEGMENT_SYNC_SECS, BV_LOOKALIKE_REFRESH_SECS). The table that says what each number means is https://bivrotha.com/docs/freshness.",
@@ -42274,6 +43110,31 @@
           }
         }
       },
+      "LookalikeEngagementRate": {
+        "type": "object",
+        "required": [
+          "rate",
+          "low",
+          "high"
+        ],
+        "properties": {
+          "rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "low": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "high": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
       "LookalikeIndexBuilding": {
         "type": "object",
         "description": "The org's lookalike index is still being built: no numbers are returned; retry later.",
@@ -42322,6 +43183,73 @@
             "type": "string",
             "format": "date-time",
             "description": "When the index that answered was last built (RFC 3339). Also on index_building and insufficient_support."
+          }
+        }
+      },
+      "LookalikeNextAttributes": {
+        "type": "object",
+        "description": "What the similar visitors bought, attribute by attribute (outcome next_attributes). The answer for a catalog of one-of-a-kind items, where no item is bought twice: rank the live items by how well their attributes match. Brand, productKey and the price band edges are the org's own and are left out of a network answer.",
+        "required": [
+          "category",
+          "size",
+          "priceBand",
+          "condition"
+        ],
+        "properties": {
+          "category": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookalikeShare"
+            },
+            "description": "Category (taxonomy node) shares."
+          },
+          "brand": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookalikeShare"
+            },
+            "description": "Brand shares. Site scope only."
+          },
+          "size": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookalikeShare"
+            },
+            "description": "Size shares, in the org's display size system."
+          },
+          "priceBand": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookalikeShare"
+            },
+            "description": "Shares of budget, value, mid, premium and luxury: the org's price quintiles."
+          },
+          "condition": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookalikeShare"
+            },
+            "description": "Shares by item condition."
+          },
+          "productKey": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookalikeShare"
+            },
+            "description": "Product key shares. Site scope only."
+          },
+          "priceBandEdges": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number"
+            },
+            "description": "The prices the bands are cut at [q20, q40, q60, q80], in currency. Site scope only."
+          },
+          "currency": {
+            "type": "string",
+            "description": "The currency of priceBandEdges."
           }
         }
       },
@@ -42493,9 +43421,14 @@
                   ],
                   "description": "item: the neighbours bought this very item. group: the neighbours bought other items of this item's product group (its productKey, else its brand and category cluster) and this item is available now. A catalog whose pairLevel is `item` answers item entries only."
                 },
+                "productKey": {
+                  "type": "string",
+                  "description": "The productKey of the group a level `group` item stands in for; absent for a cluster."
+                },
                 "groupId": {
                   "type": "string",
-                  "description": "The productKey of the group a level `group` item stands in for (not the variation group groupId of catalog items); absent for a cluster."
+                  "deprecated": true,
+                  "description": "Deprecated alias of productKey, kept for callers written before productKey existed. It is not the variation group groupId of catalog items (RC-29)."
                 }
               }
             }
@@ -42663,6 +43596,65 @@
               "context"
             ],
             "description": "`profile`: the stored vector of the named subject answered. `context`: the vector was built from the request (session events count only with consent)."
+          },
+          "nextAttributes": {
+            "$ref": "#/components/schemas/LookalikeNextAttributes"
+          },
+          "priceBand": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookalikeShare"
+            },
+            "description": "Outcome price_band: shares of budget, value, mid, premium and luxury among what the similar visitors bought, cut at the org's price quintiles."
+          },
+          "condition": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookalikeShare"
+            },
+            "description": "Outcome condition: shares by item condition among what they bought."
+          },
+          "owners": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LookalikeShare"
+            },
+            "description": "Outcome owners (site scope only): shares by seller among what they bought."
+          },
+          "attributes": {
+            "type": "object",
+            "description": "One list per attribute:<path> outcome of the request, keyed by the path (attributes.era, color, material, department, gender). A value the org marks sensitive is never listed in a network answer.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/LookalikeShare"
+              }
+            }
+          },
+          "sizesByGroup": {
+            "type": "object",
+            "description": "With outcome sizes: one list per size group (shoes, tops, bottoms, dresses, ...), each in one size system, so a shoe size is never counted beside a top size. The flat sizes list stays as it was.",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/LookalikeShare"
+              }
+            }
+          },
+          "engagement": {
+            "type": "object",
+            "description": "Outcome engagement: the share of the similar visitors that saved, made an offer on, added to cart or followed in the horizon, with the 95% interval. An action fewer neighbours than the support floor took is left out.",
+            "propertyNames": {
+              "enum": [
+                "saved",
+                "offer_made",
+                "added_to_cart",
+                "followed"
+              ]
+            },
+            "additionalProperties": {
+              "$ref": "#/components/schemas/LookalikeEngagementRate"
+            }
           },
           "explainValues": {
             "type": "array",
@@ -42864,6 +43856,28 @@
             "insufficient_support": "#/components/schemas/LookalikeScoreInsufficientSupport",
             "no_consent": "#/components/schemas/LookalikeScoreNoConsent",
             "index_building": "#/components/schemas/LookalikeScoreIndexBuilding"
+          }
+        }
+      },
+      "LookalikeShare": {
+        "type": "object",
+        "required": [
+          "id",
+          "share"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The share of the similar visitors that bought it, noised and floored like every list."
+          },
+          "system": {
+            "type": "string",
+            "description": "Only in sizesByGroup: the size system of the id (EU, UK, US, ALPHA, ...). Every id of one group is in one system, converted from what the items were listed in; a size the conversion table cannot place is listed under the group other, as written, with no system."
           }
         }
       },
@@ -43331,6 +44345,7 @@
               "object_list",
               "topic_matrix",
               "timestamp",
+              "size_list",
               "size_map"
             ]
           },
@@ -45322,6 +46337,26 @@
           "next": {
             "type": "string",
             "description": "Pass as after to read on; equal to the request's after when nothing is new."
+          },
+          "oldestAvailable": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The oldest row the feed still holds (any kind, any subject), or null when it holds none. Compare its `id` with your cursor to see how close you are to expiry.",
+            "required": [
+              "id",
+              "at"
+            ],
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
           }
         }
       },
@@ -46002,6 +47037,38 @@
           "analytics",
           "PURPOSE_ANALYTICS"
         ]
+      },
+      "QuantityValue": {
+        "type": "object",
+        "required": [
+          "value",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "description": "The value of an attribute whose registered type is `quantity` (EV-55). `unit` is one of the units of the data/units.json list (weight g, kg, oz, lb; length mm, cm, m, in, ft; volume ml, l, fl_oz, gal; area cm2, m2, ft2; count ea); a field may allow only some dimensions. A refusal is the rule `type:quantity` with a reason: not_object, extra_keys, value_invalid, unit_unknown or wrong_dimension. Other types added with it: `duration` (seconds; an ISO 8601 string is rewritten with the warning duration_rewritten), `percent` (0 to 100), `country` (ISO 3166-1 alpha-2; lower case is rewritten with country_rewritten), `url` (http or https, at most 2048 characters) and `item_ref` (1 to 256 characters; an id the catalog does not hold adds the warning item_ref:unknown). Registered fields may also carry min, max, minLength, maxLength, pattern, minItems, maxItems and each, refused with the rules minimum, maximum, min_length, max_length, pattern, min_items and max_items.",
+        "properties": {
+          "value": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              }
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "examples": [
+              "kg"
+            ]
+          }
+        },
+        "example": {
+          "value": 1.2,
+          "unit": "kg"
+        }
       },
       "QuotaExceeded": {
         "properties": {
@@ -47830,6 +48897,23 @@
           }
         }
       },
+      "RecommendModel": {
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "description": "With strategy lookalike: which level answered.",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "item",
+              "attributes"
+            ],
+            "description": "item: the first item is one the similar visitors bought. attributes: no item matched, so the items are ranked by the attributes they bought (reason.code lookalike_attributes)."
+          }
+        }
+      },
       "RecommendPreferenceRule": {
         "type": "object",
         "additionalProperties": false,
@@ -47862,9 +48946,10 @@
             "enum": [
               "item",
               "product",
-              "cluster"
+              "cluster",
+              "group"
             ],
-            "description": "viewed_together, bought_together and the viewed_together reason of for_you: which signal put the item here. item: people viewed or bought this item with the anchor. product: they did so with another item that has the same productKey (the anchor, or this item, may have sold or been deleted since). cluster: the same for items of the same brand and category, when there is no productKey. An id pair always wins over a product pair and a product pair over a cluster pair; the lower levels count 0.6 of the higher."
+            "description": "viewed_together, bought_together and the viewed_together reason of for_you: which signal put the item here. item: people viewed or bought this item with the anchor. product: they did so with another item that has the same productKey (the anchor, or this item, may have sold or been deleted since). cluster: the same for items of the same brand and category, when there is no productKey. group: the anchor is in neither the catalog nor the 180-day item facts, and its key is the product group (`group_id`) that an event named for it. An id pair always wins over a product pair and a product pair over a cluster pair; the lower levels count 0.6 of the higher."
           },
           "matched": {
             "type": "array",
@@ -47925,6 +49010,7 @@
               "sponsored",
               "bundle_with",
               "good_price",
+              "lookalike_attributes",
               "visually_similar"
             ],
             "x-enum-descriptions": [
@@ -47954,6 +49040,7 @@
               "Sponsored",
               "More from this seller",
               "{label} under the usual price",
+              "Popular with visitors like you",
               "Looks like {item}"
             ]
           },
@@ -48005,7 +49092,7 @@
           "code",
           "text"
         ],
-        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner.\nending_soon: 'Ending soon'. ending_soon strategy: the item's availableUntil is within 72 hours.\nupcoming: 'Opens soon'. upcoming and upcoming_for_you strategies: the item's availableFrom is still ahead.\nmore_from_owner: 'More from the same seller'. more_from_owner strategy; reason.owner names the seller.\nexploration: 'New to discover'. The item was placed by an exploration slot of the answer.\nsponsored: 'Sponsored'. The item was placed by request.sponsored (RC-69); the answer item also carries sponsored: true. Always show the label wherever you render the item yourself.\nbundle_with: 'More from this seller'. bundle_with strategy: another item of the seller the bundle is built from.\ngood_price: '{label} under the usual price'. A rule boosting priceVsReference matched: the item is priced under its usual price; the text names how far.\nvisually_similar: 'Looks like {item}'. visually_similar strategy; itemId is the anchor. Variant photo ('Matches your photo') when the request itself carried the vector or phrase."
+        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner.\nending_soon: 'Ending soon'. ending_soon strategy: the item's availableUntil is within 72 hours.\nupcoming: 'Opens soon'. upcoming and upcoming_for_you strategies: the item's availableFrom is still ahead.\nmore_from_owner: 'More from the same seller'. more_from_owner strategy; reason.owner names the seller.\nexploration: 'New to discover'. The item was placed by an exploration slot of the answer.\nsponsored: 'Sponsored'. The item was placed by request.sponsored (RC-69); the answer item also carries sponsored: true. Always show the label wherever you render the item yourself.\nbundle_with: 'More from this seller'. bundle_with strategy; reason.owner names the owner, reason.itemId the anchor.\ngood_price: 'N% under the usual price'. The item's price is under its referencePrice by N% (at least 1%); a boost on priceVsReference sets it. reason.matched may carry price_band and condition when the item sat inside the person's stated price band or condition (personal strategies and re-rank).\nlookalike_attributes: 'Popular with visitors like you'. lookalike strategy ranked the item by the attributes the similar visitors bought (category, brand, price band, size, condition), because no visitor bought this item itself; the answer's model.level is attributes.\nvisually_similar: 'Looks like {item}'. visually_similar strategy; itemId is the anchor. Variant photo ('Matches your photo') when the request itself carried the vector or phrase."
       },
       "RecommendReasonAnchor": {
         "type": "object",
@@ -49109,9 +50196,10 @@
             "enum": [
               "item",
               "product",
-              "cluster"
+              "cluster",
+              "group"
             ],
-            "description": "The level of the signal behind the first item: item (pairs of the item itself), product (pairs of its productKey) or cluster (pairs of its brand and category). Absent for a strategy that reads no co-signals. Send it as `level` of recommendation_shown."
+            "description": "The level of the signal behind the first item: item (pairs of the item itself), product (pairs of its productKey) or cluster (pairs of its brand and category). `group` is a product group an event named for an anchor the catalog no longer knows. Absent for a strategy that reads no co-signals. Send it as `level` of recommendation_shown."
           },
           "bundle": {
             "$ref": "#/components/schemas/RecommendBundle"
@@ -49241,6 +50329,9 @@
           "links": {
             "$ref": "#/components/schemas/RecommendLinksInfo",
             "description": "Present when links were asked for: when they stop working."
+          },
+          "model": {
+            "$ref": "#/components/schemas/RecommendModel"
           }
         },
         "additionalProperties": false
@@ -50457,6 +51548,18 @@
               "type:enum",
               "type:array",
               "type:object",
+              "type:quantity",
+              "type:duration",
+              "type:percent",
+              "type:country",
+              "type:url",
+              "type:item_ref",
+              "duration_rewritten",
+              "country_rewritten",
+              "minimum",
+              "maximum",
+              "min_items",
+              "item_ref:unknown",
               "range_1_500",
               "range_1_100",
               "range_60_2592000",
@@ -50604,6 +51707,7 @@
               "not_with_previousAccountId",
               "differs_from_previousAccountId",
               "purpose_not_for_group_subject",
+              "lane_free_text",
               "group_mismatch",
               "scope_required",
               "embed_match",
@@ -50674,6 +51778,23 @@
             "type": "string",
             "title": "url_param_stripped:<name>",
             "pattern": "^url_param_stripped:.+$"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "type:quantity",
+              "type:duration",
+              "type:percent",
+              "type:country",
+              "type:url",
+              "type:item_ref",
+              "duration_rewritten",
+              "country_rewritten",
+              "minimum",
+              "maximum",
+              "min_items",
+              "item_ref:unknown"
+            ]
           },
           {
             "type": "string",
@@ -51358,6 +52479,72 @@
           }
         }
       },
+      "SizeEntry": {
+        "type": "object",
+        "description": "One entry of the standard `sizes` preference: a size in one garment domain. At most 100 entries; none twice (same domain, system, scale and value).",
+        "required": [
+          "domain",
+          "value"
+        ],
+        "properties": {
+          "domain": {
+            "type": "string",
+            "enum": [
+              "shoes",
+              "footwear",
+              "tops",
+              "bottoms",
+              "dresses",
+              "outerwear"
+            ],
+            "description": "The garment domain. `shoes` and `footwear` are the same table."
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32,
+            "description": "The size as written in its system: 10.5, 44.5, M."
+          },
+          "system": {
+            "type": "string",
+            "enum": [
+              "us",
+              "uk",
+              "eu",
+              "fr",
+              "it",
+              "jp",
+              "au",
+              "intl",
+              "alpha",
+              "cm",
+              "in",
+              "mondopoint"
+            ],
+            "description": "The sizing system the value is in. Without one the catalog's or the org's size system is assumed, else the value matches only the same label."
+          },
+          "scale": {
+            "type": "string",
+            "enum": [
+              "mens",
+              "womens",
+              "kids",
+              "unisex"
+            ],
+            "description": "Which table of the domain the value is read in; without one the men's table (dresses: the women's)."
+          },
+          "width": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Width, kept with the entry and not compared."
+          },
+          "length": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Length, kept with the entry and not compared."
+          }
+        }
+      },
       "SizeEvidence": {
         "type": "object",
         "description": "`explain=1` on a trait that holds an observed size: the sizes seen for it, most seen first.",
@@ -51457,6 +52644,228 @@
             }
           }
         ]
+      },
+      "StandingFilters": {
+        "type": "object",
+        "description": "What an item must have to match. Every filter given must fit. Text values match case-insensitively; a category matches itself and what is below it (`Women > Coats` and `Women/Coats`).",
+        "properties": {
+          "category": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "brand": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "description": "Any of these brands. A single text is accepted."
+          },
+          "size": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "description": "Any of these sizes."
+          },
+          "condition": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "description": "Any of these conditions."
+          },
+          "price_min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "price_max": {
+            "type": "number",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "description": "Required with a price bound: prices are compared only in this currency."
+          },
+          "owner": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "attributes": {
+            "type": "object",
+            "description": "Attribute name to the exact text, number or boolean the item's attribute must have.",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ]
+            }
+          }
+        }
+      },
+      "StandingQueries": {
+        "type": "object",
+        "required": [
+          "subject",
+          "queries"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "queries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandingQuery"
+            }
+          }
+        }
+      },
+      "StandingQuery": {
+        "type": "object",
+        "required": [
+          "id",
+          "catalog",
+          "filters",
+          "alerts",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "catalog": {
+            "type": "string"
+          },
+          "query": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "filters": {
+            "$ref": "#/components/schemas/StandingFilters"
+          },
+          "alerts": {
+            "type": "string",
+            "enum": [
+              "instant",
+              "daily",
+              "never"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true
+          },
+          "lastMatchedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "readOnly": true,
+            "description": "When an item last matched; null until one does."
+          }
+        }
+      },
+      "StandingQueryInput": {
+        "type": "object",
+        "description": "A saved search. It must name a text or at least one filter.",
+        "properties": {
+          "catalog": {
+            "type": "string",
+            "description": "The catalog searched; the default catalog when absent."
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "Words every matching item's text must contain (simple token matching, not a ranked search)."
+          },
+          "filters": {
+            "$ref": "#/components/schemas/StandingFilters"
+          },
+          "alerts": {
+            "type": "string",
+            "enum": [
+              "instant",
+              "daily",
+              "never"
+            ],
+            "default": "instant",
+            "description": "instant: a journey or webhook fires for each match within one job run (about 5 minutes), at most 10 per query per 24 hours. daily: one digest of up to 20 items per 24 hours. never: the search is stored and still counts as an interest, with no alert."
+          }
+        }
+      },
+      "StandingQueryOne": {
+        "type": "object",
+        "required": [
+          "subject",
+          "query"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "query": {
+            "$ref": "#/components/schemas/StandingQuery"
+          }
+        }
+      },
+      "StandingQueryRemoved": {
+        "type": "object",
+        "required": [
+          "subject",
+          "id",
+          "removed"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "removed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StandingQuerySaved": {
+        "type": "object",
+        "required": [
+          "subject",
+          "query",
+          "created"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "query": {
+            "$ref": "#/components/schemas/StandingQuery"
+          },
+          "created": {
+            "type": "boolean",
+            "description": "true when the person had no query with this id."
+          }
+        }
       },
       "StateChangeDetail": {
         "type": "object",
