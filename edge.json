@@ -813,6 +813,12 @@
             "$ref": "#/components/parameters/replace"
           },
           {
+            "$ref": "#/components/parameters/embedToken"
+          },
+          {
+            "$ref": "#/components/parameters/embedQuery"
+          },
+          {
             "$ref": "#/components/parameters/wait"
           },
           {
@@ -968,7 +974,9 @@
             "app_not_allowed",
             "secret_key_in_browser",
             "policy_denied",
-            "visitor_token_invalid"
+            "visitor_token_invalid",
+            "embed_token_invalid",
+            "embed_scope"
           ],
           "413": [
             "too_large"
@@ -1510,6 +1518,13 @@
                   "properties": {
                     "accepted": {
                       "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ConnectorBatchResult"
+                      },
+                      "description": "A batch whose items were all ignored or invalid."
                     }
                   }
                 },
@@ -1533,6 +1548,20 @@
                   "properties": {
                     "accepted": {
                       "type": "integer"
+                    },
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ConnectorBatchResult"
+                      },
+                      "description": "A batch: one entry per item, in request order."
+                    },
+                    "warnings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ConnectorWarning"
+                      },
+                      "description": "A single signed envelope the consent lane did not keep: received and counted, not profiled."
                     }
                   }
                 },
@@ -1571,8 +1600,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "description": "The tool's own payload, at most 1 MiB."
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "description": "The tool's own payload, at most 1 MiB. A signed-envelope source takes the Bivrotha envelope; its optional `context` is a SignedEnvelopeContext."
+                  },
+                  {
+                    "$ref": "#/components/schemas/SignedEnvelopeBatch"
+                  }
+                ]
               },
               "example": {
                 "id": "evt_8421",
@@ -4776,7 +4812,6 @@
             "engine_unavailable"
           ]
         },
-        "x-sdk-name": "destinations.previewFunction",
         "x-sdk-aliases": [
           "previewDestinationFunction"
         ],
@@ -4785,8 +4820,14 @@
             "lang": "Shell",
             "label": "curl",
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/functions/preview\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"function\":{\"source\":\"function request(e){return null}\",\"allowedHosts\":[\"api.vendor.example\"]}}'"
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/functions/preview\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"function\":{\"source\":\"function request(e, c) { return {method:'\\''POST'\\'', url:'\\''https://api.vendor.example/v1/events'\\'', headers:{authorization:'\\''Bearer {{ secret.API_KEY }}'\\''}, body:{n:e.name}} }\",\"allowedHosts\":[\"api.vendor.example\"]},\"event\":{\"name\":\"order_completed\",\"attributes\":{\"total\":12.3}},\"config\":{\"API_KEY\":\"k\"},\"consentPurpose\":\"analytics\"}'"
           }
-        ]
+        ],
+        "x-sdk-name": "destinations.functionsPreview"
       }
     },
     "/v1/destinations/{id}": {
@@ -6705,7 +6746,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/oauth/start\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/oauth/start\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"redirectUri\":\"https://app.example.com/oauth/destinations/callback\",\"redirectAfter\":\"/integrations\",\"userId\":\"usr_1\"}'"
           }
         ],
         "x-meter": "none",
@@ -8108,6 +8149,252 @@
         "x-meter": "none"
       }
     },
+    "/v1/embed-tokens": {
+      "post": {
+        "tags": [
+          "recommend"
+        ],
+        "operationId": "mintEmbedToken",
+        "summary": "Mint an embed token: recommendations on another site's page (server credentials only)",
+        "description": "Your server calls this to let a page on another site, for example a seller's own shop site, show your recommendations without any storage and without the site's domain being verified on the property. The token is bound to one exact https origin, one group (the store or owner the embed is for) and the named recommendation slots. The page sends it as `X-Bivrotha-Embed` (or `?e=` on the URL, which a CORS preflight can read). With it the page may call `POST /v1/recommend` for those slots only (`filters.owners` is forced to the group, and a `subject` is ignored unless a visitor token proves it), and `POST /v1/events` or `POST /v1/batch` with `recommendation_shown`, `recommendation_clicked`, `recommendation_converted`, `item_viewed` and `item_saved` only, attributed to the group on surface `embed`. Every other route answers `403 embed_scope`; a token on another origin answers `403 embed_token_invalid`. The token is visible in the page. A copied token is useless on another site in a browser, which sends its own Origin; outside a browser the Origin can be forged, which exposes only non-personal recommendations of that group and lets someone add to that group's feedback counts (the per-origin rate limit and bot scoring apply). The token is stateless and cannot be revoked: use a short `ttlSeconds` for pages you do not control, or rotate the visitor secret. Returns `501 not_configured` on a deployment without token signing.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "origin",
+                  "group",
+                  "slots"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "origin": {
+                    "type": "string",
+                    "description": "The exact https origin of the page, for example `https://seller.example`: no path, no wildcard.",
+                    "examples": [
+                      "https://seller.example"
+                    ]
+                  },
+                  "group": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "description": "The store or owner the embed is for. Recommendations are limited to items of this owner and events are attributed to this group (`groupId`)."
+                  },
+                  "slots": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+                    },
+                    "description": "The recommendation slot names the page may ask for."
+                  },
+                  "ttlSeconds": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 2592000,
+                    "default": 86400,
+                    "description": "Lifetime in seconds. Default one day, at most 30 days."
+                  }
+                }
+              },
+              "example": {
+                "origin": "https://seller.example",
+                "group": "store-12",
+                "slots": [
+                  "more-from-shop"
+                ],
+                "ttlSeconds": 86400
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "token",
+                    "header",
+                    "origin",
+                    "group",
+                    "slots",
+                    "expiresAt",
+                    "requestId"
+                  ],
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "description": "`e1.<payload>.<mac>`."
+                    },
+                    "header": {
+                      "type": "string",
+                      "const": "X-Bivrotha-Embed"
+                    },
+                    "origin": {
+                      "type": "string"
+                    },
+                    "group": {
+                      "type": "string"
+                    },
+                    "slots": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "requestId": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "token": "e1.eyJvIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZSIsImciOiJzdG9yZS0xMiIsInMiOlsibW9yZS1mcm9tLXNob3AiXSwiZXhwIjoxNzk3NjQ0NDAwfQ.q3x0b1vYkq9c2x7Zl0s5uQ",
+                  "header": "X-Bivrotha-Embed",
+                  "origin": "https://seller.example",
+                  "group": "store-12",
+                  "slots": [
+                    "more-from-shop"
+                  ],
+                  "expiresAt": "2026-12-20T10:00:00Z",
+                  "requestId": "req_8f2a6c1d"
+                }
+              }
+            },
+            "headers": {
+              "Idempotent-Replayed": {
+                "$ref": "#/components/headers/Idempotent-Replayed"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "409": [
+            "idempotency_in_progress"
+          ],
+          "422": [
+            "idempotency_key_reused"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "501": [
+            "not_configured"
+          ]
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "x-since": "2026-12-19",
+        "x-meter": "none",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/embed-tokens\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"origin\":\"https://seller.example\",\"group\":\"store-12\",\"slots\":[\"more-from-shop\"]}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "Node",
+            "source": "import { Bivrotha } from \"@bivrotha/node\";\n\nconst bv = new Bivrotha({ apiKey: process.env.BIVROTHA_SECRET_KEY, propertyId: process.env.BIVROTHA_PROPERTY });\nconst { token } = await bv.embedTokens.mint({ origin: \"https://seller.example\", group: \"store-12\", slots: [\"more-from-shop\"] });"
+          }
+        ],
+        "x-sdk-name": "embedTokens.mint",
+        "x-sdk-aliases": [
+          "mintEmbedToken"
+        ]
+      }
+    },
     "/v1/events": {
       "post": {
         "tags": [
@@ -8146,6 +8433,12 @@
           },
           {
             "$ref": "#/components/parameters/replace"
+          },
+          {
+            "$ref": "#/components/parameters/embedToken"
+          },
+          {
+            "$ref": "#/components/parameters/embedQuery"
           },
           {
             "$ref": "#/components/parameters/wait"
@@ -8262,7 +8555,9 @@
             "app_not_allowed",
             "secret_key_in_browser",
             "policy_denied",
-            "visitor_token_invalid"
+            "visitor_token_invalid",
+            "embed_token_invalid",
+            "embed_scope"
           ],
           "413": [
             "too_large"
@@ -10084,6 +10379,140 @@
         }
       }
     },
+    "/v1/group-tokens": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "mintGroupToken",
+        "summary": "Mint a short-lived read token bound to one group.",
+        "description": "Server credentials only (a key with read; group:relationship:write also needs ingest). The org must have group tokens on (409 group_tokens_disabled). ttlSeconds defaults to 900 and is 60 to the org's ceiling (at most 86400). The token is stateless: the org revokes every outstanding one at once with revokedBefore in its policy. Without BV_GROUP_TOKEN_SECRET on the deployment the answer is 501 not_configured.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupToken"
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "bad_secret",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "server_only or insufficient_scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "group_tokens_disabled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "501": {
+            "description": "not_configured",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "group",
+                  "scopes"
+                ],
+                "properties": {
+                  "group": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  },
+                  "scopes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "group:read",
+                        "group:relationship",
+                        "group:relationship:write",
+                        "group:analytics",
+                        "group:audiences",
+                        "group:recommend"
+                      ]
+                    }
+                  },
+                  "ttlSeconds": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 86400,
+                    "default": 900
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/groups": {
       "get": {
         "tags": [
@@ -10645,7 +11074,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/groups/proposals/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/groups/proposals/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"action\":\"accept\",\"groupId\":\"household:7d9f3a523b0e\"}'"
           }
         ]
       }
@@ -10664,6 +11093,9 @@
           },
           {
             "bearer": []
+          },
+          {
+            "groupToken": []
           }
         ],
         "parameters": [
@@ -10687,6 +11119,28 @@
                 "descendants"
               ],
               "default": "self"
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated sections to return: traits, aspects, members, rollup, attributed, profile. Default: all. A name that is none of them is a 400 with `fields[].path` `include`.",
+            "schema": {
+              "type": "string",
+              "example": "traits,members"
+            }
+          },
+          {
+            "name": "rollup",
+            "in": "query",
+            "required": false,
+            "description": "`wait` computes the roll-up inside the call when it is stale or missing and the group has at most 2,000 members, for at most 3 seconds (the answer then carries `rollupStatus` `stale` or `pending` if it did not finish). Server credentials only; a browser key gets a 400.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "wait"
+              ]
             }
           },
           {
@@ -10766,7 +11220,7 @@
           "burst": 400,
           "counter": "live"
         },
-        "description": "A group has no consent of its own: consent is recorded per person (`PUT /v1/consent/{subject}`). The roll-up counts a member only when that member's own stored consent covers `purpose` (`rollup.consentBasis` is `per_member`); the others are counted in `rollup.withheld`. With fewer than 2 consenting profiles only the counts are returned (`rollup.suppressed` is true), since an aggregate over one person is that person's profile. An id with no group is not an error: the answer is 200 with `known: false`, `kind: null` and empty `traits` and `members`.",
+        "description": "A group has no consent of its own: consent is recorded per person (`PUT /v1/consent/{subject}`). The roll-up counts a member only when that member's own stored consent covers `purpose` (`rollup.consentBasis` is `per_member`); the others are counted in `rollup.withheld`. With fewer than 2 consenting profiles only the counts are returned (`rollup.suppressed` is true), since an aggregate over one person is that person's profile. An id with no group is not an error: the answer is 200 with `known: false`, `kind: null` and empty `traits` and `members`. With a group-bound token (`group:read`, bound to this group) the answer is the group view: `groupId`, `kind`, an `attributed` block (events7d, events30d, subjects30d and per-event counts; a count under the organisation's `minCount` is `{\"value\": null, \"band\": \"<N\"}`, revenue is withheld under it) and only the traits the organisation's policy lists. It never carries `members`, `rollup` or network values. Another group's id is 403 `group_mismatch`. A group read is bounded however many members the group has. `include` picks the sections (`traits`, `aspects`, `members`, `rollup`, `attributed`, `profile`; default all): `include=traits` reads the group row and its member count and nothing else, and answers in the time of a profile lookup. `members` is one page read in SQL (`limit`, `cursor`, `sort`, `search`); `memberCount` is always answered. The `rollup` is kept in the platform and served with the time it was read (`rollupAsOf`) and its `rollupStatus`: `fresh` (read within the last 15 minutes, or computed inside this call for a group of at most 200 members), `stale` (older; a refresh is queued) or `pending` (a group of more than 200 members whose first roll-up is still being computed: `rollup` is absent). The platform refreshes a queued roll-up within one pass of its worker; a roll-up that is being read is at most 15 minutes old plus one pass. `rollup=wait` computes a group of up to 2,000 members inside the call, for at most 3 seconds. Aspect traits of a group (`aspects`) are shown only when the aspect lists the `purpose`, and are dropped once an observed value has decayed away; they are counted in `withheldTraits` and left out of `traits` too.",
         "x-error-codes": {
           "401": [
             "missing_key",
@@ -10928,7 +11382,7 @@
           "burst": 400,
           "counter": "live"
         },
-        "description": "Sets the traits and members of a group. Each trait follows the property's piiMode: `flag` keeps it and reports it, `redact` stores it masked (the default) and `block` refuses the call. 400 `pii_blocked` when the piiMode is `block` and a trait holds personal data; `fields` names each path. A body that names `consent` or `purposes` is refused with 400 `group_consent_not_supported`: consent is per person, so record it with `PUT /v1/consent/{subject}` for each member. An id written `<kind>:<id>` (for example `store:981`) carries its kind: a body that names no `kind` gets it from the prefix, and one that names another kind is 400 on `kind` with rule `kind_mismatch`. A body that names neither keeps the kind the group has. `parent` puts the group under another group (a group id; the parent need not exist yet) or, as null, takes it out. A parent that would make the group its own ancestor is 400 on `parent` with rule `parent_cycle`; a chain of more than 5 ancestors is 400 with rule `parent_depth`.",
+        "description": "Sets the traits and members of a group. Each trait follows the property's piiMode: `flag` keeps it and reports it, `redact` stores it masked (the default) and `block` refuses the call. 400 `pii_blocked` when the piiMode is `block` and a trait holds personal data; `fields` names each path. A body that names `consent` or `purposes` is refused with 400 `group_consent_not_supported`: consent is per person, so record it with `PUT /v1/consent/{subject}` for each member. An id written `<kind>:<id>` (for example `store:981`) carries its kind: a body that names no `kind` gets it from the prefix, and one that names another kind is 400 on `kind` with rule `kind_mismatch`. A body that names neither keeps the kind the group has. `parent` puts the group under another group (a group id; the parent need not exist yet) or, as null, takes it out. A parent that would make the group its own ancestor is 400 on `parent` with rule `parent_cycle`; a chain of more than 5 ancestors is 400 with rule `parent_depth`. Aspect traits are typed: a trait named after an aspect that can describe a group is checked against the aspect (422 `invalid_traits` with `fields[].path` `traits.<key>`; 422 `aspect_disabled` when the org switched the aspect off; 422 `aspect_not_for_groups` for a special-category aspect) and stored under its canonical key; the answer lists `warnings` for a trait that was stored as a free-form trait (`aspect_person_only`) or changed to fit (`aspect_enum_normalized`, ...).",
         "x-error-codes": {
           "400": [
             "pii_blocked",
@@ -11097,6 +11551,939 @@
         "x-since": "2026-12-19",
         "x-meter": "none",
         "description": "Deletes the group and its memberships; the member profiles stay. An id with no group is not an error: the answer is 200 with `deleted: false`."
+      }
+    },
+    "/v1/groups/{group}/analytics/query": {
+      "post": {
+        "tags": [
+          "analytics"
+        ],
+        "operationId": "queryGroupAnalytics",
+        "summary": "Run an analytics query over one group's events.",
+        "description": "The same body as the management analytics query, with groupId forced to the group. Dimensions are limited to event, time, country, device, source, utm_*, referrer, currency and the org's allowed attributes; trait.*, segment, property and flag.* answer 400 dimension_not_allowed. Counts under minCount are banded.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "groupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "description": "dimension_not_allowed or invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "bad_token, bad_secret or missing_key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group}/analytics/{kind}": {
+      "get": {
+        "tags": [
+          "analytics"
+        ],
+        "operationId": "getGroupAnalytics",
+        "summary": "Series, breakdown, funnel or retention over one group's events.",
+        "description": "Same limits as the query route.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "groupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "series",
+                "breakdown",
+                "funnel",
+                "retention"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "401": {
+            "description": "bad_token, bad_secret or missing_key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group}/audiences": {
+      "get": {
+        "tags": [
+          "audiences"
+        ],
+        "operationId": "listGroupAudiences",
+        "summary": "The audiences owned by a group.",
+        "description": "Audience sizes are banded under the org's minCount.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "groupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Audiences",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "audiences": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "401": {
+            "description": "bad_token, bad_secret or missing_key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group}/audiences/{id}/members": {
+      "get": {
+        "tags": [
+          "audiences"
+        ],
+        "operationId": "listGroupAudienceMembers",
+        "summary": "The people of a group-owned audience who have the read's purpose.",
+        "description": "Members without the purpose are not listed. The count is banded under the org's minCount.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "groupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Members",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "401": {
+            "description": "bad_token, bad_secret or missing_key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group}/audiences/{id}/membership/{subject}": {
+      "get": {
+        "tags": [
+          "audiences"
+        ],
+        "operationId": "getGroupAudienceMembership",
+        "summary": "Whether a subject is in a group-owned audience.",
+        "description": "",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "groupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Membership",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "member": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "401": {
+            "description": "bad_token, bad_secret or missing_key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group}/subjects/lookup": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "lookupGroupSubjects",
+        "summary": "The relationship of up to 100 subjects with one group.",
+        "description": "Answers in request order; each entry is the same document as the single read. More than 100 subjects answers 400 too_many_subjects. The batch counts as one request unit per subject against the rate limit.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "groupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One entry per subject",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupSubjectsResult"
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "description": "too_many_subjects or invalid_request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "bad_token, bad_secret or missing_key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "subjects"
+                ],
+                "properties": {
+                  "subjects": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 256
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/groups/{group}/subjects/{subject}": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "getGroupSubject",
+        "summary": "The relationship of one subject with one group.",
+        "description": "Built only from events that name the group (events.group_id), never from the subject's activity elsewhere. The purpose of the read is the group's own (the purpose the events were consented for); a subject without it answers known true, access.allowed false. A subject with no events at the group answers known false. With a group token the org's policy limits the fields and trait keys (relationshipFields, relationshipTraits).",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "groupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The relationship",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupSubject"
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "401": {
+            "description": "bad_token, bad_secret or missing_key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "putGroupSubjectTraits",
+        "summary": "Write relationship traits (the seller's own notes on a subject).",
+        "description": "Merges the traits into the relationship of this subject with this group; a null value deletes the key, an empty object deletes them all. At most 16 KiB per pair. Subject to the property's PII mode like group traits. Needs the ingest scope (server credentials) or group:relationship:write (group token). Personal data: exported and erased with the subject.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "groupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The relationship after the write",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GroupSubject"
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "description": "invalid_request or PII refused",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "bad_token, bad_secret or missing_key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "relationship_traits_too_large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "traits"
+                ],
+                "properties": {
+                  "traits": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "deleteGroupSubjectTraits",
+        "summary": "Delete every relationship trait of a subject at a group.",
+        "description": "",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "groupToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "401": {
+            "description": "bad_token, bad_secret or missing_key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/handoff/issue": {
@@ -11353,7 +12740,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/issue\" \\\n  -H \"X-Bivrotha-Key: $BV_PUBLIC_KEY\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/issue\" \\\n  -H \"X-Bivrotha-Key: $BV_PUBLIC_KEY\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"anon_8f2c1d\",\"audience\":\"https://shop.example.com\",\"tcf_purposes\":[true,true,false,false,false,false,false,false,false,false]}'"
           }
         ],
         "parameters": [
@@ -12150,6 +13537,577 @@
         ]
       }
     },
+    "/v1/imports/{id}/complete": {
+      "post": {
+        "tags": [
+          "ingest"
+        ],
+        "operationId": "importRunComplete",
+        "summary": "Close an upload import run (server credentials only)",
+        "description": "Tells the service that every chunk of an upload run was sent. The run ends as `completed` with its counters, and the `import_completed` webhook is queued. Rows already accepted stay; a run that is never completed is failed after 7 days without a chunk (`upload_abandoned`). A run that is not open answers `409 import_not_running`.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The run's id."
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The run is completed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRunComplete"
+                },
+                "example": {
+                  "importId": "0f6c1a52-3b7e-4c2d-9a41-8d5e7f90a1b2",
+                  "status": "completed",
+                  "dryRun": false,
+                  "rows": {
+                    "read": 2000,
+                    "accepted": 1990,
+                    "duplicate": 0,
+                    "quarantined": 0,
+                    "rejected": 10,
+                    "anonymous": 0,
+                    "cursorRow": 2000,
+                    "minOccurredAt": "2026-05-01T09:00:00Z",
+                    "maxOccurredAt": "2026-06-30T17:12:00Z"
+                  },
+                  "requestId": "req_01HZX3"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "import",
+          "perSecond": 40,
+          "burst": 200,
+          "counter": "import"
+        },
+        "x-meter": "none",
+        "x-quota-exempt": true,
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "409": [
+            "import_not_running"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "501": [
+            "not_configured"
+          ],
+          "503": [
+            "store_unavailable",
+            "edge_unreachable",
+            "auth_unavailable"
+          ]
+        },
+        "x-sdk-name": "imports.complete",
+        "x-sdk-aliases": [
+          "importRunComplete"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/imports/$IMPORT_ID/complete\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
+      }
+    },
+    "/v1/imports/{id}/rows": {
+      "post": {
+        "tags": [
+          "ingest"
+        ],
+        "operationId": "importRunRows",
+        "summary": "Send one chunk of rows to an upload import run (server credentials only)",
+        "description": "Feeds an import run made with `POST /api/v1/imports` in `upload` mode (the answer's `uploadUrl` is this path). The body is NDJSON (`application/x-ndjson`, one JSON object per line) or CSV (`text/csv`) as the run's `format` says, at most 5 MiB (gzip accepted with `Content-Encoding: gzip`) and 1,000 rows. The first chunk of a CSV run starts with the header row; later chunks carry rows only. Each row is mapped with the run's mapping, given an id that depends on the property, the row's number and its content (so the same file imported twice is stored once), and sent through the same checks as `POST /v1/import`: policy, consent, PII, backfill window, the events-per-second limit and the backlog rule. Pass `offset`, the number of rows you sent before this chunk (0 for the first): rows the run has handled already are skipped and counted as `duplicate`, so a chunk sent again after a lost answer adds nothing; an offset beyond the run's `cursorRow` is `409 offset_gap`. Without `offset` the chunk continues after the last row. The answer carries this chunk's counters, up to 100 rejected rows and the run's `cursorRow`; every rejected row is also kept for `GET /api/v1/imports/{id}/rejected`. A `429 rate_limited` means nothing of the chunk was saved: send it again after `Retry-After`. The run must belong to the credential's property and be open (`409 import_not_running` otherwise).",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The run's id, as `POST /api/v1/imports` returned it."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "The number of rows sent before this chunk. Rows at or below the run's `cursorRow` are skipped; an offset above it is refused. Omitted: the chunk continues after the last row."
+          },
+          {
+            "$ref": "#/components/parameters/contentEncoding"
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-ndjson": {
+              "schema": {
+                "type": "string",
+                "description": "One JSON object per line; blank lines are ignored."
+              },
+              "example": "{\"customer_id\":\"c_1\",\"created_at\":\"2026-05-01T09:00:00Z\",\"total\":\"120.00\"}\n{\"customer_id\":\"c_2\",\"created_at\":\"2026-05-02T11:30:00Z\",\"total\":\"45.00\"}\n"
+            },
+            "text/csv": {
+              "schema": {
+                "type": "string",
+                "description": "CSV rows; the first chunk of the run starts with the header row."
+              },
+              "example": "customer_id,created_at,total\nc_1,2026-05-01T09:00:00Z,120.00\nc_2,2026-05-02T11:30:00Z,45.00\n"
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The chunk was handled. Counters are the chunk's; `cursorRow` is the run's.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportRunChunk"
+                },
+                "example": {
+                  "importId": "0f6c1a52-3b7e-4c2d-9a41-8d5e7f90a1b2",
+                  "read": 2,
+                  "accepted": 1,
+                  "duplicate": 0,
+                  "quarantined": 0,
+                  "rejected": 1,
+                  "anonymous": 0,
+                  "skipped": 0,
+                  "dryRun": false,
+                  "cursorRow": 2,
+                  "events": [
+                    {
+                      "row": 2,
+                      "status": "rejected",
+                      "reason": "invalid_envelope",
+                      "fields": [
+                        {
+                          "path": "occurredAt",
+                          "rule": "backfill_window",
+                          "message": "occurredAt must be within the last 395 days (the backfill window) and not in the future"
+                        }
+                      ]
+                    }
+                  ],
+                  "requestId": "req_01HZX3"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "import",
+          "perSecond": 40,
+          "burst": 200,
+          "counter": "import"
+        },
+        "x-meter": "none",
+        "x-quota-exempt": true,
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request",
+            "bad_batch",
+            "bad_body"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "409": [
+            "import_not_running",
+            "offset_gap",
+            "chunk_conflict"
+          ],
+          "413": [
+            "too_large"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "501": [
+            "not_configured"
+          ],
+          "503": [
+            "store_unavailable",
+            "edge_unreachable",
+            "auth_unavailable"
+          ]
+        },
+        "x-sdk-name": "imports.sendRows",
+        "x-sdk-aliases": [
+          "importRunRows"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/imports/$IMPORT_ID/rows?offset=0\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: text/csv\" \\\n  --data-binary @orders-part-1.csv"
+          }
+        ]
+      }
+    },
+    "/v1/l/{token}": {
+      "get": {
+        "tags": [
+          "recommend"
+        ],
+        "operationId": "followRecommendLink",
+        "security": [],
+        "summary": "Follow a recommendation link: record the click and go to the item (or to a similar one when it is gone)",
+        "description": "The `clickUrl` of an item of a recommend answer made with `links` (RC-91). It takes no credential: the signed token is the proof, and it names no subject and no item. The answer is a 302 to the item's catalog `url`. When the item is no longer available (sold or ended, `available` false or stock 0): with `links.onUnavailable` `similar` (the default) the link lands on a similar available item that is none of the answer's other items, chosen at the first follow and kept, so the image and later clicks agree; with `original` it lands on the item's own url with `bv_unavailable=1` and `bv_rec=<recId>` appended, so the site's sold page can ask for similar items itself. When there is nothing usable, it goes to the answer's `links.fallbackUrl`, else answers 404 with a plain text body. A link whose time (`links.ttlDays`, default 30, at most 90) has passed goes to the fallbackUrl without recording anything. The only redirect targets are catalog urls and the stored fallbackUrl: no url comes from the request, so this is not an open redirect. A follow by a person records one `recommendation_clicked` event (`recommendation_id`, `item_id`, `landed_item_id`, `substituted`, `via` link) through the normal ingest path and consent gate; clicks of one link within 30 minutes are one event. Nothing is recorded for a HEAD request, a prefetch, a mail or message link scanner or any other follower the bot filter does not call human, or for an expired link. The answer is `Cache-Control: no-store` with `Referrer-Policy: no-referrer`. Each address may follow a limited number of links per second (429 `rate_limited`).",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "description": "The 44 character link token: base64url of the recId, the item's position and a signature.",
+            "schema": {
+              "type": "string",
+              "minLength": 44,
+              "maxLength": 44,
+              "pattern": "^[A-Za-z0-9_-]{44}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Go to the item (or its replacement, or the fallbackUrl).",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "description": "The catalog url of the item it landed on, or the fallbackUrl."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-store"
+                  ]
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-referrer"
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "A token that does not verify (`not_found`, JSON), or a good link with nothing left to show and no fallbackUrl (a plain text body)."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "This address followed too many links (`rate_limited`, `retryable` true)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "The link could not be resolved right now (`recommend_unavailable`); retry."
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-error-codes": {
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "recommend_unavailable"
+          ]
+        },
+        "x-since": "2026-12-19",
+        "x-meter": "none"
+      }
+    },
+    "/v1/l/{token}/image": {
+      "get": {
+        "tags": [
+          "recommend"
+        ],
+        "operationId": "followRecommendImageLink",
+        "security": [],
+        "summary": "The picture of a recommendation link: 302 to the item's image, never recorded",
+        "description": "The `imageUrl` of an item of a recommend answer made with `links` (RC-91; `links.image` is true by default). It resolves the position exactly like the click link, through the same stored replacement, so the picture and the item the click lands on agree: a 302 to the `image` of that item with `Cache-Control: private, max-age=300`. When the item has no image, the link has expired or the row is gone, it answers a 43 byte transparent GIF. It records nothing: no open event is written and no subject is touched, so a mail client that loads images tells the platform nothing about the recipient. A title cannot be drawn into the image: put the title in the linked image's alt text, or use an image-only card for positions that should stay live.",
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "description": "The 44 character link token (the same as the click link's).",
+            "schema": {
+              "type": "string",
+              "minLength": 44,
+              "maxLength": 44,
+              "pattern": "^[A-Za-z0-9_-]{44}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A transparent GIF: there is no picture to show.",
+            "content": {
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "private, max-age=300"
+                  ]
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-referrer"
+                  ]
+                }
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "302": {
+            "description": "Go to the item's image.",
+            "headers": {
+              "Location": {
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "description": "The catalog image of the item the click link lands on."
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "private, max-age=300"
+                  ]
+                }
+              },
+              "Referrer-Policy": {
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-referrer"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "This address followed too many links (`rate_limited`, `retryable` true)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "The link could not be resolved right now (`recommend_unavailable`); retry."
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-error-codes": {
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "recommend_unavailable"
+          ]
+        },
+        "x-since": "2026-12-19",
+        "x-meter": "none"
+      }
+    },
     "/v1/limits": {
       "get": {
         "tags": [
@@ -12326,7 +14284,8 @@
                         "churn_risk",
                         "channel_preference",
                         "best_send_hour",
-                        "segment_rates"
+                        "segment_rates",
+                        "event_rates"
                       ]
                     }
                   },
@@ -12617,6 +14576,11 @@
                   "seed": {
                     "type": "string",
                     "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "explain": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Also return `explain` (the dimensions that carry the similarity to the seed) and `explainValues` (the values you sent that at least 50 of the seed's members share)."
                   }
                 }
               },
@@ -12705,6 +14669,10 @@
           "403": {
             "$ref": "#/components/responses/LookalikeForbidden"
           },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "unknown_seed: the org has no seed with that name."
+          },
           "413": {
             "$ref": "#/components/responses/Error"
           },
@@ -12760,6 +14728,9 @@
             "secret_key_in_browser",
             "policy_denied",
             "network_not_enabled"
+          ],
+          "404": [
+            "unknown_seed"
           ],
           "413": [
             "too_large"
@@ -12908,7 +14879,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/oauth/destinations/callback\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/oauth/destinations/callback\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"code\":\"4/0AbCd\",\"state\":\"5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10.Wm1dOQ\",\"tenantId\":\"5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10\",\"userId\":\"usr_1\"}'"
           }
         ],
         "x-meter": "none",
@@ -15997,6 +17968,10 @@
                             "type": "string",
                             "format": "date-time",
                             "description": "When the message stops being listed: the send's time plus the step's expiresSecs (default 30 days)."
+                          },
+                          "enrolKey": {
+                            "type": "string",
+                            "description": "Only on a message of a journey that keys its enrolments (`entry.enrolKey`): the value that names the object the message is about, for example the id of a saved item. A person with several enrolments of one journey gets one message per key."
                           }
                         },
                         "required": [
@@ -19074,6 +21049,15 @@
             "$ref": "#/components/parameters/clientMarker"
           },
           {
+            "name": "segmentGroup",
+            "in": "query",
+            "description": "The group of an audience that is evaluated per group (`parameter: group`); needs segmentId. Required for such an audience (422 `group_required`), refused for an ordinary one (422 `not_parameterised`).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
@@ -19457,6 +21441,10 @@
             "$ref": "#/components/responses/Error",
             "description": "`unknown_slot`: the slot is not defined (PUT /api/v1/catalogs/slots), or send `catalog` and `strategy` instead."
           },
+          "410": {
+            "$ref": "#/components/responses/Error",
+            "description": "cursor_expired: the cursor's stored list is gone (idle for 30 minutes, older than 2 hours, or unknown). Start again without a cursor."
+          },
           "413": {
             "$ref": "#/components/responses/Error",
             "description": "`too_large`: the body is over the limit (`maxRecommendBodyBytes` in GET /v1/limits)."
@@ -19508,6 +21496,12 @@
             "$ref": "#/components/parameters/rid"
           },
           {
+            "$ref": "#/components/parameters/embedToken"
+          },
+          {
+            "$ref": "#/components/parameters/embedQuery"
+          },
+          {
             "$ref": "#/components/parameters/deadlineMs"
           },
           {
@@ -19520,6 +21514,7 @@
         "x-error-codes": {
           "400": [
             "invalid_request",
+            "links_server_only",
             "bad_body",
             "too_deep"
           ],
@@ -19538,11 +21533,16 @@
             "secret_key_in_browser",
             "policy_denied",
             "network_not_enabled",
+            "embed_token_invalid",
+            "embed_scope",
             "simulate_not_allowed"
           ],
           "404": [
             "not_found",
             "unknown_slot"
+          ],
+          "410": [
+            "cursor_expired"
           ],
           "413": [
             "too_large"
@@ -19557,7 +21557,8 @@
           "503": [
             "edge_unreachable",
             "auth_unavailable",
-            "recommend_unavailable"
+            "recommend_unavailable",
+            "links_not_configured"
           ]
         },
         "x-sdk-name": "recommend.run",
@@ -19812,7 +21813,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/recommend/batch\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/recommend/batch\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"anon_42\",\"purpose\":\"personalization\",\"dedupe\":true,\"requests\":[{\"slot\":\"home\",\"catalog\":\"shop\",\"strategy\":\"trending\",\"limit\":6},{\"catalog\":\"shop\",\"strategy\":\"for_you\",\"limit\":6}]}'"
           }
         ]
       }
@@ -20284,6 +22285,17 @@
             "$ref": "#/components/parameters/rid"
           },
           {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "description": "The group to read membership for. Required for an audience that is evaluated per group (`parameter: group`), refused for an ordinary one. A group-bound token reads its own group only.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          {
             "$ref": "#/components/parameters/deadlineMs"
           },
           {
@@ -20300,6 +22312,10 @@
                   "properties": {
                     "member": {
                       "type": "boolean"
+                    },
+                    "group": {
+                      "type": "string",
+                      "description": "The group asked about, echoed; empty for an ordinary audience."
                     },
                     "fallback": {
                       "type": "string",
@@ -20362,6 +22378,10 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/Error",
+            "description": "`group_required` (field `query.group`): the audience is evaluated per group and the call named none. `not_parameterised` (field `query.group`): the audience is not per group and the call named one. `invalid_request`: the group is empty of characters, longer than 128 or holds a control character."
+          },
           "401": {
             "$ref": "#/components/responses/Error",
             "description": "Missing, unknown or wrong credentials; `error` says which."
@@ -20399,6 +22419,11 @@
           "counter": "lookup"
         },
         "x-error-codes": {
+          "400": [
+            "group_required",
+            "not_parameterised",
+            "invalid_request"
+          ],
           "401": [
             "missing_key",
             "unknown_key",
@@ -21960,6 +23985,11 @@
         "scheme": "bearer",
         "description": "Control-plane token shared with the management API; never issued to customers."
       },
+      "groupToken": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A group-bound read token (g1.…) minted by POST /v1/group-tokens. It reaches only the group routes of its scopes, for its own group, and sees only what the org's policy allows; counts under the policy's minCount are banded."
+      },
       "propertyId": {
         "type": "apiKey",
         "in": "header",
@@ -22083,6 +24113,22 @@
           "default": "profile_only"
         },
         "description": "POST /v1/import only: the effects of every event of the request that does not set its own. profile_only (default): everything updates and nothing is sent. all: the import behaves like live traffic. none: the event is stored and counted for analytics and revenue, with no identity, profile or audiences. Any other value is 400 `invalid_request` on field `effects`."
+      },
+      "embedQuery": {
+        "name": "e",
+        "in": "query",
+        "description": "The embed token, for a CORS preflight (which carries no custom headers) and for callers that cannot set a header. The `X-Bivrotha-Embed` header wins when both are sent. Never log or cache a URL that carries it.",
+        "schema": {
+          "type": "string"
+        }
+      },
+      "embedToken": {
+        "name": "X-Bivrotha-Embed",
+        "in": "header",
+        "description": "Public-key calls from a page on another site: an embed token your server minted with POST /v1/embed-tokens. It proves the page's Origin without the property's domain check and limits the call to recommendations for the token's slots and the embed feedback events. A token for another origin or property is refused with `embed_token_invalid`, any other route with `embed_scope`.",
+        "schema": {
+          "type": "string"
+        }
       },
       "idempotencyKey": {
         "name": "Idempotency-Key",
@@ -22301,6 +24347,9 @@
           },
           "RateLimit-Policy": {
             "$ref": "#/components/headers/RateLimit-Policy"
+          },
+          "traceresponse": {
+            "$ref": "#/components/headers/traceresponse"
           }
         },
         "content": {
@@ -22689,6 +24738,9 @@
           },
           "Bivrotha-Test": {
             "$ref": "#/components/headers/BivrothaTest"
+          },
+          "traceresponse": {
+            "$ref": "#/components/headers/traceresponse"
           },
           "API-Version": {
             "$ref": "#/components/headers/API-Version"
@@ -23272,7 +25324,7 @@
       },
       "AspectCheckItem": {
         "type": "object",
-        "description": "One aspect value of the event and what the engine's one aspect check makes of it (dry run only).",
+        "description": "One field of the event that looks like an aspect, whether or not it is read as one, and what the engine makes of it (dry run only).",
         "required": [
           "path",
           "key",
@@ -23281,7 +25333,7 @@
         "properties": {
           "path": {
             "type": "string",
-            "description": "Where the value sits: attributes.<key> or attributes.<domain>.<field>."
+            "description": "Where the field sits: $.<key>, $.<domain>.<field> or the annotated path. `field` is the same place written the way the event's warnings write it (attributes.<...>)."
           },
           "key": {
             "type": "string",
@@ -23292,7 +25344,12 @@
             "enum": [
               "accepted",
               "coerced",
-              "type_rejected"
+              "type_rejected",
+              "consent_dropped",
+              "explicit_consent_dropped",
+              "disabled",
+              "ignored_mode",
+              "ignored_schema_field"
             ],
             "description": "accepted: fits as sent. coerced: stored in its aspect's form (value). type_rejected: not stored on the profile; the event is kept."
           },
@@ -23305,6 +25362,40 @@
           },
           "value": {
             "description": "The value the profile would take; absent when type_rejected."
+          },
+          "field": {
+            "type": "string",
+            "description": "The field as the event's warnings and notes name it: attributes.<key>, attributes.<domain>.<field> or the annotated field (the same place as path, written without the leading $)."
+          },
+          "via": {
+            "type": "string",
+            "enum": [
+              "key",
+              "alias",
+              "domain_object",
+              "annotation"
+            ],
+            "description": "How the field was recognised as an aspect: its name is the aspect's key, its name is a retired key of the aspect, it sits in an object named after the aspect's domain, or the event's schema annotates it with x-aspect."
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "observed",
+              "inferred"
+            ],
+            "description": "How the value would be known on the profile: stated (identify and traits), observed (every other event) or inferred when the sender says so in trait_meta."
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What would admit the value: any one of the purposes (consent_dropped), or explicit:<category> (explicit_consent_dropped)."
+          },
+          "removedFromEvent": {
+            "type": "boolean",
+            "description": "True only for explicit_consent_dropped: the field is taken out of the event before it is processed and stored. Every other outcome leaves the event as sent."
           }
         }
       },
@@ -23325,6 +25416,30 @@
           }
         },
         "additionalProperties": true
+      },
+      "BandedCount": {
+        "oneOf": [
+          {
+            "type": "integer",
+            "minimum": 0
+          },
+          {
+            "type": "object",
+            "required": [
+              "value",
+              "band"
+            ],
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "band": {
+                "type": "string",
+                "example": "<10"
+              }
+            }
+          }
+        ]
       },
       "BatchDefaults": {
         "type": "object",
@@ -23970,6 +26085,54 @@
           }
         ]
       },
+      "ConnectorBatchResult": {
+        "type": "object",
+        "description": "What became of one envelope of a batch, in request order.",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The envelope's id (empty when the item had none)."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "ignored",
+              "invalid"
+            ],
+            "description": "`accepted`: queued, or counted on the anonymous lane. `ignored`: a type the source does not map. `invalid`: the item is not a valid envelope; `error` says why."
+          },
+          "events": {
+            "type": "integer",
+            "description": "Events queued for the item (an identifying rule makes more than one)."
+          },
+          "error": {
+            "type": "string"
+          },
+          "lane": {
+            "type": "string",
+            "enum": [
+              "anonymous"
+            ],
+            "description": "Present when the consent lane did not keep the event: it is counted, not profiled."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "consent_ref_unverified",
+              "opt_in_no_consent",
+              "declined",
+              "consent_expired"
+            ],
+            "description": "Why the event is on the anonymous lane."
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "events"
+        ]
+      },
       "ConnectorInfo": {
         "type": "object",
         "required": [
@@ -24134,6 +26297,23 @@
             "$ref": "#/components/schemas/ConnectorTestRefusal"
           }
         }
+      },
+      "ConnectorWarning": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "consent_ref_unverified",
+              "opt_in_no_consent",
+              "declined",
+              "consent_expired"
+            ]
+          }
+        },
+        "required": [
+          "code"
+        ]
       },
       "ConsentAnswer": {
         "properties": {
@@ -26391,6 +28571,7 @@
           },
           "reason": {
             "enum": [
+              "group_subject",
               "late_event",
               "event_not_selected",
               "property",
@@ -28202,6 +30383,21 @@
                 "meaning": "The event name is not in the source's `allowedEvents` (exact names or a trailing `*` prefix; `identify`, `traits` and `group` count as names). In a batch the event gets a rejected receipt with this reason and the rest go on; a single event, or a batch with nothing allowed, answers 403."
               },
               {
+                "code": "import_not_running",
+                "status": 409,
+                "meaning": "The import run is not open for rows: it was completed, cancelled or failed, or it is not an upload run. Resume it with `POST /api/v1/imports/{id}/resume` or start a new one."
+              },
+              {
+                "code": "offset_gap",
+                "status": 409,
+                "meaning": "The chunk's `offset` is above the run's `cursorRow`: rows between them were never sent. The body's `cursorRow` is the offset to send from; leave `offset` out to continue after the last row."
+              },
+              {
+                "code": "chunk_conflict",
+                "status": 409,
+                "meaning": "Another chunk of the run was saved at the same moment. Read `cursorRow` with `GET /api/v1/imports/{id}` and send the chunk again from there; rows already handled are skipped."
+              },
+              {
                 "code": "url_too_long",
                 "status": 414,
                 "meaning": "GET /v1/pixel: the request URI is longer than `pixel.maxUrlBytes` (8192). Send fewer or smaller events, or use POST /v1/batch."
@@ -28384,7 +30580,7 @@
               {
                 "code": "unknown_slot",
                 "status": 404,
-                "meaning": "`/v1/recommend` names a slot that is not defined; define it with `PUT /api/v1/catalogs/slots`, or send `catalog` and `strategy` instead."
+                "meaning": "Network-scope lookalike queries are limited to 10 per property and client address per day; ask with scope `site` or `auto`."
               },
               {
                 "code": "method_not_allowed",
@@ -28399,7 +30595,7 @@
               {
                 "code": "expired",
                 "status": 410,
-                "meaning": "Network-scope lookalike queries are limited to 10 per property and client address per day; ask with scope `site` or `auto`."
+                "meaning": "The handoff token has expired; issue a new one."
               },
               {
                 "code": "too_large",
@@ -28602,6 +30798,16 @@
                 "meaning": "The slot lists surfaces and the request named another; see `surfaces` of the slot."
               },
               {
+                "code": "embed_token_invalid",
+                "status": 403,
+                "meaning": "The embed token is expired, was minted for another property, or names another origin than the page's. Mint a new token for this origin with `POST /v1/embed-tokens`."
+              },
+              {
+                "code": "embed_scope",
+                "status": 403,
+                "meaning": "An embed token covers `POST /v1/recommend` for its named slots and `POST /v1/events` or `POST /v1/batch` with `recommendation_shown`, `recommendation_clicked`, `recommendation_converted`, `item_viewed` and `item_saved` only. The field names what was outside it (`slot`, `eventName`, `path`)."
+              },
+              {
                 "code": "fixtures_non_production",
                 "status": 409,
                 "meaning": "The property is not a development property and the key is not in test mode, so it cannot hold test profiles. Nothing was stored."
@@ -28622,9 +30828,29 @@
                 "meaning": "A test profile breaks a rule or holds a key that is not a profile section; `fields` names each path and rule. Nothing was stored."
               },
               {
+                "code": "cursor_expired",
+                "status": 410,
+                "meaning": "The cursor's stored list is gone: a paged recommend list is kept 30 minutes after its last read (at most 2 hours). Start again without a cursor."
+              },
+              {
                 "code": "simulate_not_allowed",
                 "status": 403,
                 "meaning": "`simulate` on POST /v1/recommend was sent with a public key, or for a property in production. It works with a server credential on a dev, staging or test-mode property only. Nothing was read."
+              },
+              {
+                "code": "links_server_only",
+                "status": 400,
+                "meaning": "POST /v1/recommend with `links` from a public key. Links are made for server callers: send the request with the property secret or a server token."
+              },
+              {
+                "code": "links_not_configured",
+                "status": 503,
+                "meaning": "POST /v1/recommend with `links` on an edge where recommendation links are not enabled (the operator has not set the link signing secret). Leave links out, or ask the operator to enable them."
+              },
+              {
+                "code": "unknown_seed",
+                "status": 404,
+                "meaning": "`POST /v1/lookalike/score` named a seed the org does not have. List the seeds with `GET /api/v1/lookalike/seeds`."
               }
             ],
             "x-codes": [
@@ -28709,6 +30935,9 @@
               "unknown_kid",
               "idempotency_key_reused",
               "idempotency_in_progress",
+              "import_not_running",
+              "offset_gap",
+              "chunk_conflict",
               "url_too_long",
               "model_not_found",
               "app_not_registered",
@@ -28732,10 +30961,15 @@
               "group_kind_mismatch",
               "slot_surface",
               "simulate_not_allowed",
+              "embed_token_invalid",
+              "embed_scope",
               "fixtures_non_production",
               "fixture_limit",
               "fixture_not_found",
-              "invalid_profile_fixture"
+              "invalid_profile_fixture",
+              "links_server_only",
+              "links_not_configured",
+              "unknown_seed"
             ],
             "description": "Stable machine code. `anyOf` lists every code of this host; any other string is a code added later.",
             "anyOf": [
@@ -28766,6 +31000,7 @@
                   "unauthorized",
                   "origin_not_allowed",
                   "secret_key_in_browser",
+                  "identifiers_server_only",
                   "server_only",
                   "policy_denied",
                   "visitor_token_invalid",
@@ -28814,42 +31049,7 @@
                   "stale_receipt",
                   "unknown_kid",
                   "model_not_found",
-                  "app_not_registered",
-                  "app_token_invalid",
-                  "app_token_required",
-                  "attestation_invalid",
-                  "audience_unknown",
-                  "event_not_allowed",
-                  "handoff_scope",
-                  "idempotency_in_progress",
-                  "idempotency_key_reused",
-                  "reserved_subject_prefix",
-                  "source_paused",
-                  "url_too_long",
-                  "visitor_token_revoked",
-                  "wait_too_many",
-                  "unknown_change",
-                  "invalid_preferences",
-                  "not_same_org",
-                  "invalid_state",
-                  "oauth_exchange_failed",
-                  "oauth_no_refresh_token",
-                  "oauth_client_missing",
-                  "oauth_not_supported",
-                  "proposal_not_found",
-                  "proposal_decided",
-                  "proposal_stale",
-                  "group_kind_mismatch",
-                  "slot_surface",
-                  "server_only_scope",
-                  "signature_mismatch",
-                  "signature_missing",
-                  "simulate_not_allowed",
-                  "fixtures_non_production",
-                  "fixture_limit",
-                  "fixture_not_found",
-                  "invalid_profile_fixture",
-                  "timestamp_skew"
+                  "unknown_seed"
                 ]
               },
               {
@@ -28873,7 +31073,8 @@
               "unavailable",
               "edge_unreachable",
               "erase_incomplete",
-              "idempotency_in_progress"
+              "idempotency_in_progress",
+              "links_not_configured"
             ]
           },
           "message": {
@@ -29668,6 +31869,8 @@
               "field_dropped_purpose",
               "unregistered_field",
               "unknown_event",
+              "deprecated",
+              "deprecated_sunset",
               "pii:email",
               "pii:phone",
               "pii:card",
@@ -29782,6 +31985,16 @@
             "type": "string",
             "title": "unknown_event:use_<eventName>",
             "pattern": "^unknown_event:use_[a-z0-9_]+$"
+          },
+          {
+            "type": "string",
+            "title": "renamed:use_<name>",
+            "pattern": "^renamed:use_[A-Za-z0-9_]+$"
+          },
+          {
+            "type": "string",
+            "title": "deprecated:use_<name>",
+            "pattern": "^deprecated:use_[A-Za-z0-9_]+$"
           },
           {
             "type": "string",
@@ -30636,6 +32849,65 @@
               }
             ],
             "description": "The group's own profile: what the events attributed to it (groupId) and the computed traits, audiences, predictions and lookalike seeds of `unit: group` say about it. Not the member roll-up (`rollup`). Null while nothing has been attributed to the group and nothing was computed for it."
+          },
+          "memberCount": {
+            "type": "integer",
+            "description": "How many members the group has (every row). Always answered, whatever `include` selects."
+          },
+          "aspects": {
+            "type": "object",
+            "description": "The group's aspect traits that this `purpose` may see: `{<aspect key>: {value, source, observedAt, confidence}}`. An aspect appears when its aspect lists the purpose (after the org's overrides) and an observed value has not decayed below 0.05; derived aspects are computed from the group's own values. Stated values never decay.",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "value",
+                "source",
+                "observedAt",
+                "confidence"
+              ],
+              "properties": {
+                "value": {},
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "stated",
+                    "observed",
+                    "derived",
+                    "implied"
+                  ]
+                },
+                "observedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "withheldTraits": {
+            "type": "integer",
+            "description": "How many aspect traits were left out of `traits` and `aspects` because the aspect does not list this purpose or an observed value decayed away."
+          },
+          "rollupStatus": {
+            "type": "string",
+            "enum": [
+              "fresh",
+              "stale",
+              "pending"
+            ],
+            "description": "fresh: read within the last 15 minutes, or computed for this call. stale: older, a refresh is queued. pending: the first roll-up of a group of more than 200 members is still being computed; `rollup` is absent and `rollupAsOf` null."
+          },
+          "rollupAsOf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "When the data of `rollup` was read. Null while `rollupStatus` is pending."
           }
         },
         "type": "object",
@@ -30645,9 +32917,159 @@
           "known",
           "purpose",
           "kind",
-          "traits",
-          "rollup"
+          "memberCount"
         ]
+      },
+      "GroupSubject": {
+        "type": "object",
+        "description": "One subject's relationship with one group, from events that name the group only.",
+        "required": [
+          "groupId",
+          "subjectId",
+          "known"
+        ],
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "subjectId": {
+            "type": "string"
+          },
+          "known": {
+            "type": "boolean",
+            "description": "false when the subject has no events at the group"
+          },
+          "access": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "firstSeen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lastSeen": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "events30d": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "object",
+            "description": "Items the person viewed and saved at the group: {viewed: [...], saved: [...]}",
+            "additionalProperties": true
+          },
+          "offers": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "orders": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "spend": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string"
+                },
+                "amount": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "returns": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "messages": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "brands": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "audiences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "traits": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The relationship traits the seller wrote, filtered by the org's allow-list for a group token."
+          }
+        }
+      },
+      "GroupSubjectsResult": {
+        "type": "object",
+        "required": [
+          "groupId",
+          "subjects"
+        ],
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "subjects": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/GroupSubject"
+            }
+          }
+        }
+      },
+      "GroupToken": {
+        "type": "object",
+        "required": [
+          "token",
+          "group",
+          "scopes",
+          "expiresAt"
+        ],
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "g1.<payload>.<mac>; send as Authorization: Bearer"
+          },
+          "group": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
       },
       "GroupWrite": {
         "properties": {
@@ -30669,7 +33091,7 @@
           "traits": {
             "type": "object",
             "additionalProperties": true,
-            "description": "Merged into the stored traits.",
+            "description": "Merged into the stored traits. A trait named after an aspect that can describe a group (`marketplace_seller.shop_status`; see `subjectKinds` in `GET /api/v1/aspects`) is checked against the aspect's type (a value that does not fit is a 422 `invalid_traits`, `fields[].path` `traits.<key>`), refused when the org switched the aspect off (422 `aspect_disabled`) and stored under the aspect's canonical key. A special-category aspect is a 422 `aspect_not_for_groups`. An aspect that describes people only is stored as a free-form trait and the answer carries a warning `aspect_person_only`.",
             "properties": {
               "network": {
                 "type": "boolean",
@@ -30716,6 +33138,26 @@
           },
           "ok": {
             "type": "boolean"
+          },
+          "warnings": {
+            "type": "array",
+            "description": "Traits that were stored but not as asked: `aspect_person_only` (the aspect describes people only, so it is a free-form trait here) or the rule of a coerced value (`aspect_enum_normalized`, ...). Absent when there is nothing to report.",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "rule"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string",
+                  "description": "`traits.<key>` as sent."
+                },
+                "rule": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       },
@@ -30838,6 +33280,168 @@
           "backlog": {
             "$ref": "#/components/schemas/ImportStatus",
             "description": "What `GET /v1/import/status` answers, without `requestId`."
+          }
+        }
+      },
+      "ImportRunChunk": {
+        "type": "object",
+        "description": "What one chunk of an upload import run did. `read` is every row of the body: `accepted + duplicate + quarantined + rejected + anonymous`; rows the run had handled before (a chunk sent again) are `skipped` and counted in `duplicate`.",
+        "required": [
+          "importId",
+          "read",
+          "accepted",
+          "duplicate",
+          "quarantined",
+          "rejected",
+          "anonymous",
+          "skipped",
+          "dryRun",
+          "cursorRow",
+          "events",
+          "requestId"
+        ],
+        "properties": {
+          "importId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "read": {
+            "type": "integer"
+          },
+          "accepted": {
+            "type": "integer",
+            "description": "Rows stored (or, in a dry run, rows that passed every check)."
+          },
+          "duplicate": {
+            "type": "integer"
+          },
+          "quarantined": {
+            "type": "integer"
+          },
+          "rejected": {
+            "type": "integer"
+          },
+          "anonymous": {
+            "type": "integer",
+            "description": "Rows counted but not stored as a person's event because no consent allowed it."
+          },
+          "skipped": {
+            "type": "integer",
+            "description": "Rows below the run's cursor: the chunk was sent before."
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "cursorRow": {
+            "type": "integer",
+            "description": "The last row number the run has handled; the next chunk's `offset`."
+          },
+          "events": {
+            "type": "array",
+            "description": "The rows of this chunk that were rejected, at most 100; the run keeps all of them.",
+            "items": {
+              "type": "object",
+              "required": [
+                "row",
+                "status",
+                "reason",
+                "fields"
+              ],
+              "properties": {
+                "row": {
+                  "type": "integer",
+                  "description": "The row's number in the file (the first data row is 1)."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "rejected"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "description": "`bad_row` for a row the mapping cannot read, else the edge's reason."
+                },
+                "fields": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FieldError"
+                  }
+                }
+              }
+            }
+          },
+          "requestId": {
+            "type": "string"
+          }
+        }
+      },
+      "ImportRunComplete": {
+        "type": "object",
+        "required": [
+          "importId",
+          "status",
+          "dryRun",
+          "rows",
+          "requestId"
+        ],
+        "properties": {
+          "importId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed"
+            ]
+          },
+          "dryRun": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "object",
+            "description": "The run's counters.",
+            "properties": {
+              "read": {
+                "type": "integer"
+              },
+              "accepted": {
+                "type": "integer"
+              },
+              "duplicate": {
+                "type": "integer"
+              },
+              "quarantined": {
+                "type": "integer"
+              },
+              "rejected": {
+                "type": "integer"
+              },
+              "anonymous": {
+                "type": "integer"
+              },
+              "cursorRow": {
+                "type": "integer"
+              },
+              "minOccurredAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "maxOccurredAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              }
+            }
+          },
+          "requestId": {
+            "type": "string"
           }
         }
       },
@@ -32201,6 +34805,39 @@
               "supportScale"
             ]
           },
+          "eventRates": {
+            "type": "array",
+            "description": "Site scope, when the org's lookalike config names outcomeEvents and the request asks for event_rates (or for every outcome): the share of the similar visitors that sent each event in the horizon, with its 95% interval. An event sent by fewer than 10 of them is left out.",
+            "items": {
+              "type": "object",
+              "required": [
+                "event",
+                "rate",
+                "low",
+                "high"
+              ],
+              "properties": {
+                "event": {
+                  "type": "string"
+                },
+                "rate": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "low": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "high": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
           "capacity": {
             "$ref": "#/components/schemas/LookalikeCapacity"
           },
@@ -32235,6 +34872,14 @@
               "context"
             ],
             "description": "`profile`: the stored vector of the named subject answered. `context`: the vector was built from the request (session events count only with consent)."
+          },
+          "explainValues": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/LookalikeValueShare"
+            },
+            "description": "With `explain` in site scope: the values you sent in the request (a UTM source, a country, a brand you viewed, ...) that at least 50 of the neighbours share, largest share first, at most 10. A value you did not send never appears, and nothing is named under 50 neighbours. A public-edge count is noised before it is compared with 50, so a value at the edge of 50 may be absent. Never in network scope."
           }
         }
       },
@@ -32363,6 +35008,33 @@
               "profile",
               "context"
             ]
+          },
+          "explain": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "dimension",
+                "contribution"
+              ],
+              "properties": {
+                "dimension": {
+                  "type": "string"
+                },
+                "contribution": {
+                  "type": "number"
+                }
+              }
+            },
+            "description": "With `explain`: the dimensions that carry the similarity to the seed, largest share first (at most 10)."
+          },
+          "explainValues": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/LookalikeValueShare"
+            },
+            "description": "With `explain`: the values you sent that at least 50 of the seed's members share."
           }
         }
       },
@@ -32389,6 +35061,41 @@
             "insufficient_support": "#/components/schemas/LookalikeScoreInsufficientSupport",
             "no_consent": "#/components/schemas/LookalikeScoreNoConsent",
             "index_building": "#/components/schemas/LookalikeScoreIndexBuilding"
+          }
+        }
+      },
+      "LookalikeValueShare": {
+        "type": "object",
+        "description": "A value the asker itself supplied that at least 50 of the neighbours share. Only values of the request (or of the asker's own stored profile) can appear, never anyone else's.",
+        "required": [
+          "dimension",
+          "value",
+          "neighbourShare"
+        ],
+        "properties": {
+          "dimension": {
+            "type": "string",
+            "enum": [
+              "context.utm_source",
+              "context.utm_medium",
+              "context.utm_campaign",
+              "context.country",
+              "context.landing_category",
+              "commerce.brand",
+              "commerce.size",
+              "affinity.category"
+            ],
+            "description": "Where the value came from."
+          },
+          "value": {
+            "type": "string",
+            "description": "The value, lower-cased."
+          },
+          "neighbourShare": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The share of the neighbours that hold the value (of the seed's members on a score). A public-edge answer rounds it to 0.01."
           }
         }
       },
@@ -32436,6 +35143,56 @@
           },
           "capacity": {
             "$ref": "#/components/schemas/LookalikeCapacity"
+          }
+        }
+      },
+      "MixEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "strategy",
+          "share"
+        ],
+        "properties": {
+          "strategy": {
+            "type": "string",
+            "enum": [
+              "for_you",
+              "similar",
+              "bought_together",
+              "viewed_together",
+              "trending",
+              "new_for_you",
+              "recently_viewed",
+              "popular_in_segment",
+              "back_in_stock",
+              "price_dropped",
+              "popular",
+              "newest",
+              "recently_updated",
+              "lookalike"
+            ]
+          },
+          "share": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Relative share of the list; the shares of one mix are normalised to sum to 1."
+          },
+          "itemId": {
+            "type": "string",
+            "description": "Anchor item of this component alone (similar, bought_together, viewed_together)."
+          },
+          "itemIds": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string"
+            },
+            "description": "Anchor items of this component alone; replace itemId and seenIds as its anchors."
+          },
+          "segmentId": {
+            "type": "string",
+            "description": "Segment of this component alone (popular_in_segment)."
           }
         }
       },
@@ -33561,6 +36318,15 @@
                     }
                   }
                 },
+                "modelVersion": {
+                  "type": "integer",
+                  "description": "The version of the model that wrote the score: 1 for the first training, one more for every successful retrain. Absent for a score written before versions, and when status is not_scored."
+                },
+                "modelTrainedAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When the model that wrote the score was last trained."
+                },
                 "status": {
                   "type": "string",
                   "enum": [
@@ -33944,6 +36710,32 @@
               }
             }
           },
+          "follows": {
+            "type": "array",
+            "description": "Section `follows` (only when `include` names it): what the person follows, oldest first. Empty without the personalization purpose or when they follow nothing. A `followed` event adds one, an `unfollowed` event removes it.",
+            "items": {
+              "type": "object",
+              "required": [
+                "targetType",
+                "targetId"
+              ],
+              "properties": {
+                "targetType": {
+                  "type": "string",
+                  "enum": [
+                    "seller",
+                    "store",
+                    "owner",
+                    "brand",
+                    "category"
+                  ]
+                },
+                "targetId": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "interestContext": {
             "type": "string",
             "enum": [
@@ -34022,6 +36814,9 @@
                 "description": "Groups are capped at 100."
               }
             }
+          },
+          "sizes": {
+            "$ref": "#/components/schemas/ProfileSizes"
           },
           "aspects": {
             "type": "object",
@@ -34987,10 +37782,43 @@
           "aspects",
           "affinities",
           "state",
-          "freshness"
+          "freshness",
+          "follows"
         ],
         "type": "string",
         "description": "A section of the profile document, as `include` names it. The list is the engine's SECTIONS table (data/profile-sections.json)."
+      },
+      "ProfileSizes": {
+        "type": "object",
+        "description": "Sizes (PF-32), present with section `traits`. One entry per garment domain the person's events carried a size for, keyed by the aspect that holds it (`footwear.size_us`, `apparel.tshirt_size`, ...): the value of that aspect and where it comes from. A size is evidence, never an interest: no interest node starts with `private/size/`. With `explain=1` the trait itself also has `evidence`.",
+        "additionalProperties": {
+          "type": "object",
+          "required": [
+            "value",
+            "source"
+          ],
+          "properties": {
+            "value": {
+              "description": "The aspect's value: a number, an enum member or a `size` object ({system?, value})."
+            },
+            "source": {
+              "type": "string",
+              "enum": [
+                "observed",
+                "stated"
+              ],
+              "description": "observed: the size most of the person's events carried (at least 3 events and 60 percent of them; taken back when its share falls under 40 percent); stated: the person said it, which an observation never replaces."
+            },
+            "count": {
+              "type": "integer",
+              "description": "How many events carried this size. Absent when the value is stated and no event carried it."
+            },
+            "of": {
+              "type": "integer",
+              "description": "How many events carried a size in this garment domain."
+            }
+          }
+        }
       },
       "ProfileStateExplain": {
         "type": "object",
@@ -35482,13 +38310,22 @@
               },
               "aspects": {
                 "type": "object",
-                "description": "Every aspect value of the event as the engine would check it: accepted, coerced or type_rejected. An event is never held back for an aspect value.",
+                "description": "Every field of the event that looks like an aspect and what the engine would make of it under the event's mapping mode, schema and overrides. An event is never held back for an aspect value; a special-category value sent without explicit consent is the one field taken out of the event.",
                 "properties": {
                   "items": {
                     "type": "array",
                     "items": {
                       "$ref": "#/components/schemas/AspectCheckItem"
                     }
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "auto",
+                      "explicit",
+                      "off"
+                    ],
+                    "description": "How this event's fields are read as aspects: the event's own setting (PUT /schemas/settings), else the property's aspectsMode (PUT /events/policy), else auto. Under off every item is ignored_mode; under explicit domain objects are."
                   }
                 }
               }
@@ -36137,6 +38974,43 @@
           "results"
         ]
       },
+      "RecommendBundle": {
+        "type": "object",
+        "description": "With strategy bundle_with: the owner the answer was built from and how full the bundle is.",
+        "required": [
+          "owner",
+          "anchorCount",
+          "minItems",
+          "missing",
+          "available"
+        ],
+        "properties": {
+          "owner": {
+            "type": "string",
+            "description": "The owner every item is from."
+          },
+          "anchorCount": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many anchor items (itemId and cartItemIds) were read."
+          },
+          "minItems": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "filters.minItems, 0 when not set."
+          },
+          "missing": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many items short of minItems the answer is; 0 when it is full."
+          },
+          "available": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many items of the owner could be offered."
+          }
+        }
+      },
       "RecommendFilters": {
         "type": "object",
         "additionalProperties": false,
@@ -36175,17 +39049,53 @@
           },
           "attributes": {
             "type": "object",
-            "description": "Keep items whose attribute equals the value. A value is a string or a list of up to 100 strings (any-of): the item passes when any of its values for the attribute (a list attribute has several; a number or boolean is matched by its text form, 4 or true) equals any of them. Every key must match.",
+            "description": "Keep items whose attribute matches. A value is a string, number or boolean (equal), a list of up to 100 (any of) or a number range {gte, gt, lte, lt}: the item passes when any of its values for the attribute (a list attribute has several) matches. A wanted number compares numerically, a wanted string by its exact text. Every key must match. Send a key as filters.attributes.<key>, never as a dotted top-level key.",
             "additionalProperties": {
               "oneOf": [
                 {
                   "type": "string"
                 },
                 {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
                   "type": "array",
                   "maxItems": 100,
                   "items": {
-                    "type": "string"
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "description": "A number range: at least one bound; gte and lte include the bound, gt and lt exclude it; bounds that cross or meet match nothing and answer 400. An item passes when any of its values for the attribute, read as a number, is in the range.",
+                  "properties": {
+                    "gte": {
+                      "type": "number"
+                    },
+                    "gt": {
+                      "type": "number"
+                    },
+                    "lte": {
+                      "type": "number"
+                    },
+                    "lt": {
+                      "type": "number"
+                    }
                   }
                 }
               ]
@@ -36209,15 +39119,296 @@
               "type": "string"
             }
           },
+          "minItems": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "For bundle_with: how many items the bundle needs. The answer's `bundle.missing` says how many more the owner would have to list; the limit rises to this when it is not set."
+          },
           "strict": {
             "type": "boolean",
             "default": false,
             "description": "The same switch as knownOnly (knownOnly wins when both are sent)."
           },
+          "excludeAttributes": {
+            "type": "object",
+            "description": "Drop an item whose attribute matches any entry; the values are written like `attributes` (a value, a list of up to 100 or a range). An item with no value for the attribute stays.",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "maxItems": 100,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "description": "A number range: at least one bound; gte and lte include the bound, gt and lt exclude it; bounds that cross or meet match nothing and answer 400. An item passes when any of its values for the attribute, read as a number, is in the range.",
+                  "properties": {
+                    "gte": {
+                      "type": "number"
+                    },
+                    "gt": {
+                      "type": "number"
+                    },
+                    "lte": {
+                      "type": "number"
+                    },
+                    "lt": {
+                      "type": "number"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "excludeOwners": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "string"
+            },
+            "description": "Drop items of these owners (at most 1000). For a person's own list use the stated preference hidden_owners."
+          },
+          "excludeBrands": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string"
+            },
+            "description": "Drop items of these brands (at most 100; compared without regard to case)."
+          },
+          "excludeCategories": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string"
+            },
+            "description": "Drop items of these categories and the ones below them (at most 100): Shoes drops Shoes > Running and Shoes/Running, not Shoestring."
+          },
+          "createdSince": {
+            "type": "string",
+            "format": "date-time",
+            "description": "RFC 3339: keep items listed at or after it (by listedAt)."
+          },
+          "hasImage": {
+            "type": "boolean",
+            "description": "true keeps items with an image; false keeps items without."
+          },
+          "interactedOnly": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "enum": [
+                "viewed",
+                "saved",
+                "offered"
+              ]
+            },
+            "description": "Keep only items the person viewed, saved or made an offer on within seenWithinDays. Needs consent: with no subject or no consent the answer is empty (`fallback` no_subject or no_consent) and `fallbacks` defaults to [], so other people's popular items are never returned. A consented person with nothing of the kind gets `items: []` with `fallback: empty_scope`. Allowed with back_in_stock, price_dropped, newest, popular and trending; refused (400 naming filters.interactedOnly) with candidateIds, candidates, query and the personal strategies. excludeSeen never removes an item this filter asks for."
+          },
+          "seenWithinDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "default": 30,
+            "description": "How far back a view, save or offer counts for excludeSeen, recently_viewed and interactedOnly."
+          },
+          "purchasedWithinDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 400,
+            "default": 365,
+            "description": "How far back a purchase counts for excludePurchased. 400 is how long interactions are kept."
+          },
           "knownOnly": {
             "type": "boolean",
             "default": false,
             "description": "Re-rank mode: drop candidate ids the catalog does not hold, and list them in removed with reason unknown. With inStock (the default) only ids the catalog holds and can sell come back."
+          },
+          "conditions": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "enum": [
+                "new",
+                "new_with_tags",
+                "new_without_tags",
+                "like_new",
+                "very_good",
+                "good",
+                "fair",
+                "poor",
+                "for_parts",
+                "refurbished"
+              ]
+            },
+            "description": "Keep items whose condition is any of these."
+          },
+          "sizes": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "Keep items whose size is any of these (case matters). With sizeSystem, an item that names another size system does not pass; an item that names none does."
+          },
+          "sizeSystem": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "With sizes: the size system the sizes are in, compared without case (US, EU, UK, INT, ...)."
+          },
+          "colors": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "Keep items that have any of these colors."
+          },
+          "materials": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "Keep items that have any of these materials."
+          },
+          "departments": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "description": "Keep items whose department is any of these."
+          },
+          "genders": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "enum": [
+                "women",
+                "men",
+                "unisex",
+                "girls",
+                "boys",
+                "kids",
+                "baby"
+              ]
+            },
+            "description": "Keep items whose gender is any of these."
+          }
+        }
+      },
+      "RecommendLinks": {
+        "description": "`true` for the defaults, or an object. Server credentials only (a public key answers 400 `links_server_only`); the edge needs recommendation links enabled (503 `links_not_configured` without). Valid with a limit of at most 100.",
+        "oneOf": [
+          {
+            "type": "boolean",
+            "description": "`true` is `{}`; `false` turns off what the request's slot would turn on."
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "onUnavailable": {
+                "type": "string",
+                "enum": [
+                  "similar",
+                  "original"
+                ],
+                "default": "similar",
+                "description": "What a followed link does when its item is no longer available: `similar` lands on a similar available item (none of the answer's other items), `original` lands on the item's own url with bv_unavailable=1 and bv_rec=<recId> appended."
+              },
+              "fallbackUrl": {
+                "type": "string",
+                "format": "uri",
+                "maxLength": 2048,
+                "pattern": "^https://",
+                "description": "Where a link goes when nothing usable is left, and when it has expired. https only."
+              },
+              "ttlDays": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 90,
+                "default": 30,
+                "description": "How many days the links work."
+              },
+              "image": {
+                "type": "boolean",
+                "default": true,
+                "description": "Add an imageUrl to every item."
+              }
+            }
+          }
+        ]
+      },
+      "RecommendLinksInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expiresAt"
+        ],
+        "properties": {
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the links of this answer stop working."
+          }
+        }
+      },
+      "RecommendMixServed": {
+        "type": "object",
+        "required": [
+          "strategy",
+          "share",
+          "served"
+        ],
+        "properties": {
+          "strategy": {
+            "type": "string"
+          },
+          "share": {
+            "type": "number",
+            "description": "The normalised share."
+          },
+          "served": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many of the returned items this component supplied."
+          },
+          "fallback": {
+            "type": "string",
+            "description": "Why the component supplied nothing: no_subject, no_consent, cold_start, unknown_item ..."
           }
         }
       },
@@ -36255,6 +39446,29 @@
             },
             "description": "code session_intent: what of the session the item satisfied (brand, category, size, priceMin, priceMax)."
           },
+          "target": {
+            "type": "object",
+            "description": "With followed_owner: what the person follows that this item came from.",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "seller",
+                  "store",
+                  "owner",
+                  "brand",
+                  "category"
+                ]
+              },
+              "id": {
+                "type": "string"
+              }
+            }
+          },
           "code": {
             "type": "string",
             "enum": [
@@ -36275,7 +39489,9 @@
               "pinned",
               "candidate",
               "stated_preference",
-              "interest"
+              "interest",
+              "followed_owner",
+              "bundle_with"
             ],
             "x-enum-descriptions": [
               "Matches your interests",
@@ -36295,7 +39511,9 @@
               "Featured",
               "Selected for you",
               "Matches your saved preferences",
-              "Based on what you viewed"
+              "Based on what you viewed",
+              "New from someone you follow",
+              "More from this seller"
             ]
           },
           "text": {
@@ -36313,6 +39531,19 @@
               "catalog"
             ],
             "description": "similar and for_you: vector when item vectors lifted this item's score, catalog when only catalog fields and taxonomy did."
+          },
+          "owner": {
+            "type": "string",
+            "description": "With followed_owner: the owner of this item that the subject follows."
+          },
+          "interaction": {
+            "type": "string",
+            "enum": [
+              "offered",
+              "saved",
+              "viewed"
+            ],
+            "description": "back_in_stock and price_dropped: how the person touched the item (the strongest of offered, saved, viewed, within filters.seenWithinDays). Absent when they did not."
           }
         },
         "type": "object",
@@ -36321,7 +39552,7 @@
           "code",
           "text"
         ],
-        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests)."
+        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner.\nbundle_with: 'More from this seller'. bundle_with strategy; reason.owner names the owner, reason.itemId the anchor.\nreason.target (from_followed): {type, id} of the followed seller, store, brand or category behind the item."
       },
       "RecommendRequest": {
         "type": "object",
@@ -36379,9 +39610,11 @@
               "newest",
               "recently_updated",
               "lookalike",
+              "from_followed",
+              "bundle_with",
               "for_query"
             ],
-            "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed."
+            "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed. from_followed lists new items (last 30 days) from the owners in the subject's followed_owners, newest first; it needs the recommendations purpose and a followed owner, else the fallbacks answer. bundle_with (aliases bundle, more_from_owner, same_seller) lists more items from the one owner of itemId (or of most of cartItemIds), ranked by what is bought and viewed with them, the category, then the size; it needs an anchor and works without a subject."
           },
           "context": {
             "$ref": "#/components/schemas/LookalikeContext",
@@ -36528,9 +39761,17 @@
                 "owner",
                 "locale",
                 "status",
-                "sellScore",
                 "updatedAt",
                 "listedAt",
+                "description",
+                "condition",
+                "conditionNote",
+                "size",
+                "sizeSystem",
+                "color",
+                "material",
+                "department",
+                "gender",
                 "id",
                 "itemId",
                 "score",
@@ -36541,7 +39782,7 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
             "maxItems": 32
           },
           "propertyId": {
@@ -36571,6 +39812,16 @@
             "$ref": "#/components/schemas/Actor",
             "description": "Who is asking. An agent (actor.kind agent) is answered from catalog-wide and personal-by-consent signals as usual, but never from the subject's recently viewed items (recently_viewed answers as for a visitor with no history), and its own views never feed what the next caller sees."
           },
+          "cartItemIds": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "description": "For bundle_with: the items in the person's cart, besides or instead of itemId. The bundle's owner is the owner of itemId, else the owner most of these items share (a tie goes to the one listed first). They are also left out of the answer. At most 100."
+          },
           "interestContext": {
             "type": "string",
             "enum": [
@@ -36586,6 +39837,11 @@
             "pattern": "^[a-z0-9_-]{1,32}$",
             "maxLength": 32,
             "description": "Where the answer is shown (the same words as context.surface). A slot that lists surfaces answers only those: another surface gets 422 slot_surface. Echoed in the response."
+          },
+          "segmentGroup": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "The group of an audience that is evaluated per group (`parameter: group`); needs segmentId. Required for such an audience (422 `group_required`), refused for an ordinary one (422 `not_parameterised`)."
           },
           "scope": {
             "type": "object",
@@ -36642,6 +39898,25 @@
             "type": "boolean",
             "default": false,
             "description": "true: a list shorter than limit is filled from the fallbacks in order, skipping items already present. Each added item has its own reason.code and `fallback: true`; the response sets `fallback` to the usual reason and `toppedUp` to the count. false: fallbacks replace an empty list only."
+          },
+          "paging": {
+            "type": "boolean",
+            "default": false,
+            "description": "true: the whole ranked list (up to 1000 items) is stored under the answer's recId for 30 minutes after its last read (at most 2 hours), the answer carries `nextCursor`, and the next pages are read with `cursor`. Not with candidateIds, candidates or query (those page with `offset`). A slot can store a default. Without it nothing is stored."
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "The `nextCursor` of an earlier paged answer: the next `limit` items of the same list, the same `recId`, fresh catalog fields. Only `limit`, `fields` and `subject` may accompany it (anything else is a 400 naming the field); a `subject` must be the person the list was ranked for. An item that sold out or was deleted in between is skipped, so a page can be shorter than `limit`. An expired or unknown list answers `410 cursor_expired`."
+          },
+          "mix": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/MixEntry"
+            },
+            "description": "Blend 2 to 5 strategies into one list: each is ranked on its own and the lists are interleaved by `share` (a smooth weighted round-robin), an item once, at the first component to offer it. `strategy` and `mix` together are a 400. Not with candidateIds, candidates, query, offset or personalWeight. The answer has `strategy: mix`, `mix[]` (how many items each component served) and `strategy` on every item. Scores of a blended answer are positions (1 - position/n), not model scores. A slot can store a default."
           },
           "personalWeight": {
             "type": "number",
@@ -36750,6 +40025,10 @@
                 "description": "Item ids it bought (at most 100). Excluded unless filters.excludePurchased is false."
               }
             }
+          },
+          "links": {
+            "$ref": "#/components/schemas/RecommendLinks",
+            "description": "Ask for a `clickUrl` (and an `imageUrl`) per item that resolves when it is followed: the click is recorded, and an item that is no longer available is replaced by a similar one (docs/recommendations.md, \"Links that resolve when followed\"). A slot may carry the same setting (PUT /api/v1/catalogs/slots)."
           }
         }
       },
@@ -37004,6 +40283,10 @@
                   "type": "boolean",
                   "description": "true on an item topUp added from a fallback strategy; its reason.code says which."
                 },
+                "strategy": {
+                  "type": "string",
+                  "description": "Blended answers: the component (strategy) that supplied this item."
+                },
                 "relevance": {
                   "type": "number",
                   "minimum": 0,
@@ -37036,14 +40319,96 @@
                     }
                   }
                 },
+                "clickUrl": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "With `links`: https://<host>/v1/l/<token>. Followed, it records the click and goes to the item's url (or a similar item's when it is gone). The host is the property's active custom hostname, else the region's edge."
+                },
+                "imageUrl": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "With `links` and `image` true: clickUrl + /image. Resolves to the picture of the item the click would land on; never recorded."
+                },
                 "listedAt": {
                   "type": "string",
                   "format": "date-time",
                   "description": "When the item was first offered (the catalog's listedAt); only when named in fields. newest and new_for_you rank on it."
+                },
+                "description": {
+                  "type": "string",
+                  "description": "The item's description; only when named in fields (or fields is left out)."
+                },
+                "condition": {
+                  "type": "string",
+                  "enum": [
+                    "new",
+                    "new_with_tags",
+                    "new_without_tags",
+                    "like_new",
+                    "very_good",
+                    "good",
+                    "fair",
+                    "poor",
+                    "for_parts",
+                    "refurbished"
+                  ],
+                  "description": "The item's condition."
+                },
+                "conditionNote": {
+                  "type": "string",
+                  "description": "Free text about the condition."
+                },
+                "size": {
+                  "type": "string",
+                  "description": "The item's size as the seller labels it."
+                },
+                "sizeSystem": {
+                  "type": "string",
+                  "description": "The system the size is in (US, EU, UK, INT, ...)."
+                },
+                "color": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "description": "The item's colors."
+                },
+                "material": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 32,
+                  "items": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "description": "The item's materials."
+                },
+                "department": {
+                  "type": "string",
+                  "description": "The item's department."
+                },
+                "gender": {
+                  "type": "string",
+                  "enum": [
+                    "women",
+                    "men",
+                    "unisex",
+                    "girls",
+                    "boys",
+                    "kids",
+                    "baby"
+                  ],
+                  "description": "Who the item is for."
                 }
               },
               "additionalProperties": false
             }
+          },
+          "bundle": {
+            "$ref": "#/components/schemas/RecommendBundle"
           },
           "surface": {
             "type": "string",
@@ -37104,6 +40469,17 @@
             "minimum": 0,
             "description": "With fallback below_min: how many items the request found (fewer than minItems), none of which are returned."
           },
+          "nextCursor": {
+            "type": "string",
+            "description": "Paged answers: send it as `cursor` for the next items of the same list. Absent on the last page and without `paging`."
+          },
+          "mix": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendMixServed"
+            },
+            "description": "Blended answers (strategy mix): one entry per component, in request order."
+          },
           "searchId": {
             "type": "string",
             "description": "The request's searchId."
@@ -37116,6 +40492,10 @@
           "simulated": {
             "type": "boolean",
             "description": "true when the answer was ranked for request.simulate: personalized is true, the recId starts `sim_`, and nothing about the subject was read or logged."
+          },
+          "links": {
+            "$ref": "#/components/schemas/RecommendLinksInfo",
+            "description": "Present when links were asked for: when they stop working."
           }
         },
         "additionalProperties": false
@@ -37135,15 +40515,20 @@
             "items": {
               "type": "object",
               "required": [
-                "field",
-                "value"
+                "field"
               ],
+              "description": "A boost: `field` with `value`, or `field` with `preference`.",
               "properties": {
                 "field": {
                   "type": "string"
                 },
                 "value": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The value to match. Send it, or `preference`, not both."
+                },
+                "preference": {
+                  "type": "string",
+                  "description": "A stated list key such as followed_owners: the rule matches an item whose field is in the subject's list (brand without regard to case, category with the prefix rule). It needs the subject's consent and does nothing for an empty list; send it instead of value."
                 },
                 "weight": {
                   "type": "number"
@@ -37158,22 +40543,28 @@
                   "description": "eq (default) matches a field equal to value. lt and gt compare numerically and take the field sell_score, price or stock; an item with no value for the field never matches."
                 }
               }
-            }
+            },
+            "description": "Rescale matching items by 1 + weight. field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department and gender (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
           },
           "bury": {
             "type": "array",
             "items": {
               "type": "object",
               "required": [
-                "field",
-                "value"
+                "field"
               ],
+              "description": "A bury: `field` with `value`, or `field` with `preference`.",
               "properties": {
                 "field": {
                   "type": "string"
                 },
                 "value": {
-                  "type": "string"
+                  "type": "string",
+                  "description": "The value to match. Send it, or `preference`, not both."
+                },
+                "preference": {
+                  "type": "string",
+                  "description": "A stated list key such as followed_owners: the rule matches an item whose field is in the subject's list (brand without regard to case, category with the prefix rule). It needs the subject's consent and does nothing for an empty list; send it instead of value."
                 },
                 "weight": {
                   "type": "number"
@@ -37188,7 +40579,8 @@
                   "description": "eq (default) matches a field equal to value. lt and gt compare numerically and take the field sell_score, price or stock; an item with no value for the field never matches."
                 }
               }
-            }
+            },
+            "description": "Rescale matching items by 1 - weight (weight 0 to 1). field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department and gender (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
           },
           "diversity": {
             "type": "object",
@@ -37204,7 +40596,8 @@
                 "type": "integer",
                 "minimum": 1
               }
-            }
+            },
+            "description": "At most max items per value of field in the list. field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department and gender (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
           },
           "countOwnerInteractions": {
             "type": "boolean",
@@ -37406,6 +40799,8 @@
               "field_dropped_purpose",
               "unregistered_field",
               "unknown_event",
+              "deprecated",
+              "deprecated_sunset",
               "pii:email",
               "pii:phone",
               "pii:card",
@@ -37563,6 +40958,16 @@
             "type": "string",
             "title": "unknown_event:use_<eventName>",
             "pattern": "^unknown_event:use_[a-z0-9_]+$"
+          },
+          {
+            "type": "string",
+            "title": "renamed:use_<name>",
+            "pattern": "^renamed:use_[A-Za-z0-9_]+$"
+          },
+          {
+            "type": "string",
+            "title": "deprecated:use_<name>",
+            "pattern": "^deprecated:use_[A-Za-z0-9_]+$"
           },
           {
             "type": "string",
@@ -38224,6 +41629,103 @@
           "descriptor": {
             "type": "boolean",
             "description": "The field is one that describes an item (title, name, category, description, also inside items[n]). Under the property's sensitive_items = keep a term there is a sensitive_item hit: the event is kept and counted, builds no interest and stays inside the tenant. Brand is never term-scanned."
+          }
+        }
+      },
+      "SignedEnvelopeBatch": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "description": "A batch: 1 to 100 envelopes in one request, signed over the raw body. Each item is mapped and queued on its own (not atomic); a sender that retries a whole batch relies on the envelope ids for dedupe.",
+        "items": {
+          "type": "object",
+          "description": "One signed envelope: id, type, occurred_at, person, org?, consent_ref?, network_id?, purposes?, context?, data?."
+        }
+      },
+      "SignedEnvelopeContext": {
+        "type": "object",
+        "description": "What the sender knows of the request behind a signed-envelope event. Trusted only because the request is signed by the source's secret; `ip` is used for the intrinsic fields (country, device) and dropped.",
+        "properties": {
+          "page_url": {
+            "type": "string",
+            "description": "UTM parameters are read from it; click ids only when the event carries the advertising purpose."
+          },
+          "referrer": {
+            "type": "string"
+          },
+          "user_agent": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "ip": {
+            "type": "string",
+            "description": "The person's IPv4 or IPv6 address."
+          },
+          "groups": {
+            "type": "array",
+            "maxItems": 8,
+            "description": "Groups the person acts for; with `org` at most 8. They fill the event's groups and `attributes.groups`.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "id"
+              ]
+            }
+          }
+        }
+      },
+      "SizeEvidence": {
+        "type": "object",
+        "description": "`explain=1` on a trait that holds an observed size: the sizes seen for it, most seen first.",
+        "required": [
+          "observed"
+        ],
+        "properties": {
+          "observed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "value",
+                "count",
+                "of",
+                "lastAt"
+              ],
+              "properties": {
+                "value": {
+                  "type": "string",
+                  "description": "The size as the events wrote it, normalised (lower case)."
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "of": {
+                  "type": "integer",
+                  "description": "Sizes seen in the garment domain."
+                },
+                "lastAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
           }
         }
       },
@@ -39290,6 +42792,13 @@
           "enum": [
             "network"
           ]
+        }
+      },
+      "traceresponse": {
+        "description": "Present on every response when the request carried a valid `traceparent`: `00-<the caller's 32 hex trace id>-<16 hex span id of the edge's hop>-<2 hex flags>`. Nothing is added, and no trace is started, for a call that sent none or an invalid one. The ingest routes also answer `traceparent` with the same span id. Browsers may read it (CORS exposed).",
+        "schema": {
+          "type": "string",
+          "example": "00-4bf92f3577b34da6a3ce929d0e0e4736-b7ad6b7169203331-01"
         }
       }
     }
