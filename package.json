@@ -1,6 +1,6 @@
 {
   "name": "@bivrotha/openapi",
-  "version": "2026.12.19",
+  "version": "2026.12.20",
   "description": "The Bivrotha OpenAPI documents (management API, edge API and both merged) of one dated contract",
   "repository": { "type": "git", "url": "git+https://github.com/bivrotha-dev/bivrotha-openapi.git" },
   "license": "Apache-2.0",
