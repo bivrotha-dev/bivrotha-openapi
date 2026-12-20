@@ -38394,7 +38394,8 @@
             "type": "object",
             "properties": {
               "pageUrl": {
-                "type": "string"
+                "type": "string",
+                "description": "The URL of the page the event happened on, from a browser or, for a server-sent event, the landing request URL. A valid `bv_ref` query parameter (1-128 characters of A-Z a-z 0-9 - _ . ~) is read from it only and copied to `attributes.click_ref`; the parameter is not stored on the device, so each event must carry it itself. When the ref is one of the organisation's campaign links (`POST /api/v1/links` on the management API) the event also records that link's touch, with a `measurement` or `advertising` purpose and once a day per person and link. A ref that names no live link is not a touch."
               },
               "referrer": {
                 "type": "string"
