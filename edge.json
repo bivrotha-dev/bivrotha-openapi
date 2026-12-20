@@ -19113,9 +19113,38 @@
                             "format": "date-time",
                             "description": "When the message stops being listed: the send's time plus the step's expiresSecs (default 30 days)."
                           },
+                          "recommendations": {
+                            "type": "object",
+                            "description": "Only on a message whose send step asked for recommendations (`data` values of the form `{recommend: {...}}`): for each such data key the recommend answer it was filled from. Report a click or a purchase on one of its items with `recommendation_clicked` or `recommendation_converted` quoting the `recId` (and `slot`, `itemId`), so the journey's statistics count it.",
+                            "additionalProperties": {
+                              "type": "object",
+                              "required": [
+                                "recId",
+                                "strategy"
+                              ],
+                              "properties": {
+                                "recId": {
+                                  "type": "string",
+                                  "description": "The id of the recommend answer; the `recId` of the feedback events."
+                                },
+                                "strategy": {
+                                  "type": "string",
+                                  "description": "The strategy that ranked the items."
+                                },
+                                "slot": {
+                                  "type": "string",
+                                  "description": "The slot, when the request named one."
+                                }
+                              }
+                            }
+                          },
                           "enrolKey": {
                             "type": "string",
                             "description": "Only on a message of a journey that keys its enrolments (`entry.enrolKey`): the value that names the object the message is about, for example the id of a saved item. A person with several enrolments of one journey gets one message per key."
+                          },
+                          "test": {
+                            "type": "boolean",
+                            "description": "Only `true`, and only on a message made by a journey test send (`POST /journeys/{id}/test-send`): the app can badge it. A message of a real send has no `test` field."
                           }
                         },
                         "required": [
@@ -36227,7 +36256,8 @@
           "bestSendHour": {
             "type": "integer",
             "minimum": 0,
-            "maximum": 23
+            "maximum": 23,
+            "description": "The hour of the day (0-23) the similar visitors engaged most, in UTC. Compare it with `bestSendHourLocal`."
           },
           "segmentRates": {
             "type": "array",
@@ -36297,6 +36327,12 @@
               "rateScale",
               "supportScale"
             ]
+          },
+          "bestSendHourLocal": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 23,
+            "description": "The hour of the day (0-23) the similar visitors engaged most on their own clocks, read in the time zone each event reported (`context.timezone`). Absent when too few of their engaging events named a zone; send at this hour in each recipient's own time (a journey's quiet hours with `timezone: profile` and `sendAt: best_hour` already do). Asked for and noised with `best_send_hour`."
           },
           "capacity": {
             "$ref": "#/components/schemas/LookalikeCapacity"
@@ -40971,6 +41007,15 @@
       },
       "RecommendReason": {
         "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "item",
+              "product",
+              "cluster"
+            ],
+            "description": "viewed_together, bought_together and the viewed_together reason of for_you: which signal put the item here. item: people viewed or bought this item with the anchor. product: they did so with another item that has the same productKey (the anchor, or this item, may have sold or been deleted since). cluster: the same for items of the same brand and category, when there is no productKey. An id pair always wins over a product pair and a product pair over a cluster pair; the lower levels count 0.6 of the higher."
+          },
           "matched": {
             "type": "array",
             "items": {
@@ -41267,7 +41312,6 @@
                 "owner",
                 "locale",
                 "status",
-                "sellScore",
                 "updatedAt",
                 "listedAt",
                 "description",
@@ -41279,6 +41323,7 @@
                 "material",
                 "department",
                 "gender",
+                "productKey",
                 "id",
                 "itemId",
                 "score",
@@ -41289,7 +41334,7 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
             "maxItems": 32
           },
           "propertyId": {
@@ -41705,6 +41750,11 @@
                   ],
                   "description": "The item's place in its life (catalog item status). Sold and ended items are never returned by a strategy, so this is active except for an item the caller named itself: a reserved item shown with filters.inStock false, or a candidate in re-rank mode."
                 },
+                "productKey": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "description": "The item's own key for the product it is an instance of (a GTIN, an MPN, a style code). Selectable with fields."
+                },
                 "sellScore": {
                   "type": "object",
                   "description": "The item's modelled chance to sell within the catalog's horizon, present when the catalog's sell-through score is on and the item is scored.",
@@ -41903,6 +41953,15 @@
               },
               "additionalProperties": false
             }
+          },
+          "signalLevel": {
+            "type": "string",
+            "enum": [
+              "item",
+              "product",
+              "cluster"
+            ],
+            "description": "The level of the signal behind the first item: item (pairs of the item itself), product (pairs of its productKey) or cluster (pairs of its brand and category). Absent for a strategy that reads no co-signals. Send it as `level` of recommendation_shown."
           },
           "surface": {
             "type": "string",
