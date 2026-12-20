@@ -18628,7 +18628,14 @@
         },
         "x-meter": "none",
         "x-sdk-name": "identity.relations.put",
-        "x-since": "2026-12-20"
+        "x-since": "2026-12-20",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/identity/relations\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"a\":\"account:x\",\"b\":\"account:y\",\"kind\":\"same_payment\",\"source\":\"checkout\"}'"
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -18793,7 +18800,14 @@
         },
         "x-meter": "none",
         "x-sdk-name": "identity.relations.delete",
-        "x-since": "2026-12-20"
+        "x-since": "2026-12-20",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/identity/relations?a=<a>&b=<b>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
       }
     },
     "/v1/import": {
@@ -19910,7 +19924,7 @@
                     "type": "array",
                     "items": {
                       "type": "string",
-                      "description": "An outcome name, or attribute:<path> for the shares of any attribute of what the visitors bought (a path of attributes.<key>, color, material, department or gender; at most 8 per request). next_attributes returns the category, brand, size, priceBand, condition and productKey lists together; owners and next_attributes' brand and productKey are site scope only.",
+                      "description": "An outcome name, or attribute:<path> for the shares of any attribute of what the visitors bought (a path of attributes.<key>, color, material, department or gender; at most 8 per request). next_attributes returns the category, brand, size, priceBand, condition and productKey lists together; owners and next_attributes' brand and productKey are site scope only. incentive_responsiveness is the use of each incentive type (coupon, offer, bundle, cashback, free_shipping, member_price, price_protection, other) among the neighbours that converted, over the org's base rate.",
                       "anyOf": [
                         {
                           "enum": [
@@ -19933,7 +19947,8 @@
                             "price_band",
                             "condition",
                             "owners",
-                            "engagement"
+                            "engagement",
+                            "incentive_responsiveness"
                           ]
                         },
                         {
@@ -22725,6 +22740,15 @@
             "$ref": "#/components/parameters/profileInterestContext"
           },
           {
+            "name": "set",
+            "in": "query",
+            "description": "The name of an installed computed-trait set, such as `listing_priors` or `conversation_signals` (POST /api/v1/computed-traits/sets/{name}). It reads the `computed` section and only the traits of the set (`computed.<name>_*`), the same as `include=computed&keys=computed.<name>_*`, with the narrow load that fits the 30 ms read budget. Computed traits are served by the profile document, not by `GET /v1/profiles/{subject}/features`, whose values are numbers.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            }
+          },
+          {
             "$ref": "#/components/parameters/deadlineMs"
           },
           {
@@ -24077,7 +24101,14 @@
         "x-meter": "accepted_events",
         "x-sdk-name": "profiles.setRiskFlag",
         "x-since": "2026-12-20",
-        "x-meter-units": "per_event"
+        "x-meter-units": "per_event",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/profiles/<subject>/flags/<key>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"state\":\"corroborated\",\"corroboratedByEventId\":\"0194f0e0-0000-7000-8000-000000000001\"}'"
+          }
+        ]
       }
     },
     "/v1/profiles/{subject}/messages": {
@@ -25563,7 +25594,7 @@
         ],
         "x-since": "2026-12-19",
         "x-meter": "none",
-        "description": "A key may be an aspect key (`domain.field`) the person can state: `{\"values\": {\"commerce.favorite_brands\": [\"Nike\"]}}` writes the same entry as `{\"values\": {\"brand\": [\"Nike\"]}}`. The value must fit the aspect; a key that is not declarable is a 422 `invalid_preferences` with the rule `aspect is not declarable`. The value is a stated aspect value: audience `trait` leaves, derivations and lookalikes read it, and no event overrides it. Null removes it and the data decides again. The standard key `sizes` takes an array of SizeEntry ({domain, value, system?, scale?, width?, length?}). A domain or system outside the lists is a 422 that names the allowed ones. Recommend lifts an item that names its garment domain (attributes size_domain, with size_system and size_scale, or an object-valued size) only when an entry of that domain is the same size in any system; the flat `size` list is not read for that item. An item with no domain, or a domain without entries, still uses the flat list."
+        "description": "A key may be an aspect key (`domain.field`) the person can state: `{\"values\": {\"commerce.favorite_brands\": [\"Nike\"]}}` writes the same entry as `{\"values\": {\"brand\": [\"Nike\"]}}`. The value must fit the aspect; a key that is not declarable is a 422 `invalid_preferences` with the rule `aspect is not declarable`. The value is a stated aspect value: audience `trait` leaves, derivations and lookalikes read it, and no event overrides it. Null removes it and the data decides again. The standard key `sizes` takes an array of SizeEntry ({domain, value, system?, scale?, width?, length?}). A domain or system outside the lists is a 422 that names the allowed ones. Recommend lifts an item that names its garment domain (attributes size_domain, with size_system and size_scale, or an object-valued size) only when an entry of that domain is the same size in any system; the flat `size` list is not read for that item. An item with no domain, or a domain without entries, still uses the flat list. The standard key `automated_decision_opt_out` (boolean) is the person's objection to automated scoring, the same fact as the aspect `predictions_scores.automated_decision_opt_out` and settable under either name. While it is true no model scores the person: scores and score history are deleted within one preference poll and the person leaves every audience that reads a score. Any caller may set it, with or without consent."
       },
       "delete": {
         "tags": [
@@ -26412,7 +26443,14 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.relations.put",
-        "x-since": "2026-12-20"
+        "x-since": "2026-12-20",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/profiles/<subject>/relations/<name>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"target\":\"person:acc_A\",\"source\":\"referalli\"}'"
+          }
+        ]
       }
     },
     "/v1/profiles/{subject}/standing-queries": {
@@ -36371,7 +36409,7 @@
               "object",
               "null"
             ],
-            "description": "The person's stored opt-out of sale or sharing (CS-83); null when none was ever set. While active, advertising, research and clean_room are removed from every event of the person, refused to destinations and denied by the engine, and a later grant of them does not undo it: only PUT /v1/consent/{subject} with saleShareOptIn true, a noticeVersion and a grant of one of those purposes clears it. A GPC signal, a DSR opt_out, a consent-API opt-out, a CMP denial in an opt_out region and the preference centre set it; the first source stays.",
+            "description": "The person's stored opt-out of sale or sharing (CS-83); null when none was ever set. While active, advertising, research, clean_room and ai_improvement are removed from every event of the person, refused to destinations and denied by the engine, and a later grant of them does not undo it: only PUT /v1/consent/{subject} with saleShareOptIn true, a noticeVersion and a grant of one of those purposes clears it. A GPC signal, a DSR opt_out, a consent-API opt-out, a CMP denial in an opt_out region and the preference centre set it; the first source stays.",
             "required": [
               "active",
               "source",
@@ -40651,6 +40689,44 @@
           }
         }
       },
+      "ExpectedLift": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ratio",
+          "lo",
+          "hi",
+          "takers",
+          "goal"
+        ],
+        "description": "With reason next_best: how much more often the people who took this action reached its goal than similar people who did not (a Mantel-Haenszel risk ratio over strata of stage and account age), with its 95% interval. Observational: people who take an action differ from those who do not, so it is not a promise; the slot experiment is the causal check. Present only when the interval lies above 1 and at least 50 people took the action.",
+        "properties": {
+          "ratio": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Reached the goal this many times as often, 2.1 for 2.1x."
+          },
+          "lo": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Lower bound of the 95% interval; the actions rank by it."
+          },
+          "hi": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Upper bound of the 95% interval."
+          },
+          "takers": {
+            "type": "integer",
+            "minimum": 50,
+            "description": "People who took the action and are counted."
+          },
+          "goal": {
+            "type": "string",
+            "description": "The event the action should lead to."
+          }
+        }
+      },
       "ExplainEvent": {
         "type": "object",
         "required": [
@@ -41237,6 +41313,7 @@
               "money:negative",
               "currency:not_iso4217",
               "revenue_mismatch",
+              "payments_sum_mismatch",
               "currency_mismatch",
               "type:enum",
               "type:array",
@@ -45160,6 +45237,10 @@
               }
             }
           },
+          "disputeRate": {
+            "type": "number",
+            "description": "The share of the neighbours who opened a dispute (`dispute_opened`) in the horizon. Released with `returnRate`: it is present when `returnRate` is asked for, with its own noise draw, so asking for returnRate spends two mechanisms of the privacy budget."
+          },
           "salesChannels": {
             "type": "array",
             "items": {
@@ -45324,6 +45405,26 @@
             },
             "additionalProperties": {
               "$ref": "#/components/schemas/LookalikeEngagementRate"
+            }
+          },
+          "incentiveResponsiveness": {
+            "type": "object",
+            "description": "Outcome incentive_responsiveness: per incentive type, how much more the neighbours that converted used it than the org's own base rate (1 = as often). A type that fewer than the privacy floor of converters used, or that the org never used, is left out.",
+            "propertyNames": {
+              "enum": [
+                "coupon",
+                "offer",
+                "bundle",
+                "cashback",
+                "free_shipping",
+                "member_price",
+                "price_protection",
+                "other"
+              ]
+            },
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
             }
           },
           "explainValues": {
@@ -45640,15 +45741,8 @@
         }
       },
       "MixEntry": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "strategy",
-          "share"
-        ],
         "properties": {
           "strategy": {
-            "type": "string",
             "enum": [
               "for_you",
               "similar",
@@ -45672,7 +45766,8 @@
               "upcoming_for_you",
               "visually_similar",
               "saved_search_matches"
-            ]
+            ],
+            "type": "string"
           },
           "share": {
             "type": "number",
@@ -45695,7 +45790,13 @@
             "type": "string",
             "description": "Segment of this component alone (popular_in_segment)."
           }
-        }
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "strategy",
+          "share"
+        ]
       },
       "Network": {
         "type": "object",
@@ -46982,7 +47083,12 @@
                   "description": "0 to 1; null when status is not_scored."
                 },
                 "source": {
-                  "type": "string"
+                  "type": "string",
+                  "enum": [
+                    "first_party",
+                    "external"
+                  ],
+                  "description": "`first_party`: a model Bivrotha trained, or a formula score. `external`: a score the org computed and uploaded (`PUT /api/v1/predictions/{name}/scores`); its `explain` is `{source: \"external\", card: {url}}`, never model inputs."
                 },
                 "scoredAt": {
                   "type": "string",
@@ -47078,6 +47184,85 @@
                 },
                 "reasonCode": {
                   "$ref": "#/components/schemas/ReasonCode"
+                },
+                "trait": {
+                  "type": "string",
+                  "description": "The trait the score is also read under, `predicted.<model>`: what audiences, journeys and flag rules read."
+                },
+                "aspect": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "The standard aspect the model fills with its score, or null. While the model is active the aspects section holds the same value with source `model`."
+                },
+                "objective": {
+                  "type": "string",
+                  "enum": [
+                    "value",
+                    "next_event",
+                    "uplift",
+                    "time_to_event",
+                    "category"
+                  ],
+                  "description": "What the model predicts, when it is not yes-or-no."
+                },
+                "value": {
+                  "type": "number",
+                  "description": "value: the predicted amount; time_to_event: the days until the event (absent when the chance stays under one half within 90 days); uplift: the predicted uplift. `score` is its percentile / 100 (value, uplift) or, for time_to_event, the chance within 30 days."
+                },
+                "currency": {
+                  "type": "string",
+                  "description": "value with a revenue target: the currency of `value`."
+                },
+                "pWithin": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "description": "time_to_event: the chance of the event within 7, 14, 30, 60 and 90 days (keys are the days)."
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "time_to_event: the day the event is expected."
+                },
+                "topClass": {
+                  "type": "string",
+                  "description": "next_event and category: the likeliest event or value."
+                },
+                "classes": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "description": "next_event: the probability of each event and of `none`."
+                },
+                "attribute": {
+                  "type": "string",
+                  "description": "category: the attribute the values belong to."
+                },
+                "top": {
+                  "type": "array",
+                  "maxItems": 3,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "type": "string"
+                      },
+                      "p": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    }
+                  },
+                  "description": "category: the three likeliest values."
                 }
               }
             }
@@ -47128,6 +47313,10 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "automatedDecisionOptOut": {
+                "type": "boolean",
+                "description": "True while the person's stated preference `automated_decision_opt_out` is true (or the stated objection to profiling): no model, formula score or uploaded score covers them, their scores and score history are deleted, and `prediction` conditions are false for them. Every model then answers `status: not_scored`, `reason: opted_out`. Server view only."
               }
             }
           },
@@ -47238,7 +47427,7 @@
           "computed": {
             "type": "object",
             "additionalProperties": true,
-            "description": "The value of each computed trait. A keyed trait is an object {key: number}, top_k an array [{value, count, share}]; a money trait over several currencies with no `currency` has no value here (explain=1 names the figure per currency in computedExplain). An audience reads one key as `<trait>.<key>`."
+            "description": "The value of each computed trait. A keyed trait is an object {key: number}, top_k an array [{value, count, share}]. A money aggregate (sum, avg, min, max, first or last over an amount) is {amount, currency} (a decimal string in the currency's minor units) when the trait sets `currency`, and an array of them, one per currency sorted by code, when it does not. A formula trait (`agg: expr`) has a value only while every operand has one and the divisor is not 0; computedExplain gives the formula and each operand's value and when it was observed. An audience reads one key as `<trait>.<key>`."
           },
           "computedExplain": {
             "type": "object",
@@ -47596,6 +47785,14 @@
               }
             }
           },
+          "loyaltyPrograms": {
+            "type": "object",
+            "description": "The rewards programmes other than the default one, `{<program>: {points_balance, points_expiring_next_30d, current_tier, ...}}`, read from the trait `loyalty.programs`. Present when the traits section is read and the person has a programme. A programme a group owns (`program: group:<id>`) is never here: it is shown by the relationship read of that group.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
           "fallback": {
             "type": "string",
             "enum": [
@@ -47916,6 +48113,101 @@
                 }
               }
             }
+          },
+          "value": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "ISO 4217 code; null for a person with no purchase."
+              },
+              "orders": {
+                "type": "integer",
+                "description": "Purchases (events with a positive `revenue`)."
+              },
+              "gross": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+                "description": "Sum of the purchases, a decimal string."
+              },
+              "refunded": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+                "description": "What refunds took off those purchases, capped at each purchase."
+              },
+              "net": {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+                "description": "`gross` less `refunded`."
+              },
+              "firstOrderAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "lastOrderAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time"
+              },
+              "otherCurrencies": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "currency": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "ISO 4217 code; null for a person with no purchase."
+                    },
+                    "orders": {
+                      "type": "integer",
+                      "description": "Purchases (events with a positive `revenue`)."
+                    },
+                    "gross": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+                      "description": "Sum of the purchases, a decimal string."
+                    },
+                    "refunded": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+                      "description": "What refunds took off those purchases, capped at each purchase."
+                    },
+                    "net": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+                      "description": "`gross` less `refunded`."
+                    },
+                    "firstOrderAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    },
+                    "lastOrderAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  }
+                },
+                "description": "The other currencies the person has bought in, most orders first."
+              }
+            },
+            "description": "Section `value` (in the default read; never to a browser key): what the person has bought and had refunded, per currency. The currency with the most orders is the section's own, the others are in `otherCurrencies` and are never added together. A person with no purchase has `orders` 0 and a null `currency`. The same shape, empty, without consent for the read's purpose. Orders and amounts cover every property of the org, whatever `scope` says."
           },
           "minConfidence": {
             "type": "number",
@@ -49053,7 +49345,12 @@
           "affinities",
           "state",
           "freshness",
-          "completeness"
+          "completeness",
+          "follows",
+          "risk_flags",
+          "relations",
+          "value",
+          "referral"
         ],
         "type": "string",
         "description": "A section of the profile document, as `include` names it. The list is the engine's SECTIONS table (data/profile-sections.json)."
@@ -51215,31 +51512,7 @@
             },
             "description": "What matched. code session_intent: what of the session the item satisfied (brand, category, size, priceMin, priceMax). code similar: the fields you gave a weight in similarity (and its mustMatch fields) that matched fully, without the attributes. prefix (for example brand, size). code stated_preference: the stated preference keys that lifted the item (for example size)."
           },
-          "target": {
-            "type": "object",
-            "description": "With followed_owner: what the person follows that this item came from.",
-            "required": [
-              "type",
-              "id"
-            ],
-            "properties": {
-              "type": {
-                "type": "string",
-                "enum": [
-                  "seller",
-                  "store",
-                  "owner",
-                  "brand",
-                  "category"
-                ]
-              },
-              "id": {
-                "type": "string"
-              }
-            }
-          },
           "code": {
-            "type": "string",
             "enum": [
               "interests",
               "viewed_together",
@@ -51309,7 +51582,31 @@
               "Related to your search",
               "New for your saved search",
               "Popular elsewhere"
-            ]
+            ],
+            "type": "string"
+          },
+          "target": {
+            "type": "object",
+            "description": "With followed_owner: what the person follows that this item came from.",
+            "required": [
+              "type",
+              "id"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "seller",
+                  "store",
+                  "owner",
+                  "brand",
+                  "category"
+                ]
+              },
+              "id": {
+                "type": "string"
+              }
+            }
           },
           "text": {
             "type": "string",
@@ -52184,6 +52481,9 @@
                   "type": "string",
                   "maxLength": 256,
                   "description": "The item's own key for the product it is an instance of (a GTIN, an MPN, a style code). Selectable with fields."
+                },
+                "expectedLift": {
+                  "$ref": "#/components/schemas/ExpectedLift"
                 },
                 "sellScore": {
                   "type": "object",
@@ -53915,6 +54215,7 @@
               "money:negative",
               "currency:not_iso4217",
               "revenue_mismatch",
+              "payments_sum_mismatch",
               "currency_mismatch",
               "type:enum",
               "type:array",
@@ -55351,7 +55652,7 @@
               "object",
               "null"
             ],
-            "description": "The person's stored opt-out of sale or sharing (CS-83); null when none was ever set. While active, advertising, research and clean_room are removed from every event of the person, refused to destinations and denied by the engine, and a later grant of them does not undo it: only PUT /v1/consent/{subject} with saleShareOptIn true, a noticeVersion and a grant of one of those purposes clears it. A GPC signal, a DSR opt_out, a consent-API opt-out, a CMP denial in an opt_out region and the preference centre set it; the first source stays.",
+            "description": "The person's stored opt-out of sale or sharing (CS-83); null when none was ever set. While active, advertising, research, clean_room and ai_improvement are removed from every event of the person, refused to destinations and denied by the engine, and a later grant of them does not undo it: only PUT /v1/consent/{subject} with saleShareOptIn true, a noticeVersion and a grant of one of those purposes clears it. A GPC signal, a DSR opt_out, a consent-API opt-out, a CMP denial in an opt_out region and the preference centre set it; the first source stays.",
             "required": [
               "active",
               "source",
