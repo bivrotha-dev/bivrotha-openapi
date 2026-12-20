@@ -10516,6 +10516,7 @@
             }
           }
         },
+        "x-meter": "none",
         "x-sdk-name": "groupTokens.create",
         "x-sdk-aliases": [
           "mintGroupToken"
@@ -11673,6 +11674,7 @@
             }
           }
         },
+        "x-meter": "none",
         "x-sdk-name": "groups.analyticsQuery",
         "x-sdk-aliases": [
           "queryGroupAnalytics"
@@ -11783,6 +11785,7 @@
             }
           }
         },
+        "x-meter": "none",
         "x-sdk-name": "groups.analytics",
         "x-sdk-aliases": [
           "getGroupAnalytics"
@@ -11887,6 +11890,7 @@
             }
           }
         },
+        "x-meter": "none",
         "x-sdk-name": "groups.audiences",
         "x-sdk-aliases": [
           "listGroupAudiences"
@@ -11993,6 +11997,7 @@
             }
           }
         },
+        "x-meter": "none",
         "x-sdk-name": "groups.audiencesMembers",
         "x-sdk-aliases": [
           "listGroupAudienceMembers"
@@ -12113,6 +12118,7 @@
             }
           }
         },
+        "x-meter": "none",
         "x-sdk-name": "groups.audiencesMembership",
         "x-sdk-aliases": [
           "getGroupAudienceMembership"
@@ -12244,6 +12250,7 @@
             }
           }
         },
+        "x-meter": "none",
         "x-sdk-name": "groups.subjectsLookup",
         "x-sdk-aliases": [
           "lookupGroupSubjects"
@@ -12349,6 +12356,7 @@
             }
           }
         },
+        "x-meter": "none",
         "x-sdk-name": "groups.subjects",
         "x-sdk-aliases": [
           "getGroupSubject"
@@ -12492,6 +12500,7 @@
             }
           }
         },
+        "x-meter": "none",
         "x-sdk-name": "groups.replaceSubjects",
         "x-sdk-aliases": [
           "putGroupSubjectTraits"
@@ -12588,6 +12597,7 @@
             }
           }
         },
+        "x-meter": "none",
         "x-sdk-name": "groups.deleteSubjects",
         "x-sdk-aliases": [
           "deleteGroupSubjectTraits"
@@ -17186,6 +17196,17 @@
             }
           },
           {
+            "name": "minConfidence",
+            "in": "query",
+            "required": false,
+            "description": "A number 0 to 1. Leave out of the document every trait, aspect, preference, interest and affinity held below this confidence now (after decay); the document echoes the value as `minConfidence`. A stated value is 1.0 and never decays; an observed one halves every half-life. A value outside 0..1 is a 400 naming `minConfidence`.",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
             "name": "If-None-Match",
             "in": "header",
             "description": "The `ETag` of an earlier answer. When the document has not changed the call answers 304 with no body, which is not a lookup and is never counted.",
@@ -18661,6 +18682,230 @@
         "x-meter": "none"
       }
     },
+    "/v1/profiles/{subject}/next-questions": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "getNextQuestions",
+        "summary": "The aspects worth asking this person next, ranked by what the answer would add to the profile.",
+        "description": "Each question is an aspect the person can state (`declared` among its sources) that is switched on for the org, allowed by the person's consent, not marked unknown by the person, and either not held or held below 0.5 confidence on a basis other than stated. `score` is what the answer adds: the weight of every relation to an aspect still unknown, plus 1.0 for each unknown aspect computed from it and 0.8 for each unknown boolean it implies. A person with no consent answer on file gets `consent: missing` and no questions; a server that knows which purposes it holds passes them in `purposes`, and the answer says `consent: assumed`. Write the answer with PUT /v1/profiles/{subject}/preferences `{values: {aspects: {<key>: <value>}}}`.",
+        "x-since": "2026-12-19",
+        "x-meter": "none",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "name": "domain",
+            "in": "query",
+            "required": false,
+            "description": "Only aspects of these domains, a comma list (apparel, demographics, ...). An unknown domain is a 400 naming `domain`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "set",
+            "in": "query",
+            "required": false,
+            "description": "Only aspects of this completeness set (a computed trait with agg completeness). An unknown set is a 404 `unknown_set`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude",
+            "in": "query",
+            "required": false,
+            "description": "Aspect keys to leave out, a comma list of at most 100: the ones you just asked.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Questions to return, 1 to 20.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 20,
+              "default": 3
+            }
+          },
+          {
+            "name": "purposes",
+            "in": "query",
+            "required": false,
+            "description": "Server only: consent purposes to assume when the person has no consent answer on file, a comma list of names such as `personalization_site`. A public key sending it is a 403 `server_only`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The questions, best first.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NextQuestions"
+                },
+                "example": {
+                  "subject": "account:42",
+                  "consent": "stored",
+                  "questions": [
+                    {
+                      "key": "apparel.tshirt_size",
+                      "domain": "apparel",
+                      "type": "enum",
+                      "values": [
+                        "xs",
+                        "s",
+                        "m",
+                        "l",
+                        "xl"
+                      ],
+                      "score": 1.8,
+                      "unlocks": [
+                        "apparel.top_size_alpha"
+                      ],
+                      "reason": "unknown",
+                      "label": "T-shirt size"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/InvalidRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-codeSamples": [
+          {
+            "lang": "curl",
+            "label": "cURL",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/account:42/next-questions?domain=apparel&limit=3\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/next-questions\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ],
+        "x-sdk-name": "profiles.nextQuestions",
+        "x-sdk-aliases": [
+          "getNextQuestions"
+        ]
+      }
+    },
     "/v1/profiles/{subject}/preferences": {
       "patch": {
         "tags": [
@@ -19288,6 +19533,15 @@
           },
           {
             "$ref": "#/components/parameters/rid"
+          },
+          {
+            "name": "aspect",
+            "in": "query",
+            "required": false,
+            "description": "An aspect key: remove only that entry of the stated `aspects` preference (a correction, or \"unknown\") and let inference decide the aspect again. `cleared` is 1 when the person had stated it, else 0. Not with `group`.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "$ref": "#/components/parameters/apiVersion"
@@ -31937,6 +32191,7 @@
               "minor",
               "tombstoned",
               "duplicate",
+              "duplicate_lifecycle",
               "not_stored",
               "engine_failed"
             ]
@@ -35362,6 +35617,89 @@
         },
         "additionalProperties": false
       },
+      "NextQuestions": {
+        "type": "object",
+        "required": [
+          "subject",
+          "consent",
+          "questions"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "consent": {
+            "type": "string",
+            "enum": [
+              "stored",
+              "assumed",
+              "missing"
+            ],
+            "description": "stored: the person's own consent answer was used; assumed: the `purposes` the server passed; missing: no answer on file and none passed, so there are no questions."
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "domain",
+                "type",
+                "score",
+                "unlocks",
+                "reason",
+                "label"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "description": "The aspect key; write the answer to `aspects.<key>`."
+                },
+                "domain": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "description": "The aspect's value type: enum, multi_enum, boolean, number, string, size, ..."
+                },
+                "values": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The members of an enum or multi_enum aspect."
+                },
+                "score": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "What the answer would add to the profile, to 4 places."
+                },
+                "unlocks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The aspects the answer helps most, strongest first, at most 5."
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "unknown",
+                    "low_confidence"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "description": "What to call it: the org's own label when it renamed the aspect."
+                }
+              }
+            }
+          }
+        }
+      },
       "OrgIdentifierKind": {
         "type": "string",
         "pattern": "^[a-z][a-z0-9_]{0,31}$",
@@ -36025,7 +36363,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The standard key `aspects` is `{aspect key: value | null}` (at most 100 entries): a value corrects what the platform holds (stated, confidence 1, and no later observed event overrides it), null says unknown. A write merges the entries it names into the stored object; DELETE ?aspect=<key> removes one."
       },
       "PreferencesCleared": {
         "type": "object",
@@ -36316,6 +36655,12 @@
                     "private"
                   ],
                   "description": "network: a dotted node of the network taxonomy. private: private/<kind>/<value>, built from this org's events (item brand, category, size; a category path yields one node per prefix)."
+                },
+                "confidence": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "How sure the platform is of the interest now: more signals of its own raise it, an inferred one with none of its own is lower."
                 },
                 "reasonKind": {
                   "$ref": "#/components/schemas/ReasonKind"
@@ -37021,6 +37366,17 @@
                   "type": "object",
                   "additionalProperties": true,
                   "description": "explain=1: as on a trait."
+                },
+                "label": {
+                  "type": "string",
+                  "description": "What to call the aspect: the org's label, else the standard one."
+                },
+                "domain": {
+                  "type": "string"
+                },
+                "unknown": {
+                  "type": "boolean",
+                  "description": "true: the person marked this aspect unknown. `value` is null and nothing is held, derived or guessed for it until they remove the entry (DELETE .../preferences?aspect=<key>)."
                 }
               }
             }
@@ -37068,6 +37424,40 @@
               },
               "lifecycle": {
                 "$ref": "#/components/schemas/ProfileLifecycle"
+              }
+            }
+          },
+          "minConfidence": {
+            "type": "number",
+            "description": "Echo of the `minConfidence` the read asked for."
+          },
+          "completeness": {
+            "type": "object",
+            "description": "Section `completeness` (in the default read): for each completeness set the org defined (a computed trait with agg completeness), the share of its aspects the person has an answer for, 0 to 1. An aspect marked unknown counts as answered; one the org switched off, or the reader may not read, is left out. A set with no aspect left has no score.",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "completenessExplain": {
+            "type": "object",
+            "description": "explain=1 on a server or tenant read: for each set, the aspects counted as known and the ones missing.",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "known": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "missing": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
               }
             }
           },
@@ -37767,6 +38157,12 @@
             },
             "additionalProperties": false
           },
+          "minConfidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "As the `minConfidence` query parameter of GET /v1/profiles/{subject}."
+          },
           "afterEvent": {
             "type": "string",
             "maxLength": 64,
@@ -37895,7 +38291,8 @@
           "aspects",
           "affinities",
           "state",
-          "freshness"
+          "freshness",
+          "completeness"
         ],
         "type": "string",
         "description": "A section of the profile document, as `include` names it. The list is the engine's SECTIONS table (data/profile-sections.json)."
@@ -40917,6 +41314,7 @@
               "minor",
               "tombstoned",
               "duplicate",
+              "duplicate_lifecycle",
               "not_stored",
               "engine_failed",
               "ambiguous_purpose",
