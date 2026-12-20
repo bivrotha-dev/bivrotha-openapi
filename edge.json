@@ -10413,10 +10413,32 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GroupToken"
+                },
+                "example": {
+                  "token": "g1.eyJnIjoic3RvcmUtMSJ9.3f9a1c",
+                  "group": "store-1",
+                  "scopes": [
+                    "group:read",
+                    "group:audiences"
+                  ],
+                  "expiresAt": "2026-12-19T11:00:00Z",
+                  "requestId": "01a29194-4599-7dcb-8661-78c05ab3f7b9"
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -10459,6 +10481,30 @@
                 "schema": {
                   "$ref": "#/components/schemas/Error"
                 }
+              }
+            }
+          },
+          "429": {
+            "description": "rate_limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
               }
             }
           },
@@ -10512,11 +10558,49 @@
                     "default": 900
                   }
                 }
+              },
+              "example": {
+                "group": "store-1",
+                "scopes": [
+                  "group:read",
+                  "group:audiences"
+                ],
+                "ttlSeconds": 3600
               }
             }
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "insufficient_scope",
+            "group_mismatch",
+            "group_token_route"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        },
         "x-sdk-name": "groupTokens.create",
         "x-sdk-aliases": [
           "mintGroupToken"
@@ -10525,7 +10609,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/group-tokens\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/group-tokens\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"group\":\"store-1\",\"scopes\":[\"group:read\",\"group:audiences\"],\"ttlSeconds\":3600}'"
           }
         ]
       }
@@ -11612,11 +11696,68 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "required": [
+                    "rows"
+                  ],
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "description": "The bucket, step or cohort the row is about."
+                          },
+                          "count": {
+                            "$ref": "#/components/schemas/BandedCount"
+                          }
+                        }
+                      }
+                    },
+                    "sampledRows": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "queryMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "example": {
+                  "rows": [
+                    {
+                      "key": "2026-12-17",
+                      "count": 42
+                    },
+                    {
+                      "key": "2026-12-18",
+                      "count": {
+                        "value": null,
+                        "band": "<10"
+                      }
+                    }
+                  ],
+                  "sampledRows": 0,
+                  "queryMs": 18
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -11660,6 +11801,20 @@
                   "$ref": "#/components/schemas/Error"
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
             }
           }
         },
@@ -11669,12 +11824,103 @@
             "application/json": {
               "schema": {
                 "type": "object",
-                "additionalProperties": true
+                "additionalProperties": true,
+                "description": "A management analytics query; groupId and propertyId are forced to the group's.",
+                "properties": {
+                  "measure": {
+                    "description": "What to count: count, uniques, sessions, groups, or {sum|avg: ...}.",
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "properties": {
+                          "sum": {
+                            "type": "string"
+                          },
+                          "avg": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "by": {
+                    "type": "string",
+                    "description": "The breakdown dimension (event, a time grain, country, device, source, utm_* or an allowed attribute)."
+                  },
+                  "filters": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "dim",
+                        "op"
+                      ],
+                      "properties": {
+                        "dim": {
+                          "type": "string"
+                        },
+                        "op": {
+                          "type": "string"
+                        },
+                        "value": {}
+                      }
+                    }
+                  },
+                  "tz": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "measure": "count",
+                "by": "day",
+                "filters": [
+                  {
+                    "dim": "event",
+                    "op": "eq",
+                    "value": "order_completed"
+                  }
+                ]
               }
             }
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "insufficient_scope",
+            "group_mismatch",
+            "group_token_route"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        },
         "x-sdk-name": "groups.analyticsQuery",
         "x-sdk-aliases": [
           "queryGroupAnalytics"
@@ -11683,7 +11929,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/groups/<group>/analytics/query\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/groups/<group>/analytics/query\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"measure\":\"count\",\"by\":\"day\",\"filters\":[{\"dim\":\"event\",\"op\":\"eq\",\"value\":\"order_completed\"}]}'"
           }
         ]
       }
@@ -11695,7 +11941,7 @@
         ],
         "operationId": "getGroupAnalytics",
         "summary": "Series, breakdown, funnel or retention over one group's events.",
-        "description": "Same limits as the query route.",
+        "description": "Series, breakdown, funnel or retention over one group's events, with the same limits as the query route: closed dimensions, counts under the organisation's minCount banded.",
         "security": [
           {
             "propertySecret": [],
@@ -11744,11 +11990,68 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "required": [
+                    "rows"
+                  ],
+                  "properties": {
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "description": "The bucket, step or cohort the row is about."
+                          },
+                          "count": {
+                            "$ref": "#/components/schemas/BandedCount"
+                          }
+                        }
+                      }
+                    },
+                    "sampledRows": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "queryMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "example": {
+                  "rows": [
+                    {
+                      "key": "2026-12-17",
+                      "count": 42
+                    },
+                    {
+                      "key": "2026-12-18",
+                      "count": {
+                        "value": null,
+                        "band": "<10"
+                      }
+                    }
+                  ],
+                  "sampledRows": 0,
+                  "queryMs": 18
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -11782,10 +12085,51 @@
                   "$ref": "#/components/schemas/Error"
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
             }
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "insufficient_scope",
+            "group_mismatch",
+            "group_token_route"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        },
         "x-sdk-name": "groups.analytics",
         "x-sdk-aliases": [
           "getGroupAnalytics"
@@ -11841,19 +12185,73 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": [
+                    "groupId",
+                    "audiences"
+                  ],
                   "properties": {
+                    "groupId": {
+                      "type": "string"
+                    },
                     "audiences": {
                       "type": "array",
                       "items": {
                         "type": "object",
-                        "additionalProperties": true
+                        "required": [
+                          "id",
+                          "name",
+                          "purpose",
+                          "size"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "description": "The audience id."
+                          },
+                          "name": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "purpose": {
+                            "type": "string",
+                            "description": "The purpose of the read, which decides who counts."
+                          },
+                          "size": {
+                            "$ref": "#/components/schemas/BandedCount"
+                          }
+                        }
                       }
                     }
                   }
+                },
+                "example": {
+                  "groupId": "store-1",
+                  "audiences": [
+                    {
+                      "id": "0b6f3c1e-8a52-4e7d-9a8e-3c1d2f4a5b60",
+                      "name": "Regulars",
+                      "purpose": "analytics",
+                      "size": 120
+                    }
+                  ]
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -11887,10 +12285,51 @@
                   "$ref": "#/components/schemas/Error"
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
             }
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "insufficient_scope",
+            "group_mismatch",
+            "group_token_route"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        },
         "x-sdk-name": "groups.audiences",
         "x-sdk-aliases": [
           "listGroupAudiences"
@@ -11956,11 +12395,83 @@
               "application/json": {
                 "schema": {
                   "type": "object",
-                  "additionalProperties": true
+                  "required": [
+                    "groupId",
+                    "audienceId",
+                    "purpose",
+                    "count",
+                    "members",
+                    "nextAfter"
+                  ],
+                  "properties": {
+                    "groupId": {
+                      "type": "string"
+                    },
+                    "audienceId": {
+                      "type": "string"
+                    },
+                    "purpose": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "$ref": "#/components/schemas/BandedCount"
+                    },
+                    "members": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "subject",
+                          "enteredAt"
+                        ],
+                        "properties": {
+                          "subject": {
+                            "type": "string"
+                          },
+                          "enteredAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        }
+                      }
+                    },
+                    "nextAfter": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Pass as `after` for the next page; null on the last page. Always null when the count is banded."
+                    }
+                  }
+                },
+                "example": {
+                  "groupId": "store-1",
+                  "audienceId": "0b6f3c1e-8a52-4e7d-9a8e-3c1d2f4a5b60",
+                  "purpose": "analytics",
+                  "count": 120,
+                  "members": [
+                    {
+                      "subject": "user-42",
+                      "enteredAt": "2026-12-01T08:00:00Z"
+                    }
+                  ],
+                  "nextAfter": null
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -11994,10 +12505,51 @@
                   "$ref": "#/components/schemas/Error"
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
             }
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "insufficient_scope",
+            "group_mismatch",
+            "group_token_route"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        },
         "x-sdk-name": "groups.audiencesMembers",
         "x-sdk-aliases": [
           "listGroupAudienceMembers"
@@ -12073,15 +12625,57 @@
               "application/json": {
                 "schema": {
                   "type": "object",
+                  "required": [
+                    "groupId",
+                    "audienceId",
+                    "subject",
+                    "member"
+                  ],
                   "properties": {
+                    "groupId": {
+                      "type": "string"
+                    },
+                    "audienceId": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    },
                     "member": {
                       "type": "boolean"
+                    },
+                    "enteredAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time",
+                      "description": "When the subject joined; null for a non-member."
                     }
                   }
+                },
+                "example": {
+                  "groupId": "store-1",
+                  "audienceId": "0b6f3c1e-8a52-4e7d-9a8e-3c1d2f4a5b60",
+                  "subject": "user-42",
+                  "member": true,
+                  "enteredAt": "2026-12-01T08:00:00Z"
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -12115,10 +12709,51 @@
                   "$ref": "#/components/schemas/Error"
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
             }
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "insufficient_scope",
+            "group_mismatch",
+            "group_token_route"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        },
         "x-sdk-name": "groups.audiencesMembership",
         "x-sdk-aliases": [
           "getGroupAudienceMembership"
@@ -12174,10 +12809,52 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GroupSubjectsResult"
+                },
+                "example": {
+                  "groupId": "store-1",
+                  "subjects": [
+                    {
+                      "groupId": "store-1",
+                      "subjectId": "user-42",
+                      "known": true,
+                      "firstSeen": "2026-11-02T09:14:00Z",
+                      "lastSeen": "2026-12-18T17:40:00Z",
+                      "events30d": 14,
+                      "categories": [
+                        "denim"
+                      ],
+                      "brands": [
+                        "acme"
+                      ],
+                      "audiences": [
+                        "regulars"
+                      ],
+                      "traits": {
+                        "tier": "gold"
+                      }
+                    },
+                    {
+                      "groupId": "store-1",
+                      "subjectId": "user-43",
+                      "known": false
+                    }
+                  ]
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -12221,6 +12898,20 @@
                   "$ref": "#/components/schemas/Error"
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
             }
           }
         },
@@ -12246,11 +12937,47 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "subjects": [
+                  "user-42",
+                  "user-43"
+                ]
               }
             }
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "insufficient_scope",
+            "group_mismatch",
+            "group_token_route"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        },
         "x-sdk-name": "groups.subjectsLookup",
         "x-sdk-aliases": [
           "lookupGroupSubjects"
@@ -12259,7 +12986,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/groups/<group>/subjects/lookup\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/groups/<group>/subjects/lookup\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subjects\":[\"user-42\",\"user-43\"]}'"
           }
         ]
       }
@@ -12316,10 +13043,42 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GroupSubject"
+                },
+                "example": {
+                  "groupId": "store-1",
+                  "subjectId": "user-42",
+                  "known": true,
+                  "firstSeen": "2026-11-02T09:14:00Z",
+                  "lastSeen": "2026-12-18T17:40:00Z",
+                  "events30d": 14,
+                  "categories": [
+                    "denim"
+                  ],
+                  "brands": [
+                    "acme"
+                  ],
+                  "audiences": [
+                    "regulars"
+                  ],
+                  "traits": {
+                    "tier": "gold"
+                  }
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -12353,10 +13112,51 @@
                   "$ref": "#/components/schemas/Error"
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
             }
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "insufficient_scope",
+            "group_mismatch",
+            "group_token_route"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        },
         "x-sdk-name": "groups.subjects",
         "x-sdk-aliases": [
           "getGroupSubject"
@@ -12420,10 +13220,42 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GroupSubject"
+                },
+                "example": {
+                  "groupId": "store-1",
+                  "subjectId": "user-42",
+                  "known": true,
+                  "firstSeen": "2026-11-02T09:14:00Z",
+                  "lastSeen": "2026-12-18T17:40:00Z",
+                  "events30d": 14,
+                  "categories": [
+                    "denim"
+                  ],
+                  "brands": [
+                    "acme"
+                  ],
+                  "audiences": [
+                    "regulars"
+                  ],
+                  "traits": {
+                    "tier": "gold"
+                  }
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -12477,6 +13309,20 @@
                   "$ref": "#/components/schemas/Error"
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
             }
           }
         },
@@ -12496,11 +13342,47 @@
                     "additionalProperties": true
                   }
                 }
+              },
+              "example": {
+                "traits": {
+                  "tier": "gold",
+                  "note": null
+                }
               }
             }
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "insufficient_scope",
+            "group_mismatch",
+            "group_token_route"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        },
         "x-sdk-name": "groups.replaceSubjects",
         "x-sdk-aliases": [
           "putGroupSubjectTraits"
@@ -12509,7 +13391,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/groups/<group>/subjects/<subject>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/groups/<group>/subjects/<subject>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"traits\":{\"tier\":\"gold\",\"note\":null}}'"
           }
         ]
       },
@@ -12561,6 +13443,18 @@
           "204": {
             "description": "Deleted",
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -12594,10 +13488,51 @@
                   "$ref": "#/components/schemas/Error"
                 }
               }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              }
             }
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-since": "2026-12-19",
+        "x-error-codes": {
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "server_only",
+            "insufficient_scope",
+            "group_mismatch",
+            "group_token_route"
+          ],
+          "429": [
+            "rate_limited"
+          ]
+        },
         "x-sdk-name": "groups.deleteSubjects",
         "x-sdk-aliases": [
           "deleteGroupSubjectTraits"
@@ -21266,7 +22201,8 @@
             "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
           },
           "503": {
-            "$ref": "#/components/responses/Error"
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected."
           }
         },
         "security": [
@@ -21313,7 +22249,8 @@
           ],
           "503": [
             "edge_unreachable",
-            "auth_unavailable"
+            "auth_unavailable",
+            "engine_unavailable"
           ]
         },
         "x-sdk-name": "profiles.whyNot",
@@ -21477,7 +22414,7 @@
           {
             "name": "segmentGroup",
             "in": "query",
-            "description": "The group of an audience that is evaluated per group (`parameter: group`); needs segmentId. Required for such an audience (422 `group_required`), refused for an ordinary one (422 `not_parameterised`).",
+            "description": "The group of an audience that is evaluated per group (`parameter: group`); needs segmentId. Required for such an audience (422 `group_required`), refused for an ordinary one (400 `not_parameterised`).",
             "schema": {
               "type": "string",
               "maxLength": 128
@@ -22806,11 +23743,15 @@
           },
           "400": {
             "$ref": "#/components/responses/Error",
-            "description": "`group_required` (field `query.group`): the audience is evaluated per group and the call named none. `not_parameterised` (field `query.group`): the audience is not per group and the call named one. `invalid_request`: the group is empty of characters, longer than 128 or holds a control character."
+            "description": "`not_parameterised` (field `query.group`): the audience is not per group and the call named one. `invalid_request`: the group is empty of characters, longer than 128 or holds a control character."
           },
           "401": {
             "$ref": "#/components/responses/Error",
             "description": "Missing, unknown or wrong credentials; `error` says which."
+          },
+          "422": {
+            "$ref": "#/components/responses/Error",
+            "description": "`group_required` (field `query.group`): the audience is evaluated per group and the call named none."
           },
           "429": {
             "$ref": "#/components/responses/Error",
@@ -22846,7 +23787,6 @@
         },
         "x-error-codes": {
           "400": [
-            "group_required",
             "not_parameterised",
             "invalid_request"
           ],
@@ -22855,6 +23795,9 @@
             "unknown_key",
             "bad_secret",
             "bad_token"
+          ],
+          "422": [
+            "group_required"
           ],
           "429": [
             "rate_limited"
@@ -22870,7 +23813,7 @@
         "x-sdk-aliases": [
           "getMembership"
         ],
-        "description": "Side effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `group_required`, `not_parameterised`, `invalid_request`; a 429 `rate_limited` carries `retryAfter`.",
+        "description": "Side effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `not_parameterised`, `invalid_request`, `group_required`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -31224,6 +32167,41 @@
                 "meaning": "The slot lists surfaces and the request named another; see `surfaces` of the slot."
               },
               {
+                "code": "group_mismatch",
+                "status": 403,
+                "meaning": "A group token reached a group other than the one it is bound to, or `filters.owners` named another group."
+              },
+              {
+                "code": "group_required",
+                "status": 422,
+                "meaning": "The audience is evaluated per group and the call named none; pass `group`."
+              },
+              {
+                "code": "group_token_route",
+                "status": 403,
+                "meaning": "A group-bound token reached a route outside its allow-list."
+              },
+              {
+                "code": "group_tokens_disabled",
+                "status": 409,
+                "meaning": "The organisation has group tokens switched off; turn them on in the key policy first."
+              },
+              {
+                "code": "identity_frozen",
+                "status": 409,
+                "meaning": "The identity cluster holds more identifiers than its cap and takes no new link until it is reviewed."
+              },
+              {
+                "code": "not_parameterised",
+                "status": 400,
+                "meaning": "The audience is not evaluated per group and the call named a group; leave `group` out."
+              },
+              {
+                "code": "target_exists",
+                "status": 409,
+                "meaning": "Another profile already holds the new account id, so the account-id change was refused."
+              },
+              {
                 "code": "embed_token_invalid",
                 "status": 403,
                 "meaning": "The embed token is expired, was minted for another property, or names another origin than the page's. Mint a new token for this origin with `POST /v1/embed-tokens`."
@@ -31387,6 +32365,14 @@
               "group_kind_mismatch",
               "slot_surface",
               "simulate_not_allowed",
+              "cursor_expired",
+              "group_mismatch",
+              "group_required",
+              "group_token_route",
+              "group_tokens_disabled",
+              "identity_frozen",
+              "not_parameterised",
+              "target_exists",
               "embed_token_invalid",
               "embed_scope",
               "fixtures_non_production",
@@ -31426,7 +32412,6 @@
                   "unauthorized",
                   "origin_not_allowed",
                   "secret_key_in_browser",
-                  "identifiers_server_only",
                   "server_only",
                   "policy_denied",
                   "visitor_token_invalid",
@@ -31475,7 +32460,58 @@
                   "stale_receipt",
                   "unknown_kid",
                   "model_not_found",
-                  "unknown_seed"
+                  "unknown_seed",
+                  "app_not_registered",
+                  "app_token_invalid",
+                  "app_token_required",
+                  "attestation_invalid",
+                  "audience_unknown",
+                  "chunk_conflict",
+                  "cursor_expired",
+                  "embed_scope",
+                  "embed_token_invalid",
+                  "event_not_allowed",
+                  "fixture_limit",
+                  "fixture_not_found",
+                  "fixtures_non_production",
+                  "group_kind_mismatch",
+                  "group_mismatch",
+                  "group_required",
+                  "group_token_route",
+                  "group_tokens_disabled",
+                  "handoff_scope",
+                  "idempotency_in_progress",
+                  "idempotency_key_reused",
+                  "identity_frozen",
+                  "import_not_running",
+                  "invalid_preferences",
+                  "invalid_profile_fixture",
+                  "invalid_state",
+                  "links_not_configured",
+                  "links_server_only",
+                  "not_parameterised",
+                  "not_same_org",
+                  "oauth_client_missing",
+                  "oauth_exchange_failed",
+                  "oauth_no_refresh_token",
+                  "oauth_not_supported",
+                  "offset_gap",
+                  "proposal_decided",
+                  "proposal_not_found",
+                  "proposal_stale",
+                  "reserved_subject_prefix",
+                  "server_only_scope",
+                  "signature_mismatch",
+                  "signature_missing",
+                  "simulate_not_allowed",
+                  "slot_surface",
+                  "source_paused",
+                  "target_exists",
+                  "timestamp_skew",
+                  "unknown_change",
+                  "url_too_long",
+                  "visitor_token_revoked",
+                  "wait_too_many"
                 ]
               },
               {
@@ -32405,7 +33441,20 @@
               "max_length_256",
               "slot_surfaces",
               "pattern",
-              "conflict"
+              "conflict",
+              "string_1_to_256",
+              "not_with_previousAccountId",
+              "differs_from_previousAccountId",
+              "purpose_not_for_group_subject",
+              "group_mismatch",
+              "scope_required",
+              "embed_match",
+              "embed_scope",
+              "https_origin",
+              "length_1_128",
+              "items_1_20",
+              "slot_name",
+              "list"
             ]
           },
           {
@@ -40201,6 +41250,7 @@
                 "owner",
                 "locale",
                 "status",
+                "sellScore",
                 "updatedAt",
                 "listedAt",
                 "description",
@@ -40222,7 +41272,7 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
             "maxItems": 32
           },
           "propertyId": {
@@ -40271,7 +41321,7 @@
           "segmentGroup": {
             "type": "string",
             "maxLength": 128,
-            "description": "The group of an audience that is evaluated per group (`parameter: group`); needs segmentId. Required for such an audience (422 `group_required`), refused for an ordinary one (422 `not_parameterised`)."
+            "description": "The group of an audience that is evaluated per group (`parameter: group`); needs segmentId. Required for such an audience (422 `group_required`), refused for an ordinary one (400 `not_parameterised`)."
           },
           "scope": {
             "type": "object",
@@ -41379,7 +42429,20 @@
               "max_length_256",
               "slot_surfaces",
               "pattern",
-              "conflict"
+              "conflict",
+              "string_1_to_256",
+              "not_with_previousAccountId",
+              "differs_from_previousAccountId",
+              "purpose_not_for_group_subject",
+              "group_mismatch",
+              "scope_required",
+              "embed_match",
+              "embed_scope",
+              "https_origin",
+              "length_1_128",
+              "items_1_20",
+              "slot_name",
+              "list"
             ]
           },
           {
