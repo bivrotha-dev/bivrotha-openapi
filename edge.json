@@ -1615,6 +1615,7 @@
                       "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
                       "catalogId": "webhook.signed",
                       "name": "Orders webhook",
+                      "enabled": true,
                       "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
                       "url": "https://hooks.example.com/audiences",
                       "config": {},
@@ -4397,6 +4398,105 @@
                           "subjectRef": "imp1",
                           "scope": "org",
                           "noticeVersion": "v2"
+                        },
+                        "measurement": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "personalization": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "recommendations": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "advertising": {
+                          "value": "denied",
+                          "at": "2025-03-01T10:00:00Z",
+                          "receiptId": null,
+                          "changeId": "imp-4f0b8a1c9d2e7f63a5b1c8d9e0f12345a6b7c8d9e0f1a2b3c4d5e6f708192a3b",
+                          "basis": "consent",
+                          "source": "import",
+                          "subjectRef": "imp1",
+                          "scope": "org",
+                          "noticeVersion": "v2"
+                        },
+                        "research": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "clean_room": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "security": {
+                          "value": "granted",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": "strictly_necessary",
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "ai_assist": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "ai_improvement": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
                         }
                       }
                     },
@@ -4405,7 +4505,118 @@
                       "found": false,
                       "purposes": [],
                       "denied": [],
-                      "state": {}
+                      "state": {
+                        "analytics": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "measurement": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "personalization": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "recommendations": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "advertising": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "research": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "clean_room": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "security": {
+                          "value": "granted",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": "strictly_necessary",
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "ai_assist": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        },
+                        "ai_improvement": {
+                          "value": "unset",
+                          "at": null,
+                          "receiptId": null,
+                          "changeId": null,
+                          "basis": null,
+                          "source": null,
+                          "subjectRef": null,
+                          "scope": null,
+                          "noticeVersion": null
+                        }
+                      }
                     }
                   ]
                 }
@@ -4667,6 +4878,28 @@
                       "receiptId": null,
                       "changeId": null,
                       "basis": "strictly_necessary",
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
+                    },
+                    "ai_assist": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
+                    },
+                    "ai_improvement": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
                       "source": null,
                       "subjectRef": null,
                       "scope": null,
@@ -5998,6 +6231,28 @@
                       "subjectRef": null,
                       "scope": null,
                       "noticeVersion": null
+                    },
+                    "ai_assist": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
+                    },
+                    "ai_improvement": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
                     }
                   }
                 }
@@ -6348,6 +6603,28 @@
                       "receiptId": null,
                       "changeId": null,
                       "basis": "strictly_necessary",
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
+                    },
+                    "ai_assist": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
+                      "source": null,
+                      "subjectRef": null,
+                      "scope": null,
+                      "noticeVersion": null
+                    },
+                    "ai_improvement": {
+                      "value": "unset",
+                      "at": null,
+                      "receiptId": null,
+                      "changeId": null,
+                      "basis": null,
                       "source": null,
                       "subjectRef": null,
                       "scope": null,
@@ -7907,6 +8184,7 @@
                       "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
                       "catalogId": "webhook.signed",
                       "name": "Orders webhook",
+                      "enabled": true,
                       "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
                       "url": "https://hooks.example.com/audiences",
                       "config": {},
@@ -8074,6 +8352,7 @@
                   "destinationId": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
                   "catalogId": "webhook.signed",
                   "name": "Orders webhook",
+                  "enabled": true,
                   "audienceId": "9a1d7a52-3c1e-4c55-8e4b-6f1f0c2b7a11",
                   "url": "https://hooks.example.com/audiences",
                   "config": {},
@@ -14515,8 +14794,9 @@
                     "observedAt": "2026-12-19T02:00:00Z"
                   },
                   {
-                    "groupId": "",
-                    "traits": {}
+                    "groupId": "store:2",
+                    "traits": {},
+                    "observedAt": "2099-01-01T00:00:00Z"
                   }
                 ]
               }
@@ -14540,15 +14820,15 @@
                     },
                     {
                       "index": 1,
-                      "groupId": "",
+                      "groupId": "store:2",
                       "status": "error",
                       "error": {
                         "code": "invalid_request",
-                        "message": "groupId: 1..256 characters",
+                        "message": "observedAt: at most 5 minutes ahead",
                         "fields": [
                           {
-                            "path": "groupId",
-                            "rule": "1..256 characters"
+                            "path": "observedAt",
+                            "rule": "at most 5 minutes ahead"
                           }
                         ]
                       }
@@ -15285,6 +15565,7 @@
                   },
                   "createdAt": "2026-11-02T08:00:00Z",
                   "updatedAt": "2026-12-17T10:00:01Z",
+                  "memberCount": 14,
                   "rollup": {
                     "members": 14
                   },
@@ -22750,8 +23031,16 @@
                       },
                       "asOf": "2026-12-17T10:00:01Z",
                       "traits": {
-                        "plan": "pro",
-                        "country": "DE"
+                        "plan": {
+                          "value": "pro",
+                          "source": "first_party",
+                          "observedAt": "2026-12-17T10:00:01Z"
+                        },
+                        "country": {
+                          "value": "DE",
+                          "source": "first_party",
+                          "observedAt": "2026-12-17T10:00:01Z"
+                        }
                       },
                       "interests": [
                         {
@@ -22787,7 +23076,7 @@
                       "predictions": {
                         "likely_to_buy_7d": {
                           "score": 0.64,
-                          "source": "model",
+                          "source": "first_party",
                           "scoredAt": "2026-12-17T10:00:01Z"
                         }
                       },
@@ -23238,8 +23527,16 @@
                   },
                   "asOf": "2026-12-17T10:00:01Z",
                   "traits": {
-                    "plan": "pro",
-                    "country": "DE"
+                    "plan": {
+                      "value": "pro",
+                      "source": "first_party",
+                      "observedAt": "2026-12-17T10:00:01Z"
+                    },
+                    "country": {
+                      "value": "DE",
+                      "source": "first_party",
+                      "observedAt": "2026-12-17T10:00:01Z"
+                    }
                   },
                   "interests": [
                     {
@@ -23275,7 +23572,7 @@
                   "predictions": {
                     "likely_to_buy_7d": {
                       "score": 0.64,
-                      "source": "model",
+                      "source": "first_party",
                       "scoredAt": "2026-12-17T10:00:01Z"
                     }
                   },
@@ -25287,7 +25584,7 @@
             }
           },
           "400": {
-            "$ref": "#/components/responses/InvalidRequest"
+            "$ref": "#/components/responses/Error"
           },
           "401": {
             "$ref": "#/components/responses/Error"
