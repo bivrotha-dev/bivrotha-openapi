@@ -17,11 +17,11 @@ The package version is the contract date as `YYYY.M.D` (`2026.12.19` is the cont
 
 ## The documents
 
-| Export | Same as | Holds |
-|---|---|---|
-| `management` | `GET https://app.bivrotha.com/api/v1/openapi.json` | the management API |
-| `edge` | `GET https://edge.bivrotha.com/v1/openapi.json` | the data plane |
-| `merged` | `GET https://app.bivrotha.com/api/v1/openapi.json?include=edge` | both, each edge operation naming its server |
+| Export       | Same as                                                         | Holds                                       |
+| ------------ | --------------------------------------------------------------- | ------------------------------------------- |
+| `management` | `GET https://app.bivrotha.com/api/v1/openapi.json`              | the management API                          |
+| `edge`       | `GET https://edge.bivrotha.com/v1/openapi.json`                 | the data plane                              |
+| `merged`     | `GET https://app.bivrotha.com/api/v1/openapi.json?include=edge` | both, each edge operation naming its server |
 
 Operator and provider routes (marked `x-internal`) are in none of them.
 
