@@ -37506,8 +37506,15 @@
                 "maxItems": 20
               },
               "external": {
-                "type": "boolean",
-                "description": "The subject id belongs to another system."
+                "description": "The subject id belongs to another system. `true` marks a subject the sender keyed itself (propertyIdScoped or identifiers); an object {namespace, id, scope} lets the edge make the key and the profile an external profile. Server credentials only (403 server_only).",
+                "oneOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ExternalSubject"
+                  }
+                ]
               },
               "ageBand": {
                 "type": "string",
@@ -37541,6 +37548,11 @@
               {
                 "required": [
                   "accountId"
+                ]
+              },
+              {
+                "required": [
+                  "external"
                 ]
               }
             ]
@@ -39299,6 +39311,34 @@
             ]
           }
         }
+      },
+      "ExternalSubject": {
+        "type": "object",
+        "description": "A person known only by an id of another system (server credentials only; a public key gets 403 server_only). The profile is keyed `ext:<namespace>:<id>`, or `ext:<namespace>:<group>:<id>` with a scope, so it is never merged with a person by that id alone. It is kept for analytics, measurement and security only (other purposes are taken off with the warning `external_subject_purposes`), shared with nobody, left out of lookalikes, recommendations and predictions, and counted on the meter `external_profiles` instead of monthly_active_profiles. With the object form `propertyIdScoped` is not needed and `accountId` is refused (rule `external_no_account`). An email or phone identifier on it links to another profile only when `verified` is true; an unverified one is dropped before it is stored.",
+        "properties": {
+          "namespace": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+            "description": "The other system, for example a marketplace. Same rule as the namespace of PUT /v1/identity/external."
+          },
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "description": "The person's id in that system."
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^group:.+$",
+            "maxLength": 262,
+            "description": "Empty, or `group:<groupId>`: the same id in two groups is two profiles. The group also becomes the event's `groupId`."
+          }
+        },
+        "required": [
+          "namespace",
+          "id"
+        ],
+        "additionalProperties": false
       },
       "Fate": {
         "type": "object",
