@@ -3479,7 +3479,7 @@
         ],
         "operationId": "readConnectorPanel",
         "summary": "A chat product reads the profile panel of the person in front of it, signed with its own source secret",
-        "description": "For a support chat entry (chatly, concierge) whose source was connected with `reads: [\"panel\"]` (`POST /api/v1/integrations`, or `PATCH /api/v1/connectors/{connector}/{sourceKey}`). The source key is `?source=`; `subject` is `person:<id>`, `ext:<namespace>:<id>` or `hashed_email:<sha256>`. Sign the request line, not a body: `X-Bivrotha-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, t + \".\" + \"GET \" + path + \"?\" + rawQuery)>`, where `path` and `rawQuery` are exactly as sent (the query string is signed as written, so a changed subject fails), within 5 minutes of the server's clock. The answer is the panel of `GET /api/v1/profiles/panel` with its default layout, cut to what the person's consent grants for personalization. Answers 403 `reads_not_enabled` for a source without the read and 429 above 10 requests a second per source. A leaked source secret can read panels of any person of the property while the read is on: turn it off with `reads: []`, rotate the secret, or disconnect the source. Every read is written to the audit log.",
+        "description": "For a support chat entry (one with a `reads` list) whose source was connected with `reads: [\"panel\"]` (`POST /api/v1/integrations`, or `PATCH /api/v1/connectors/{connector}/{sourceKey}`). The source key is `?source=`; `subject` is `person:<id>`, `ext:<namespace>:<id>` or `hashed_email:<sha256>`. Sign the request line, not a body: `X-Bivrotha-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, t + \".\" + \"GET \" + path + \"?\" + rawQuery)>`, where `path` and `rawQuery` are exactly as sent (the query string is signed as written, so a changed subject fails), within 5 minutes of the server's clock. The answer is the panel of `GET /api/v1/profiles/panel` with its default layout, cut to what the person's consent grants for personalization. Answers 403 `reads_not_enabled` for a source without the read and 429 above 10 requests a second per source. A leaked source secret can read panels of any person of the property while the read is on: turn it off with `reads: []`, rotate the secret, or disconnect the source. Every read is written to the audit log.",
         "security": [],
         "parameters": [
           {
@@ -26347,7 +26347,7 @@
               },
               "example": {
                 "target": "person:acc_A",
-                "source": "referalli"
+                "source": "referral_tool"
               }
             }
           }
@@ -26448,7 +26448,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/profiles/<subject>/relations/<name>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"target\":\"person:acc_A\",\"source\":\"referalli\"}'"
+            "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/profiles/<subject>/relations/<name>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"target\":\"person:acc_A\",\"source\":\"referral_tool\"}'"
           }
         ]
       }
