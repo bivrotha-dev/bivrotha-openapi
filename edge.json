@@ -47066,6 +47066,54 @@
               }
             }
           },
+          "referral": {
+            "type": "object",
+            "description": "Only with `include=referral`, server credentials only (absent from a browser read). Who referred the person and what the people they referred did. `referredBy` is the person's own `referred_by` relation (the first referrer stays), `null` when there is none; its `subject` is the referrer written as an account id (`account:<id>`) or as the kind prefix it already has. `referred` holds the referral aspects of the person as a referrer, each read by its own purposes: `signedUp` (referrals_signed_up_count), `converted` (referrals_converted_count) and `revenue` (referred_revenue_total); 0 where the person has no value.",
+            "required": [
+              "referredBy",
+              "referred"
+            ],
+            "properties": {
+              "referredBy": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "subject",
+                  "at"
+                ],
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              },
+              "referred": {
+                "type": "object",
+                "required": [
+                  "signedUp",
+                  "converted",
+                  "revenue"
+                ],
+                "properties": {
+                  "signedUp": {
+                    "type": "number"
+                  },
+                  "converted": {
+                    "type": "number"
+                  },
+                  "revenue": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
           "interestContext": {
             "type": "string",
             "enum": [
