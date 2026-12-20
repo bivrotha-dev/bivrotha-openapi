@@ -49937,6 +49937,13 @@
                       "off"
                     ],
                     "description": "How this event's fields are read as aspects: the event's own setting (PUT /schemas/settings), else the property's aspectsMode (PUT /events/policy), else auto. Under off every item is ignored_mode; under explicit domain objects are."
+                  },
+                  "mappings": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "The field-to-aspect mappings of your org (PUT /aspects/mappings) that applied to this event, each as `<source pointer> -> <aspect key>`; the mapped value is judged in `items` like a sent one. The event's own attributes are shown as sent."
                   }
                 }
               }
