@@ -40482,7 +40482,8 @@
               "number_range",
               "object_list",
               "topic_matrix",
-              "timestamp"
+              "timestamp",
+              "size_map"
             ]
           },
           "label": {
@@ -44702,7 +44703,7 @@
             "items": {
               "type": "string"
             },
-            "description": "code session_intent: what of the session the item satisfied (brand, category, size, priceMin, priceMax)."
+            "description": "What matched. code session_intent: what of the session the item satisfied (brand, category, size, priceMin, priceMax). code similar: the fields you gave a weight in similarity (and its mustMatch fields) that matched fully, without the attributes. prefix (for example brand, size). code stated_preference: the stated preference keys that lifted the item (for example size)."
           },
           "target": {
             "type": "object",
@@ -45215,6 +45216,10 @@
               ]
             },
             "description": "Up to 50 anchors for similar, viewed_together, bought_together and more_from_owner, each an item id or {id, weight}. They replace seenIds as anchors (seenIds stay exclusions) and exclude itemId: send itemId or itemIds, not both (400 naming itemId). similar scores each item by the weighted mean of its similarity to the anchors the catalog knows and names the anchor that contributed most in reason.itemId; viewed_together and bought_together multiply each anchor's pair counts by its weight."
+          },
+          "similarity": {
+            "$ref": "#/components/schemas/RecommendSimilarity",
+            "description": "Weights, required matches and price scale for the similar strategy (see RecommendSimilarity)."
           },
           "sponsored": {
             "$ref": "#/components/schemas/RecommendSponsored",
@@ -45842,6 +45847,13 @@
             },
             "description": "Blended answers (strategy mix): one entry per component, in request order."
           },
+          "similarityIgnored": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "similar: the similarity.mustMatch fields the anchor does not have. They are void and filtered nothing."
+          },
           "sponsored": {
             "$ref": "#/components/schemas/RecommendSponsoredReport"
           },
@@ -46123,6 +46135,40 @@
             "maximum": 1,
             "default": 0.6,
             "description": "Confidence recorded with persisted preferences."
+          }
+        }
+      },
+      "RecommendSimilarity": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Tunes the similar strategy: a weight per field, the fields a candidate must share with the anchor, and the price scale (docs/recommendations.md, \"Tuning similar\"). Absent, similar scores as it always did. A field you do not name keeps its default weight (taxonomy 1, category 0.3, brand 0.1, attributes 0.2, department 0.15, size 0.15, color 0.1, material 0.05, condition 0.1). A slot may store it (PUT /api/v1/catalogs/slots similarity); the request's own wins.",
+        "properties": {
+          "weights": {
+            "type": "object",
+            "maxProperties": 20,
+            "additionalProperties": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 5
+            },
+            "description": "Weight per field, -1 to 5; a negative weight is a penalty (owner -0.2 demotes the same seller). Keys: taxonomy (cosine), category (1 for the same path, else the share of leading path segments), brand, owner, price (1 - |ln(price ratio)| / ln(priceScale), same currency), attributes (Jaccard over the attribute keys not weighted by name), department, gender, size (1 for the same size in any system, 0.5 for the next one), condition (1 - steps apart / 4), color, material, attributes.<key> (same value), or the bare name of an attribute. attributes.size is size, attributes.color is color. At most 20 keys; an unknown key answers 400 naming similarity.weights."
+          },
+          "mustMatch": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "description": "Fields a candidate must share with the anchor: brand, category, owner, department, gender, size (the same size in any system), condition, color, material or attributes.<key>. A candidate that lacks the field or has another value is dropped. A field the anchor lacks is void; `similarityIgnored` lists it."
+          },
+          "priceScale": {
+            "type": "number",
+            "exclusiveMinimum": 1,
+            "maximum": 1000,
+            "default": 2,
+            "description": "The price ratio at which the price match reaches 0: with 2, a price half or twice the anchor's counts nothing."
           }
         }
       },
@@ -47264,6 +47310,68 @@
             }
           }
         }
+      },
+      "SizePreference": {
+        "description": "The value of the stated `size` preference (PUT /v1/profiles/{subject}/preferences, `values.size`): the flat list of labels as the site writes them (matches any item with that label, whatever its category), or an object by size group. A group is footwear (or shoes), tops, bottoms, dresses or outerwear, optionally narrowed with .mens, .womens or .kids; its value is a list of labels (a label may start with its system, `uk:8`) or `{system, values}`, the system standing before every value that has none of its own. A keyed size lifts an item of its own group only and compares through the size conversion table (a US 10.5 lifts an EU 44.5 listing, and never a ring); a size the table cannot place neither lifts nor excludes. At most 100 labels in all.",
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 100
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "values"
+                  ],
+                  "properties": {
+                    "system": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z]{2,12}$",
+                      "description": "The sizing system of the values, in any case (us, uk, eu, fr, it, de, jp, cn, kr, au, br, mx, alpha, cm, in, mondopoint); one the table does not know places nothing."
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      }
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "shoes": {
+                "system": "US",
+                "values": [
+                  "10.5"
+                ]
+              },
+              "tops": [
+                "M"
+              ]
+            }
+          }
+        ]
       },
       "StoredConsent": {
         "properties": {
