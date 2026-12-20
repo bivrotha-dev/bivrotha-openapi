@@ -14871,9 +14871,21 @@
                       "owner": "Owner",
                       "locale": "en-GB",
                       "updatedAt": "2026-12-17T09:30:00Z",
-                      "version": 1,
                       "itemId": "item_8421",
                       "score": 0.82,
+                      "sellScore": {
+                        "probability": 0.82,
+                        "horizonDays": 30,
+                        "scoredAt": "2026-12-17T09:30:00Z",
+                        "factors": [
+                          {
+                            "feature": "Feature",
+                            "value": 49.9,
+                            "effect": 0.5,
+                            "text": "Your order has shipped."
+                          }
+                        ]
+                      },
                       "relevance": 0.82,
                       "scores": {
                         "caller": 0.5,
@@ -127113,9 +127125,21 @@
                       "owner": "Owner",
                       "locale": "en-GB",
                       "updatedAt": "2026-12-17T09:30:00Z",
-                      "version": 1,
                       "itemId": "item_8421",
                       "score": 0.82,
+                      "sellScore": {
+                        "probability": 0.82,
+                        "horizonDays": 30,
+                        "scoredAt": "2026-12-17T09:30:00Z",
+                        "factors": [
+                          {
+                            "feature": "Feature",
+                            "value": 49.9,
+                            "effect": 0.5,
+                            "text": "Your order has shipped."
+                          }
+                        ]
+                      },
                       "relevance": 0.82,
                       "scores": {
                         "caller": 0.5,
@@ -145199,8 +145223,11 @@
                   ],
                   "erase": false,
                   "effects": [
-                    "Later events claiming these purposes are dropped by policy.",
-                    "Derived features, audiences and destination syncs are deleted."
+                    "collection_stopped",
+                    "audiences_exited",
+                    "destinations_stopped",
+                    "derived_data_rebuilt_for_remaining_purposes",
+                    "raw_events_kept_until_retention"
                   ],
                   "docs": "https://bivrotha.com/docs/consent/revoke",
                   "changeId": "1042"
@@ -145944,7 +145971,12 @@
                       "createdAt": "2026-12-17T10:00:01Z",
                       "subjectRef": "anon-123"
                     }
-                  ]
+                  ],
+                  "ids": [
+                    "anon-123"
+                  ],
+                  "denied": [],
+                  "answers": []
                 }
               }
             },
@@ -146730,8 +146762,13 @@
                   ],
                   "erase": true,
                   "effects": [
-                    "Later events claiming these purposes are dropped by policy.",
-                    "Derived features, audiences and destination syncs are deleted."
+                    "collection_stopped",
+                    "audiences_exited",
+                    "destinations_stopped",
+                    "derived_data_deleted",
+                    "profile_erased",
+                    "identifiers_erased",
+                    "raw_events_deleted"
                   ],
                   "docs": "https://bivrotha.com/docs/consent/revoke",
                   "changeId": "1042"
@@ -149521,7 +149558,10 @@
                   "captureBodies": "failed",
                   "maxAttempts": 33,
                   "maxAgeHours": 24,
-                  "lastDelivery": null,
+                  "lastDelivery": {
+                    "status": 200,
+                    "at": "2026-12-19T15:04:05Z"
+                  },
                   "health": {
                     "state": "ok",
                     "since": "2026-12-19T15:04:05Z",
@@ -154362,7 +154402,18 @@
                   },
                   "traceRetentionSeconds": 86400,
                   "sharedAnonymousIdAccounts": 5,
-                  "maxRecommendBodyBytes": 65536
+                  "maxRecommendBodyBytes": 65536,
+                  "dedupe": {
+                    "windowSeconds": 34128000,
+                    "scope": "organization",
+                    "testWindowSeconds": 3600,
+                    "lanes": {
+                      "live": "shared",
+                      "import": "shared",
+                      "test": "separate",
+                      "quarantined": "shared"
+                    }
+                  }
                 }
               }
             },
@@ -162100,7 +162151,8 @@
                       "action": "fix_sender",
                       "fix": "Send the named field; it is mandatory."
                     }
-                  ]
+                  ],
+                  "requestId": "req_8f2a6c1d"
                 }
               }
             }
@@ -162945,7 +162997,8 @@
                   },
                   "endpoints": {
                     "edge": "https://edge.bivrotha.com"
-                  }
+                  },
+                  "deployedAt": "2026-12-19T08:00:00Z"
                 }
               }
             },
@@ -163937,7 +163990,8 @@
                   "header": "X-Bivrotha-Visitor",
                   "subject": "anon_42",
                   "expiresAt": "2026-12-18T10:00:00Z",
-                  "requestId": "req_8f2a6c1d"
+                  "requestId": "req_8f2a6c1d",
+                  "issuedAt": "2026-12-17T10:00:00Z"
                 }
               }
             },
@@ -222300,6 +222354,7 @@
                     "stock",
                     "owner",
                     "locale",
+                    "sellScore",
                     "updatedAt",
                     "id",
                     "itemId",
@@ -222401,7 +222456,9 @@
               "vector_unavailable",
               "insufficient_support",
               "index_building",
-              "not_configured"
+              "not_configured",
+              "deadline",
+              "empty_scope"
             ]
           },
           "personalized": {
@@ -222534,16 +222591,61 @@
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                 },
-                "version": {
-                  "description": "Your own change counter for the item. When sent, the write only applies if the stored item has no higher version; an older one is skipped and listed in `skipped`. Wins over updatedAt when both sides hold one.",
-                  "type": "integer",
-                  "minimum": 0
-                },
                 "itemId": {
                   "type": "string"
                 },
                 "score": {
                   "type": "number"
+                },
+                "sellScore": {
+                  "description": "The item's modelled chance to sell within the catalog's horizon (MK-38), present when the catalog's sell-through score is on and the item is scored.",
+                  "type": "object",
+                  "properties": {
+                    "probability": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "horizonDays": {
+                      "type": "integer"
+                    },
+                    "scoredAt": {
+                      "type": "string"
+                    },
+                    "factors": {
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "feature": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "effect": {
+                            "type": "number"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "feature",
+                          "value",
+                          "effect",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "probability",
+                    "horizonDays"
+                  ],
+                  "additionalProperties": false
                 },
                 "relevance": {
                   "type": "number",
@@ -335084,6 +335186,7 @@
                 "stock",
                 "owner",
                 "locale",
+                "sellScore",
                 "updatedAt",
                 "id",
                 "itemId",
@@ -335333,6 +335436,7 @@
               "insufficient_support",
               "index_building",
               "not_configured",
+              "deadline",
               "empty_scope"
             ]
           },
@@ -335469,16 +335573,61 @@
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                 },
-                "version": {
-                  "description": "Your own change counter for the item. When sent, the write only applies if the stored item has no higher version; an older one is skipped and listed in `skipped`. Wins over updatedAt when both sides hold one.",
-                  "type": "integer",
-                  "minimum": 0
-                },
                 "itemId": {
                   "type": "string"
                 },
                 "score": {
                   "type": "number"
+                },
+                "sellScore": {
+                  "description": "The item's modelled chance to sell within the catalog's horizon (MK-38), present when the catalog's sell-through score is on and the item is scored.",
+                  "type": "object",
+                  "properties": {
+                    "probability": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "horizonDays": {
+                      "type": "integer"
+                    },
+                    "scoredAt": {
+                      "type": "string"
+                    },
+                    "factors": {
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "feature": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "effect": {
+                            "type": "number"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "feature",
+                          "value",
+                          "effect",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "probability",
+                    "horizonDays"
+                  ],
+                  "additionalProperties": false
                 },
                 "relevance": {
                   "type": "number",
@@ -373881,7 +374030,6 @@
               "invalid_envelope",
               "invalid_request",
               "bad_batch",
-              "wait_too_many",
               "too_deep",
               "bad_body",
               "schema_rejected",
@@ -373903,14 +374051,11 @@
               "server_only",
               "policy_denied",
               "visitor_token_invalid",
-              "visitor_token_revoked",
               "ip_not_allowed",
               "insufficient_scope",
               "network_not_enabled",
               "handoff_disabled",
               "consent_required",
-              "handoff_scope",
-              "audience_unknown",
               "not_found",
               "unknown_property",
               "unknown_connector",
@@ -373950,17 +374095,21 @@
               "ambiguous_purpose",
               "stale_receipt",
               "unknown_kid",
-              "idempotency_key_reused",
-              "idempotency_in_progress",
-              "url_too_long",
               "model_not_found",
               "app_not_registered",
               "app_token_invalid",
               "app_token_required",
               "attestation_invalid",
+              "audience_unknown",
               "event_not_allowed",
+              "handoff_scope",
+              "idempotency_in_progress",
+              "idempotency_key_reused",
               "reserved_subject_prefix",
               "source_paused",
+              "url_too_long",
+              "visitor_token_revoked",
+              "wait_too_many",
               "unknown_change",
               "invalid_preferences"
             ],
@@ -374573,6 +374722,7 @@
               "consent:denied",
               "consent:member_policy",
               "consent:gpc",
+              "consent:sale_share_opt_out",
               "consent:tombstoned",
               "no_consent_signal",
               "withdrawn",
@@ -374582,6 +374732,7 @@
               "denied",
               "member_policy",
               "gpc",
+              "sale_share_opt_out",
               "tombstoned",
               "duplicate",
               "not_stored",
@@ -374670,7 +374821,6 @@
               "envelope_schema",
               "partner_id_format",
               "server_only",
-              "identifiers_server_only",
               "ip",
               "gzip",
               "readable",
@@ -376662,7 +376812,8 @@
             "ok": "#/components/schemas/EdgeLookalikeOk",
             "insufficient_support": "#/components/schemas/EdgeLookalikeInsufficientSupport",
             "no_consent": "#/components/schemas/EdgeLookalikeNoConsent",
-            "index_building": "#/components/schemas/EdgeLookalikeIndexBuilding"
+            "index_building": "#/components/schemas/EdgeLookalikeIndexBuilding",
+            "deadline": "#/components/schemas/EdgeLookalikeDeadline"
           }
         }
       },

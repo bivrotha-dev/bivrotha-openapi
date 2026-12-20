@@ -14835,9 +14835,21 @@
                       "owner": "Owner",
                       "locale": "en-GB",
                       "updatedAt": "2026-12-17T09:30:00Z",
-                      "version": 1,
                       "itemId": "item_8421",
                       "score": 0.82,
+                      "sellScore": {
+                        "probability": 0.82,
+                        "horizonDays": 30,
+                        "scoredAt": "2026-12-17T09:30:00Z",
+                        "factors": [
+                          {
+                            "feature": "Feature",
+                            "value": 49.9,
+                            "effect": 0.5,
+                            "text": "Your order has shipped."
+                          }
+                        ]
+                      },
                       "relevance": 0.82,
                       "scores": {
                         "caller": 0.5,
@@ -127077,9 +127089,21 @@
                       "owner": "Owner",
                       "locale": "en-GB",
                       "updatedAt": "2026-12-17T09:30:00Z",
-                      "version": 1,
                       "itemId": "item_8421",
                       "score": 0.82,
+                      "sellScore": {
+                        "probability": 0.82,
+                        "horizonDays": 30,
+                        "scoredAt": "2026-12-17T09:30:00Z",
+                        "factors": [
+                          {
+                            "feature": "Feature",
+                            "value": 49.9,
+                            "effect": 0.5,
+                            "text": "Your order has shipped."
+                          }
+                        ]
+                      },
                       "relevance": 0.82,
                       "scores": {
                         "caller": 0.5,
@@ -200589,6 +200613,7 @@
                     "stock",
                     "owner",
                     "locale",
+                    "sellScore",
                     "updatedAt",
                     "id",
                     "itemId",
@@ -200690,7 +200715,9 @@
               "vector_unavailable",
               "insufficient_support",
               "index_building",
-              "not_configured"
+              "not_configured",
+              "deadline",
+              "empty_scope"
             ]
           },
           "personalized": {
@@ -200823,16 +200850,61 @@
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                 },
-                "version": {
-                  "description": "Your own change counter for the item. When sent, the write only applies if the stored item has no higher version; an older one is skipped and listed in `skipped`. Wins over updatedAt when both sides hold one.",
-                  "type": "integer",
-                  "minimum": 0
-                },
                 "itemId": {
                   "type": "string"
                 },
                 "score": {
                   "type": "number"
+                },
+                "sellScore": {
+                  "description": "The item's modelled chance to sell within the catalog's horizon (MK-38), present when the catalog's sell-through score is on and the item is scored.",
+                  "type": "object",
+                  "properties": {
+                    "probability": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "horizonDays": {
+                      "type": "integer"
+                    },
+                    "scoredAt": {
+                      "type": "string"
+                    },
+                    "factors": {
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "feature": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "effect": {
+                            "type": "number"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "feature",
+                          "value",
+                          "effect",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "probability",
+                    "horizonDays"
+                  ],
+                  "additionalProperties": false
                 },
                 "relevance": {
                   "type": "number",
@@ -313373,6 +313445,7 @@
                 "stock",
                 "owner",
                 "locale",
+                "sellScore",
                 "updatedAt",
                 "id",
                 "itemId",
@@ -313622,6 +313695,7 @@
               "insufficient_support",
               "index_building",
               "not_configured",
+              "deadline",
               "empty_scope"
             ]
           },
@@ -313758,16 +313832,61 @@
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                 },
-                "version": {
-                  "description": "Your own change counter for the item. When sent, the write only applies if the stored item has no higher version; an older one is skipped and listed in `skipped`. Wins over updatedAt when both sides hold one.",
-                  "type": "integer",
-                  "minimum": 0
-                },
                 "itemId": {
                   "type": "string"
                 },
                 "score": {
                   "type": "number"
+                },
+                "sellScore": {
+                  "description": "The item's modelled chance to sell within the catalog's horizon (MK-38), present when the catalog's sell-through score is on and the item is scored.",
+                  "type": "object",
+                  "properties": {
+                    "probability": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "horizonDays": {
+                      "type": "integer"
+                    },
+                    "scoredAt": {
+                      "type": "string"
+                    },
+                    "factors": {
+                      "maxItems": 3,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "feature": {
+                            "type": "string"
+                          },
+                          "value": {
+                            "type": "number"
+                          },
+                          "effect": {
+                            "type": "number"
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "feature",
+                          "value",
+                          "effect",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "probability",
+                    "horizonDays"
+                  ],
+                  "additionalProperties": false
                 },
                 "relevance": {
                   "type": "number",
