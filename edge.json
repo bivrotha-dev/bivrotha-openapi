@@ -874,8 +874,10 @@
                     "occurredAt": "2026-12-17T10:00:00Z",
                     "attributes": {
                       "order_id": "o_1042",
-                      "value": 89,
-                      "currency": "EUR"
+                      "revenue": {
+                        "amount": "89.00",
+                        "currency": "EUR"
+                      }
                     }
                   },
                   {
@@ -890,8 +892,10 @@
                     "occurredAt": "2026-12-17T10:00:00Z",
                     "attributes": {
                       "order_id": "o_1043",
-                      "value": 24.5,
-                      "currency": "EUR"
+                      "revenue": {
+                        "amount": "24.50",
+                        "currency": "EUR"
+                      }
                     }
                   }
                 ]
@@ -1300,6 +1304,189 @@
         ],
         "x-since": "2026-12-01",
         "x-meter": "none"
+      }
+    },
+    "/v1/catalog/owners": {
+      "put": {
+        "tags": [
+          "recommend"
+        ],
+        "operationId": "putCatalogOwners",
+        "summary": "Upsert owner (seller) records: status, rating and attributes",
+        "description": "Server credentials only. Writes 1-1000 owner records of a catalog (the same records as PUT /api/v1/catalogs/owners). A field left out is kept; an owner the catalog does not hold yet is created active. A paused or suspended owner's items stay in the catalog and are left out of every recommend answer from the next call (a re-rank lists them in `removed` with reason owner_inactive); setting the owner back to active serves them again. With `test` nothing is stored.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "lookup"
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "owners"
+                ],
+                "properties": {
+                  "catalog": {
+                    "type": "string",
+                    "description": "Catalog name (default `default`)."
+                  },
+                  "owners": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1000,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 256
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "active",
+                            "paused",
+                            "suspended"
+                          ],
+                          "description": "A new owner is active. A paused or suspended owner's items leave every recommend answer from the next call."
+                        },
+                        "rating": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0,
+                          "maximum": 5,
+                          "description": "0 to 5; null clears the rating."
+                        },
+                        "attributes": {
+                          "type": "object",
+                          "maxProperties": 64,
+                          "additionalProperties": {
+                            "oneOf": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              },
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "type": "array",
+                                "maxItems": 32,
+                                "items": {
+                                  "type": "string"
+                                }
+                              }
+                            ]
+                          },
+                          "description": "Merged by key; a key sent as null is removed. Rules and filters read them as owner.<key>."
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "catalog": "shop",
+                "owners": [
+                  {
+                    "id": "seller-12",
+                    "status": "suspended"
+                  },
+                  {
+                    "id": "seller-7",
+                    "rating": 4.8,
+                    "attributes": {
+                      "tier": "gold"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "catalog",
+                    "owners"
+                  ],
+                  "properties": {
+                    "catalog": {
+                      "type": "string"
+                    },
+                    "owners": {
+                      "type": "integer"
+                    },
+                    "test": {
+                      "type": "boolean",
+                      "description": "true when the call was a test and nothing was stored."
+                    },
+                    "stored": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
       }
     },
     "/v1/compat/d/{dialect}/{rest...}": {
@@ -2336,6 +2523,153 @@
         "description": {
           "$append": "A generic source can set `challenge.header` and `challenge.field` in its mapping: send `?source=<sourceKey>` and the answer is `{<field>: <value of that request header>}`."
         }
+      }
+    },
+    "/v1/connectors/{name}/panel": {
+      "get": {
+        "tags": [
+          "ingest"
+        ],
+        "operationId": "readConnectorPanel",
+        "summary": "A chat product reads the profile panel of the person in front of it, signed with its own source secret",
+        "description": "For a support chat entry (chatly, concierge) whose source was connected with `reads: [\"panel\"]` (`POST /api/v1/integrations`, or `PATCH /api/v1/connectors/{connector}/{sourceKey}`). The source key is `?source=`; `subject` is `person:<id>`, `ext:<namespace>:<id>` or `hashed_email:<sha256>`. Sign the request line, not a body: `X-Bivrotha-Signature: t=<unix>,v1=<hex HMAC-SHA256(secret, t + \".\" + \"GET \" + path + \"?\" + rawQuery)>`, where `path` and `rawQuery` are exactly as sent (the query string is signed as written, so a changed subject fails), within 5 minutes of the server's clock. The answer is the panel of `GET /api/v1/profiles/panel` with its default layout, cut to what the person's consent grants for personalization. Answers 403 `reads_not_enabled` for a source without the read and 429 above 10 requests a second per source. A leaked source secret can read panels of any person of the property while the read is on: turn it off with `reads: []`, rotate the secret, or disconnect the source. Every read is written to the audit log.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The entry id: an integration whose catalog entry offers the panel read."
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The source key the product sends its events with."
+          },
+          {
+            "name": "subject",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "description": "`person:<id>`, `ext:<namespace>:<id>` or `hashed_email:<sha256 of the lower-cased address>`."
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "`t=<unix>,v1=<hex HMAC-SHA256 of t.<GET path?rawQuery>>`, 5 minute tolerance."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The panel",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorPanel"
+                },
+                "example": {
+                  "subject": "person:acc_T6",
+                  "known": true,
+                  "plan": "pro",
+                  "interests": [
+                    {
+                      "node": "shipping",
+                      "score": 0.8
+                    }
+                  ],
+                  "lastActions": [
+                    {
+                      "name": "page_viewed",
+                      "at": "2026-12-19T08:00:00Z"
+                    }
+                  ],
+                  "lastSeen": "2026-12-19T08:00:00Z",
+                  "scores": {
+                    "likely_to_churn": 0.42
+                  },
+                  "audiences": [
+                    {
+                      "id": "a1",
+                      "name": "Trial users"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error",
+            "description": "The signature is missing, does not verify, is outside the 5 minute tolerance, or names an unknown source (all look alike)."
+          },
+          "403": {
+            "$ref": "#/components/responses/Error",
+            "description": "`reads_not_enabled`: the source was not connected with the panel read."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "`rate_limited`: more than 10 panel reads a second for the source (`Retry-After` 1)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "signature_mismatch",
+            "signature_missing",
+            "timestamp_skew"
+          ],
+          "403": [
+            "reads_not_enabled"
+          ],
+          "404": [
+            "unknown_connector"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "profile_unavailable",
+            "resolver"
+          ]
+        },
+        "x-since": "2026-12-20",
+        "x-meter": "none"
       }
     },
     "/v1/connectors/{name}/test": {
@@ -9568,8 +9902,10 @@
                 ],
                 "attributes": {
                   "item_id": "sku-1",
-                  "price": 19.5,
-                  "currency": "USD"
+                  "price": {
+                    "amount": "19.50",
+                    "currency": "USD"
+                  }
                 }
               }
             }
@@ -16360,8 +16696,10 @@
                     "occurredAt": "2026-06-01T09:00:00Z",
                     "attributes": {
                       "order_id": "o_0007",
-                      "value": 120,
-                      "currency": "EUR"
+                      "revenue": {
+                        "amount": "120.00",
+                        "currency": "EUR"
+                      }
                     }
                   }
                 ]
@@ -19021,7 +19359,7 @@
           "burst": 400,
           "counter": "live"
         },
-        "description": "Changes after the cursor `after`, oldest first. `kinds` keeps only those kinds (rows of other kinds are skipped and `next` moves past them). A person's consent changes arrive as `consent_changed` rows: `GET /v1/profiles/changes?subject=acct-9&kinds=consent_changed` lists what was granted and withdrawn, when, and from where. Rows are kept 7 days; read the people who hold a consent now with `GET /api/v1/consent/subjects` on the management host.",
+        "description": "Changes after the cursor `after`, oldest first. `kinds` keeps only those kinds (rows of other kinds are skipped and `next` moves past them). A person's consent changes arrive as `consent_changed` rows: `GET /v1/profiles/changes?subject=acct-9&kinds=consent_changed` lists what was granted and withdrawn, when, and from where. Rows are kept 7 days; read the people who hold a consent now with `GET /api/v1/consent/subjects` on the management host. Kinds written for every profile: `trait_changed` (detail {key, from, to, method, eventId}: a trait took a new value or was removed), `state_changed` (detail {field: intent|lifecycle, from, to, since}: for example `intent` from `research` to `purchase_ready`), `computed_crossed` (detail {trait, value, previous, op, threshold, direction: up|down}: a computed trait passed a threshold its `notify` list names), `profile_created` (detail {profileId}) and `consent_changed`, `identity_merged` and the other kinds above. `kinds=state_changed,computed_crossed` keeps only those; a name that is not a change kind is a 400 naming `kinds`. A kind the organization switched off in the change settings is never written.",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -19075,7 +19413,7 @@
           "profiles"
         ],
         "operationId": "profileChangeStream",
-        "summary": "Server-sent events of profile changes; reconnect with Last-Event-ID. Streams close after 10 minutes.",
+        "summary": "Server-sent events of profile changes; reconnect with Last-Event-ID. Streams close after 10 minutes. `kinds` and `subject` filter the stream as they filter the feed.",
         "security": [
           {
             "propertySecret": [],
@@ -22148,7 +22486,7 @@
           ]
         },
         "x-meter": "none",
-        "description": "`add` maps a key to entries: a value, or `{value, weight, expiresAt, addedAt, note}`. `remove` maps a key to values; when a key is in both, the removal runs first. A list holds at most 100 entries (10,000 for `hidden_items`, the hide list). Past the cap the oldest entries by `addedAt` are dropped and `warnings` carries `{code: \"truncated\", key, cap, dropped}`; a PATCH never answers 422 for length. `ttlDays` (1 to 365, default 90) is how long a `hidden_items` entry without its own `expiresAt` stays. Only list keys can be patched, and a PATCH takes no `?group=`. A bound key (`hidden_sellers`, `followed_sellers`, or a key the org bound to an item field) acts on recommendations at once. The body is limited to 256 KiB; page larger adds.",
+        "description": "`add` maps a key to entries: a value, or `{value, weight, expiresAt, addedAt, note}`. `remove` maps a key to values; when a key is in both, the removal runs first. A list holds at most 100 entries (10,000 for `hidden_items`, the hide list). Past the cap the oldest entries by `addedAt` are dropped and `warnings` carries `{code: \"truncated\", key, cap, dropped}`; a PATCH never answers 422 for length. `ttlDays` (1 to 365, default 90) is how long a `hidden_items` entry without its own `expiresAt` stays. Only list keys can be patched, and a PATCH takes no `?group=`. A bound key (`hidden_sellers`, `followed_sellers`, or a key the org bound to an item field) acts on recommendations at once. The body is limited to 256 KiB; page larger adds. A key may be an aspect key whose short name is a list preference (`commerce.favorite_brands` patches `brand`).",
         "x-sdk-name": "profiles.updatePreferences",
         "x-sdk-aliases": [
           "patchPreferences"
@@ -22182,6 +22520,15 @@
           },
           {
             "$ref": "#/components/parameters/identityToken"
+          },
+          {
+            "name": "keys",
+            "in": "query",
+            "required": false,
+            "description": "Only these preferences: a comma list of at most 50 keys, each a short name (`brand`) or an aspect key (`commerce.favorite_brands`). The two names of one fact answer the same entry.",
+            "schema": {
+              "type": "string"
+            }
           },
           {
             "$ref": "#/components/parameters/apiVersion"
@@ -22305,7 +22652,7 @@
         "x-sdk-aliases": [
           "getPreferences"
         ],
-        "description": "Read the subject's stored preferences: the winning value per key (stated over inferred over network), every standard and custom key.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
+        "description": "Read the subject's stored preferences: the winning value per key (stated over inferred over network), every standard and custom key.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`. A preference key is a name, or an aspect key (`domain.field`) the person can state: an aspect whose sources include `declared` that the org has switched on. The standard names `brand`, `hidden_brands`, `locale`, `condition`, `channel_email`, `channel_sms`, `channel_push` and `channel_in_app` stand for `commerce.favorite_brands`, `commerce.avoided_brands`, `communication_preferences.preferred_language`, `marketplace_buyer.preferred_item_condition` and the opt-in aspects `email_opt_in`, `sms_opt_in`, `push_opt_in` and `in_app_messages_enabled`; each fact has one entry, under the short name, with `aspect` naming the aspect.",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -22512,7 +22859,7 @@
         "x-sdk-aliases": [
           "putPreferences"
         ],
-        "description": "Set preferences: stated by default, or inferred/network with a confidence (server only).\n\nSide effects: Sets the subject's preferences (stated by default); consent-gated, and an audit trail entry is kept.\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
+        "description": "Set preferences: stated by default, or inferred/network with a confidence (server only).\n\nSide effects: Sets the subject's preferences (stated by default); consent-gated, and an audit trail entry is kept.\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`. A key may be an aspect key (`domain.field`) the person can state: `{\"values\": {\"commerce.favorite_brands\": [\"Nike\"]}}` writes the same entry as `{\"values\": {\"brand\": [\"Nike\"]}}`. The value must fit the aspect; a key that is not declarable is a 422 `invalid_preferences` with the rule `aspect is not declarable`. The value is a stated aspect value: audience `trait` leaves, derivations and lookalikes read it, and no event overrides it. Null removes it and the data decides again.",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -29844,6 +30191,46 @@
         },
         "additionalProperties": true
       },
+      "ComputedCrossedDetail": {
+        "type": "object",
+        "description": "kind computed_crossed: a computed trait passed one of the thresholds in its `notify` list, once per crossing. `direction` is the way the value moved (a `lte` threshold reached is `down`). `previous` is the value last seen for the profile (its last event, or the last crossing). Written after an event and by the hourly sweep, so a window that lapses crosses without an event.",
+        "required": [
+          "trait",
+          "value",
+          "op",
+          "threshold",
+          "direction"
+        ],
+        "properties": {
+          "trait": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          },
+          "previous": {
+            "type": "number"
+          },
+          "op": {
+            "type": "string",
+            "enum": [
+              "gte",
+              "lte"
+            ]
+          },
+          "threshold": {
+            "type": "number"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "additionalProperties": true
+      },
       "ConnectorBatchResult": {
         "type": "object",
         "description": "What became of one envelope of a batch, in request order.",
@@ -29905,6 +30292,107 @@
             "description": "The challenge value the source sent, echoed back."
           }
         }
+      },
+      "ConnectorPanel": {
+        "type": "object",
+        "description": "The profile panel of one person, as GET /api/v1/profiles/panel answers it with the default layout.",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "known": {
+            "type": "boolean",
+            "description": "false when Bivrotha has nothing of the person."
+          },
+          "plan": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The `plan` trait, else `subscription_plan`, when it is a string."
+          },
+          "interests": {
+            "type": "array",
+            "description": "The five highest interests.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "node": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "node",
+                "score"
+              ]
+            }
+          },
+          "lastActions": {
+            "type": "array",
+            "description": "The five latest events.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "name",
+                "at"
+              ]
+            }
+          },
+          "lastSeen": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "scores": {
+            "type": "object",
+            "description": "Score of each model that has one, by model name.",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "audiences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "subject",
+          "known",
+          "plan",
+          "interests",
+          "lastActions",
+          "lastSeen",
+          "scores",
+          "audiences"
+        ]
       },
       "ConnectorTestEvent": {
         "type": "object",
@@ -36111,6 +36599,17 @@
           "fix": {
             "$ref": "#/components/schemas/Fix",
             "description": "On a receipt warning that is a consent drop (no_stored_consent): the call that records the consent."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "not_object",
+              "extra_keys",
+              "amount_not_decimal",
+              "amount_too_large",
+              "currency_not_code"
+            ],
+            "description": "On a `type:money` entry: why the value is not money. not_object: the value is not a number, a decimal string or an object; extra_keys: the object has keys other than amount and currency; amount_not_decimal: amount is not a decimal string or number; amount_too_large: amount has more than 15 integer digits; currency_not_code: the currency is not three letters (or is missing)."
           }
         }
       },
@@ -36171,9 +36670,27 @@
               "type:timestamp",
               "type:taxonomy_ref",
               "type:money",
+              "money_rewritten",
+              "money_rounded",
+              "money:negative",
+              "currency:not_iso4217",
+              "revenue_mismatch",
+              "currency_mismatch",
               "type:enum",
               "type:array",
               "type:object",
+              "type:quantity",
+              "type:duration",
+              "type:percent",
+              "type:country",
+              "type:url",
+              "type:item_ref",
+              "duration_rewritten",
+              "country_rewritten",
+              "minimum",
+              "maximum",
+              "min_items",
+              "item_ref:unknown",
               "range_1_500",
               "range_1_100",
               "range_60_2592000",
@@ -40136,7 +40653,10 @@
               "recently_updated",
               "lookalike",
               "from_followed",
-              "ending_soon"
+              "ending_soon",
+              "more_from_owner",
+              "upcoming",
+              "upcoming_for_you"
             ]
           },
           "share": {
@@ -40388,6 +40908,10 @@
           },
           "reasonCode": {
             "$ref": "#/components/schemas/ReasonCode"
+          },
+          "aspect": {
+            "type": "string",
+            "description": "The aspect key this preference is the stated value of, when it is one (`brand` is `commerce.favorite_brands`; a key written as `domain.field` is its own aspect). A stated preference and a stated aspect value are one record: the entry is the same whichever name was written or asked."
           },
           "entries": {
             "type": "object",
@@ -40975,10 +41499,11 @@
         }
       },
       "PreferencesPatch": {
-        "type": "object",
-        "description": "Add and remove entries of list preferences.",
         "properties": {
           "add": {
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]{0,63}(\\.[a-z][a-z0-9_]{0,63})?$"
+            },
             "type": "object",
             "description": "key -> entries to add.",
             "additionalProperties": {
@@ -40990,6 +41515,9 @@
             }
           },
           "remove": {
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]{0,63}(\\.[a-z][a-z0-9_]{0,63})?$"
+            },
             "type": "object",
             "description": "key -> values to remove.",
             "additionalProperties": {
@@ -41010,6 +41538,8 @@
             "description": "How long a `hidden_items` entry without `expiresAt` stays."
           }
         },
+        "type": "object",
+        "description": "Add and remove entries of list preferences.",
         "additionalProperties": false
       },
       "PreferencesWrite": {
@@ -41021,7 +41551,10 @@
           "values": {
             "type": "object",
             "additionalProperties": true,
-            "description": "key -> value; null clears the key. A list value may hold entries `{value, weight, expiresAt, addedAt, note}` next to plain strings. A list over its cap (100, or 10000 for hidden_items) is cut to its head and answered with a `truncated` warning; it is not rejected."
+            "description": "key -> value; null clears the key. A list value may hold entries `{value, weight, expiresAt, addedAt, note}` next to plain strings. A list over its cap (100, or 10000 for hidden_items) is cut to its head and answered with a `truncated` warning; it is not rejected.",
+            "propertyNames": {
+              "pattern": "^[a-z][a-z0-9_]{0,63}(\\.[a-z][a-z0-9_]{0,63})?$"
+            }
           },
           "source": {
             "type": "string",
@@ -42467,6 +43000,19 @@
           }
         }
       },
+      "ProfileCreatedDetail": {
+        "type": "object",
+        "description": "kind profile_created: the first time the organization has an id for a profile.",
+        "required": [
+          "profileId"
+        ],
+        "properties": {
+          "profileId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
       "ProfileFixtureDeleted": {
         "type": "object",
         "properties": {
@@ -43131,6 +43677,38 @@
           "analytics",
           "PURPOSE_ANALYTICS"
         ]
+      },
+      "QuantityValue": {
+        "type": "object",
+        "required": [
+          "value",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "description": "The value of an attribute whose registered type is `quantity` (EV-55). `unit` is one of the units of the data/units.json list (weight g, kg, oz, lb; length mm, cm, m, in, ft; volume ml, l, fl_oz, gal; area cm2, m2, ft2; count ea); a field may allow only some dimensions. A refusal is the rule `type:quantity` with a reason: not_object, extra_keys, value_invalid, unit_unknown or wrong_dimension. Other types added with it: `duration` (seconds; an ISO 8601 string is rewritten with the warning duration_rewritten), `percent` (0 to 100), `country` (ISO 3166-1 alpha-2; lower case is rewritten with country_rewritten), `url` (http or https, at most 2048 characters) and `item_ref` (1 to 256 characters; an id the catalog does not hold adds the warning item_ref:unknown). Registered fields may also carry min, max, minLength, maxLength, pattern, minItems, maxItems and each, refused with the rules minimum, maximum, min_length, max_length, pattern, min_items and max_items.",
+        "properties": {
+          "value": {
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+              }
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "examples": [
+              "kg"
+            ]
+          }
+        },
+        "example": {
+          "value": 1.2,
+          "unit": "kg"
+        }
       },
       "QuotaExceeded": {
         "properties": {
@@ -43998,6 +44576,17 @@
                 "originalLength": {
                   "type": "integer",
                   "description": "Rule `truncated`: the length the string had before the property's `oversize: truncate` policy cut it."
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "not_object",
+                    "extra_keys",
+                    "amount_not_decimal",
+                    "amount_too_large",
+                    "currency_not_code"
+                  ],
+                  "description": "On a `type:money` warning: the machine reason, as in FieldError.reason."
                 }
               }
             }
@@ -44216,6 +44805,59 @@
           }
         }
       },
+      "RecommendDiversityRule": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "One diversity rule: at most `max` items per value of `field`, and `minGap` items between two items that share a value. Send max, minGap or both.",
+        "properties": {
+          "field": {
+            "type": "string",
+            "description": "Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department, gender and groupId (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
+          },
+          "max": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "A hard cap: at most this many items of one value are in the list. The best ranked items keep their places; later ones of the value are dropped (re-rank mode lists them in removed with reason diversity)."
+          },
+          "minGap": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "description": "Best effort: an item is not placed while any of the last minGap placed items share its value for the field. When no remaining item passes, the best ranked one that passes the caps is placed anyway, so a list is never shortened by minGap. A pinned item bypasses minGap, never max."
+          }
+        }
+      },
+      "RecommendExposure": {
+        "type": "object",
+        "description": "What the slot's exposure rule (PUT /api/v1/catalogs/slots, `exposure`) did to this answer. Present when the slot has one.",
+        "required": [
+          "field",
+          "capped",
+          "explored"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "owner",
+              "brand"
+            ],
+            "description": "The item field the rule counts impressions by."
+          },
+          "capped": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The values whose share of today's impressions in the slot is at or above `maxShare` (once the slot has `minSample` impressions today). Their items were moved behind all others; none was removed."
+          },
+          "explored": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many items the exploration positions added (each carries exploration: true and reason.code exploration)."
+          }
+        }
+      },
       "RecommendFatigue": {
         "type": "object",
         "additionalProperties": false,
@@ -44289,7 +44931,7 @@
           },
           "attributes": {
             "type": "object",
-            "description": "Keep items whose attribute matches. A value is a string, number or boolean (equal), a list of up to 100 (any of) or a number range {gte, gt, lte, lt}: the item passes when any of its values for the attribute (a list attribute has several) matches. A wanted number compares numerically, a wanted string by its exact text. Every key must match. Send a key as filters.attributes.<key>, never as a dotted top-level key.",
+            "description": "Keep items whose attribute matches. A value is a string, number or boolean (equal), a list of up to 100 (any of) or a number range {gte, gt, lte, lt}: the item passes when any of its values for the attribute (a list attribute has several) matches. A wanted number compares numerically, a wanted string by its exact text. An object {eq, ne, in, known, gte, gt, lte, lt} compares one attribute (eq and ne a value, in a list, known true or false for present or absent; the bounds are numbers). The names riskScore, ownerRating, authenticity, kind, price and stock read the item's own field, and `attributes.<key>` names an attribute explicitly. Every key must match. Send a key as filters.attributes.<key>, never as a dotted top-level key.",
             "additionalProperties": {
               "oneOf": [
                 {
@@ -44337,6 +44979,72 @@
                       "type": "number"
                     }
                   }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "minProperties": 1,
+                  "description": "A comparison: {eq, ne, in, known} and the number bounds {gte, gt, lte, lt}, any combination; every part must hold.",
+                  "properties": {
+                    "eq": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "ne": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "boolean"
+                        }
+                      ]
+                    },
+                    "in": {
+                      "type": "array",
+                      "maxItems": 100,
+                      "items": {
+                        "oneOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "known": {
+                      "type": "boolean"
+                    },
+                    "gte": {
+                      "type": "number"
+                    },
+                    "gt": {
+                      "type": "number"
+                    },
+                    "lte": {
+                      "type": "number"
+                    },
+                    "lt": {
+                      "type": "number"
+                    }
+                  }
                 }
               ]
             }
@@ -44364,6 +45072,37 @@
             "minimum": 1,
             "maximum": 100,
             "description": "For bundle_with: how many items the bundle needs. The answer's `bundle.missing` says how many more the owner would have to list; the limit rises to this when it is not set."
+          },
+          "kinds": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "enum": [
+                "fixed",
+                "auction",
+                "drop",
+                "group_buy",
+                "show"
+              ]
+            },
+            "description": "Keep items of these sale kinds."
+          },
+          "endsWithinHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "The window of the ending_soon strategy in hours (default 72)."
+          },
+          "startsWithinHours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720,
+            "description": "The window of the upcoming and upcoming_for_you strategies in hours (default 168)."
+          },
+          "includeFlagged": {
+            "type": "boolean",
+            "description": "Return items whose authenticity is flagged too (default false: they are left out of every answer)."
           },
           "strict": {
             "type": "boolean",
@@ -44749,7 +45488,11 @@
               "stated_preference",
               "interest",
               "followed_owner",
-              "ending_soon"
+              "ending_soon",
+              "upcoming",
+              "more_from_owner",
+              "exploration",
+              "sponsored"
             ],
             "x-enum-descriptions": [
               "Matches your interests",
@@ -44771,7 +45514,11 @@
               "Matches your saved preferences",
               "Based on what you viewed",
               "New from someone you follow",
-              "Ending soon"
+              "Ending soon",
+              "Opens soon",
+              "More from the same seller",
+              "New to discover",
+              "Sponsored"
             ]
           },
           "text": {
@@ -44810,7 +45557,7 @@
           "code",
           "text"
         ],
-        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner.\nending_soon: 'Ending soon'. ending_soon strategy: the item's availableUntil is within 72 hours."
+        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner.\nending_soon: 'Ending soon'. ending_soon strategy: the item's availableUntil is within 72 hours.\nupcoming: 'Opens soon'. upcoming and upcoming_for_you strategies: the item's availableFrom is still ahead.\nmore_from_owner: 'More from the same seller'. more_from_owner strategy; reason.owner names the seller.\nexploration: 'New to discover'. The item was placed by an exploration slot of the answer.\nsponsored: 'Sponsored'. The item was placed by request.sponsored (RC-69); the answer item also carries sponsored: true. Always show the label wherever you render the item yourself."
       },
       "RecommendRequest": {
         "type": "object",
@@ -44870,9 +45617,12 @@
               "lookalike",
               "from_followed",
               "ending_soon",
+              "more_from_owner",
+              "upcoming",
+              "upcoming_for_you",
               "for_query"
             ],
-            "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed. from_followed lists new items (last 30 days) from the owners in the subject's followed_owners, newest first; it needs the recommendations purpose and a followed owner, else the fallbacks answer. ending_soon lists items whose availableUntil is within the next 72 hours, the soonest end first (reason ending_soon); it reads the catalog only, so it needs no consent and a person's taste only orders items that end at the same time."
+            "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed. from_followed lists new items (last 30 days) from the owners in the subject's followed_owners, newest first; it needs the recommendations purpose and a followed owner, else the fallbacks answer. ending_soon lists items whose availableUntil is within the next 72 hours (filters.endsWithinHours, 1-720, changes the window), the soonest end first (reason ending_soon); it reads the catalog only, so it needs no consent and a person's taste only orders items that end at the same time. upcoming lists items whose availableFrom is still ahead, within filters.startsWithinHours (default 168), the soonest opening first (reason upcoming); upcoming_for_you does the same ordered by the person's taste and followed owners. An upcoming item is returned by these two strategies only; every other strategy holds it back until it opens."
           },
           "context": {
             "$ref": "#/components/schemas/LookalikeContext",
@@ -45037,6 +45787,11 @@
                 "imageHeight",
                 "availableFrom",
                 "availableUntil",
+                "kind",
+                "authenticity",
+                "riskScore",
+                "ownerStatus",
+                "ownerRating",
                 "id",
                 "itemId",
                 "score",
@@ -45047,7 +45802,7 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender, groupId, images, imageWidth, imageHeight, availableFrom, availableUntil. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. image brings images, imageWidth and imageHeight with it (images and the two sizes alone select the same group); price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender, groupId, images, imageWidth, imageHeight, availableFrom, availableUntil, kind, authenticity, riskScore, ownerStatus, ownerRating. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. image brings images, imageWidth and imageHeight with it (images and the two sizes alone select the same group); price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
             "maxItems": 32
           },
           "propertyId": {
@@ -45086,6 +45841,16 @@
               "maxLength": 256
             },
             "description": "For bundle_with: the items in the person's cart, besides or instead of itemId. The bundle's owner is the owner of itemId, else the owner most of these items share (a tie goes to the one listed first). They are also left out of the answer. At most 100."
+          },
+          "entitlements": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Server credentials only (403 server_only otherwise): audience ids the person is known to belong to, for example from your own entitlement system. They count as membership for an item's visibleTo and visibleFrom, in addition to the audiences the person is in."
           },
           "interestContext": {
             "type": "string",
@@ -45423,7 +46188,7 @@
                     "unknown",
                     "diversity"
                   ],
-                  "description": "seen (in seenIds), viewed, purchased, hidden, excluded (filters.excludeIds), unknown (not in the catalog; filters.knownOnly), unavailable (out of stock, available:false, or status sold or ended, whatever filters.inStock says), fatigued (rules.fatigue with exclude: the person was shown it too often without a click), diversity (rules.diversity cap) or filtered (any other filter). Candidates cut only by limit are not listed."
+                  "description": "seen (in seenIds), viewed, purchased, hidden, excluded (filters.excludeIds), unknown (not in the catalog; filters.knownOnly), unavailable (out of stock, available:false, or status sold or ended, whatever filters.inStock says), not_started (before availableFrom), ended (from availableUntil on), owner_inactive (the owner's record is paused or suspended), flagged (authenticity flagged, unless filters.includeFlagged), not_entitled (visibleTo or visibleFrom keeps the item from this person), fatigued (rules.fatigue with exclude: the person was shown it too often without a click), collapsed (another member of its groupId ranked higher), diversity (rules.diversity cap) or filtered (any other filter). Candidates cut only by limit are not listed."
                 },
                 "by": {
                   "type": "string",
@@ -45566,6 +46331,46 @@
                       }
                     }
                   }
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "auction",
+                    "drop",
+                    "group_buy",
+                    "show"
+                  ],
+                  "description": "How the item is sold; absent for a fixed-price item. Returned when named in `fields` or with the full item."
+                },
+                "authenticity": {
+                  "type": "string",
+                  "enum": [
+                    "verified",
+                    "unverified",
+                    "flagged"
+                  ],
+                  "description": "The item's authenticity status; a flagged item is returned only with filters.includeFlagged."
+                },
+                "riskScore": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "0 (safe) to 1 (risky), as stored on the item."
+                },
+                "ownerStatus": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "paused",
+                    "suspended"
+                  ],
+                  "description": "The status of the item's owner record when the owner has one; an item of a paused or suspended owner is never returned."
+                },
+                "ownerRating": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5,
+                  "description": "The owner's rating from the owner record, 0 to 5."
                 },
                 "preferences": {
                   "type": "array",
@@ -45842,6 +46647,9 @@
             },
             "description": "Blended answers (strategy mix): one entry per component, in request order."
           },
+          "exposure": {
+            "$ref": "#/components/schemas/RecommendExposure"
+          },
           "sponsored": {
             "$ref": "#/components/schemas/RecommendSponsoredReport"
           },
@@ -45959,21 +46767,20 @@
             "description": "Rescale matching items by 1 - weight (weight 0 to 1). field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department, gender and groupId (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
           },
           "diversity": {
-            "type": "object",
-            "required": [
-              "field",
-              "max"
-            ],
-            "properties": {
-              "field": {
-                "type": "string"
+            "description": "Caps repeats of a field value and spaces them out (docs/recommendations.md, section 6). One rule, or a list of up to 5 that are all enforced together. The list is built position by position: each place takes the best ranked unused item that passes every max and every minGap.",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RecommendDiversityRule"
               },
-              "max": {
-                "type": "integer",
-                "minimum": 1
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 5,
+                "items": {
+                  "$ref": "#/components/schemas/RecommendDiversityRule"
+                }
               }
-            },
-            "description": "At most max items per value of field in the list. field: Besides id, brand, category, owner, locale, currency and attributes.<key>: condition, size, sizeSystem, color, material, department, gender and groupId (an item that has no such field answers with the attribute of the same name; a list field such as color matches by any element)."
+            ]
           },
           "countOwnerInteractions": {
             "type": "boolean",
@@ -46325,9 +47132,27 @@
               "type:timestamp",
               "type:taxonomy_ref",
               "type:money",
+              "money_rewritten",
+              "money_rounded",
+              "money:negative",
+              "currency:not_iso4217",
+              "revenue_mismatch",
+              "currency_mismatch",
               "type:enum",
               "type:array",
               "type:object",
+              "type:quantity",
+              "type:duration",
+              "type:percent",
+              "type:country",
+              "type:url",
+              "type:item_ref",
+              "duration_rewritten",
+              "country_rewritten",
+              "minimum",
+              "maximum",
+              "min_items",
+              "item_ref:unknown",
               "range_1_500",
               "range_1_100",
               "range_60_2592000",
@@ -47265,6 +48090,38 @@
           }
         }
       },
+      "StateChangeDetail": {
+        "type": "object",
+        "description": "kind state_changed: the organization's intent or lifecycle of the profile moved. The first state a profile gets is not a change. `since` is when the new state began (null when not known).",
+        "required": [
+          "field",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "intent",
+              "lifecycle"
+            ]
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "since": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": true
+      },
       "StoredConsent": {
         "properties": {
           "ageBand": {
@@ -47511,6 +48368,37 @@
             "description": "Trace context of the sending request."
           }
         }
+      },
+      "TraitChangeDetail": {
+        "type": "object",
+        "description": "kind trait_changed. `from` and `to` are the value before and after, null when the trait was absent or was removed; a value longer than 1 KiB is left out (null) and `truncated` is true. `method` is how the new value is known: declared, observed or inferred. At most 20 rows per event; the trait history keeps every change.",
+        "required": [
+          "key",
+          "method"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "from": {},
+          "to": {},
+          "method": {
+            "type": "string",
+            "enum": [
+              "declared",
+              "observed",
+              "inferred"
+            ]
+          },
+          "eventId": {
+            "type": "string",
+            "description": "The event that made the change."
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": true
       },
       "TraitExplain": {
         "type": "object",
