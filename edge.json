@@ -39432,7 +39432,43 @@
               "signature_mismatch",
               "signature_missing",
               "simulate_not_allowed",
-              "timestamp_skew"
+              "timestamp_skew",
+              "unknown_seed",
+              "group_token_route",
+              "group_mismatch",
+              "group_tokens_disabled",
+              "embed_token_invalid",
+              "embed_scope",
+              "links_server_only",
+              "links_not_configured",
+              "audience_not_found",
+              "parameterised_unsupported",
+              "group_not_found",
+              "group_exists",
+              "too_many_members",
+              "import_not_running",
+              "offset_gap",
+              "chunk_conflict",
+              "import_not_found",
+              "past_retention",
+              "corrections_unavailable",
+              "effects_unavailable",
+              "reads_not_enabled",
+              "group_token_only",
+              "identity_token_invalid",
+              "identity_mismatch",
+              "identity_token_required",
+              "group_required",
+              "not_parameterised",
+              "target_exists",
+              "identity_frozen",
+              "event_pending",
+              "fixtures_non_production",
+              "fixture_limit",
+              "fixture_not_found",
+              "invalid_profile_fixture",
+              "cursor_expired",
+              "reserved_event_name"
             ],
             "x-code-table": [
               {
@@ -40104,6 +40140,36 @@
                 "code": "unknown_seed",
                 "status": 404,
                 "meaning": "`POST /v1/lookalike/score` named a seed the org does not have. List the seeds with `GET /api/v1/lookalike/seeds`."
+              },
+              {
+                "code": "effects_unavailable",
+                "status": 503,
+                "meaning": "A connector notification's effects (an erase or a link) could not be carried out. Nothing was changed; the sender should retry."
+              },
+              {
+                "code": "reads_not_enabled",
+                "status": 403,
+                "meaning": "The source may not read panels; connect it with `reads: [\"panel\"]`."
+              },
+              {
+                "code": "group_token_only",
+                "status": 403,
+                "meaning": "The route answers only to a group-bound token (`GET /v1/group-tokens/me`)."
+              },
+              {
+                "code": "identity_token_invalid",
+                "status": 401,
+                "meaning": "The `X-Bivrotha-Identity` token did not verify: no issuer registered, an unknown issuer, a wrong audience, expired or badly signed."
+              },
+              {
+                "code": "identity_mismatch",
+                "status": 403,
+                "meaning": "`subject.accountId` names a different account than the identity token proves."
+              },
+              {
+                "code": "identity_token_required",
+                "status": 401,
+                "meaning": "The property accepts a browser `accountId` only with the identity provider's token (`X-Bivrotha-Identity`)."
               }
             ],
             "description": "Stable machine code. `anyOf` lists every code of this host; any other string is a code added later.",
@@ -40234,7 +40300,23 @@
                   "unknown_change",
                   "url_too_long",
                   "visitor_token_revoked",
-                  "wait_too_many"
+                  "wait_too_many",
+                  "audience_not_found",
+                  "parameterised_unsupported",
+                  "group_not_found",
+                  "group_exists",
+                  "too_many_members",
+                  "import_not_found",
+                  "past_retention",
+                  "corrections_unavailable",
+                  "effects_unavailable",
+                  "reads_not_enabled",
+                  "group_token_only",
+                  "identity_token_invalid",
+                  "identity_mismatch",
+                  "identity_token_required",
+                  "event_pending",
+                  "reserved_event_name"
                 ]
               },
               {
@@ -40259,7 +40341,10 @@
               "edge_unreachable",
               "erase_incomplete",
               "idempotency_in_progress",
-              "links_not_configured"
+              "links_not_configured",
+              "effects_unavailable",
+              "corrections_unavailable",
+              "event_pending"
             ]
           },
           "message": {
