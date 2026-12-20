@@ -50112,6 +50112,15 @@
             "type": "boolean",
             "description": "Return items whose authenticity is flagged too (default false: they are left out of every answer)."
           },
+          "channels": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"
+            },
+            "description": "Keep items with a listing on one of these channels, and with inStock (the default) an available one; an item with no offers never matches. Each returned item carries `offer`, the matching listing: the first channel in this list that the item is on, then the lowest price. Read `offer` for the price and link of that channel: the item's own price and url may be another channel's."
+          },
           "strict": {
             "type": "boolean",
             "default": false,
@@ -50482,6 +50491,44 @@
               "attributes"
             ],
             "description": "item: the first item is one the similar visitors bought. attributes: no item matched, so the items are ranked by the attributes they bought (reason.code lookalike_attributes)."
+          }
+        }
+      },
+      "RecommendOffer": {
+        "type": "object",
+        "required": [
+          "channel",
+          "available"
+        ],
+        "description": "One listing of the item on a channel (a listing offer, not the buyer's price offer of the offer_* events).",
+        "properties": {
+          "channel": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$",
+            "description": "Where the listing is: a slug the customer chooses."
+          },
+          "externalId": {
+            "type": "string",
+            "description": "The listing's own id on the channel."
+          },
+          "url": {
+            "type": "string",
+            "description": "The listing's link on the channel."
+          },
+          "price": {
+            "type": "number",
+            "description": "The listing's price, in `currency`."
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "listedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -50915,6 +50962,7 @@
                 "material",
                 "department",
                 "gender",
+                "productKey",
                 "groupId",
                 "images",
                 "imageWidth",
@@ -50926,6 +50974,10 @@
                 "riskScore",
                 "ownerStatus",
                 "ownerRating",
+                "referencePrice",
+                "priceVsReference",
+                "offers",
+                "offer",
                 "id",
                 "itemId",
                 "score",
@@ -50936,7 +50988,7 @@
                 "asOf"
               ]
             },
-            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender, groupId, images, imageWidth, imageHeight, availableFrom, availableUntil, kind, authenticity, riskScore, ownerStatus, ownerRating. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. image brings images, imageWidth and imageHeight with it (images and the two sizes alone select the same group); price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only.",
+            "description": "Catalog fields to return per item: title, url, image, price, previousPrice, currency, brand, category, attributes, available, stock, owner, locale, status, sellScore, updatedAt, listedAt, description, condition, conditionNote, size, sizeSystem, color, material, department, gender, groupId, images, imageWidth, imageHeight, availableFrom, availableUntil, kind, authenticity, riskScore, ownerStatus, ownerRating. id, itemId, score, relevance, scores, reason, source and asOf are always returned and naming one changes nothing. image brings images, imageWidth and imageHeight with it (images and the two sizes alone select the same group); price brings previousPrice and currency with it; currency or previousPrice alone select just that field. available is returned when named or with price or stock. An unknown name answers 400 naming fields[n]. Send fields:[\"id\"] for ids and scores only. offers (MK-72) brings every listing of the item on its channels; offer brings the listing that matched filters.channels and is returned only when channels was sent.",
             "maxItems": 32
           },
           "propertyId": {
@@ -51577,6 +51629,17 @@
                   "minimum": 0,
                   "maximum": 5,
                   "description": "The owner's rating from the owner record, 0 to 5."
+                },
+                "offer": {
+                  "$ref": "#/components/schemas/RecommendOffer",
+                  "description": "The listing that matched filters.channels; present only when channels was sent (and, with fields, when `offer` is listed)."
+                },
+                "offers": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RecommendOffer"
+                  },
+                  "description": "Every listing of the item, only when fields lists `offers`."
                 },
                 "preferences": {
                   "type": "array",
