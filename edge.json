@@ -726,6 +726,12 @@
             "$ref": "#/components/parameters/rid"
           },
           {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/visitorQuery"
+          },
+          {
             "$ref": "#/components/parameters/replace"
           },
           {
@@ -828,6 +834,9 @@
           "429": {
             "$ref": "#/components/responses/Error"
           },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
           "503": {
             "$ref": "#/components/responses/Error"
           }
@@ -870,7 +879,8 @@
             "missing_key",
             "unknown_key",
             "bad_secret",
-            "bad_token"
+            "bad_token",
+            "visitor_token_required"
           ],
           "403": [
             "ip_not_allowed",
@@ -879,7 +889,8 @@
             "origin_not_allowed",
             "app_not_allowed",
             "secret_key_in_browser",
-            "policy_denied"
+            "policy_denied",
+            "visitor_token_invalid"
           ],
           "413": [
             "too_large"
@@ -887,6 +898,9 @@
           "429": [
             "rate_limited",
             "quota_exceeded"
+          ],
+          "501": [
+            "not_configured"
           ],
           "503": [
             "edge_unreachable",
@@ -3124,6 +3138,15 @@
             "description": "The org the call acts on."
           },
           {
+            "name": "filter[health]",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "pattern": "^(ok|degraded|failing|needs_reauth|paused)(,(ok|degraded|failing|needs_reauth|paused))*$"
+            },
+            "description": "Health state, comma = any of: ok, degraded, failing, needs_reauth, paused."
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
@@ -3788,7 +3811,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Comma-separated reason codes: event_not_selected, property, filter, event_lacks_purpose, receipt_lacks_purpose, no_receipt, region_excluded, test_mode, transformation_dropped, channel_unsubscribed, channel_bounced, paused, group, vendor_would_reject, transform_rejected, transform_error, test_not_accepted, destination_disabled, destination_missing, consent_unavailable, http_4xx, http_5xx, timeout, blocked_address, network_error, reply_rejected, driver_error, retries_exhausted, destination_unavailable."
+            "description": "Comma-separated reason codes: event_not_selected, property, filter, event_lacks_purpose, receipt_lacks_purpose, no_receipt, region_excluded, test_mode, transformation_dropped, channel_unsubscribed, channel_bounced, paused, group, vendor_would_reject, transform_rejected, transform_error, test_not_accepted, destination_disabled, destination_missing, consent_unavailable, http_4xx, http_5xx, timeout, blocked_address, network_error, reply_rejected, driver_error, retries_exhausted, destination_unavailable, held."
           },
           {
             "name": "filter[batchId]",
@@ -4298,6 +4321,139 @@
         "x-meter": "none"
       }
     },
+    "/v1/destinations/{id}/resume": {
+      "post": {
+        "tags": [
+          "destinations"
+        ],
+        "operationId": "resumeDestination",
+        "summary": "Resume a paused destination: send the events it was holding",
+        "description": "Clears the pause and the failure counters of a destination the delivery worker paused (health `paused`, or `needs_reauth` with `paused: true`). The events held in the queue are due at once and are sent in order, within the destination's `ratePerSec`. A destination with nothing to clear answers the same with its health unchanged. Replacing a destination's credentials with PUT resumes it too. Does not touch `enabled`.",
+        "security": [
+          {
+            "controlPlane": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The destination with its new health",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Destination"
+                },
+                "example": {
+                  "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                  "catalogId": "webhook.signed",
+                  "name": "Orders webhook",
+                  "enabled": true,
+                  "events": [],
+                  "propertyIds": [],
+                  "environments": [],
+                  "captureBodies": "failed",
+                  "maxAttempts": 33,
+                  "maxAgeHours": 24,
+                  "lastDelivery": null,
+                  "health": {
+                    "state": "ok",
+                    "since": "2026-12-19T15:04:05Z",
+                    "consecutiveFailures": 0,
+                    "lastError": "status 401 Unauthorized",
+                    "lastErrorStatus": 401,
+                    "lastErrorAt": "2026-12-19T14:52:10Z",
+                    "paused": false,
+                    "pausedAt": null,
+                    "pauseReason": null,
+                    "pausedUntil": null,
+                    "failingAfter": 20,
+                    "pauseAfter": 200,
+                    "degradedRate": 0.05
+                  }
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Tenant",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "description": "The org the call acts on."
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-meter": "none",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "unauthorized"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ]
+        }
+      }
+    },
     "/v1/destinations/{id}/stats": {
       "get": {
         "tags": [
@@ -4604,7 +4760,7 @@
         ],
         "operationId": "track",
         "summary": "Send one event",
-        "description": "Accepts one envelope. eventId may be omitted (generated) or any UUID (non-v7 ids are mapped to a stable v7, reported as clientId). Purposes accept short (`analytics`) or long (`PURPOSE_ANALYTICS`) names. ?dryRun=1 validates and returns what would be stored without storing it; ?test=1 or X-Bivrotha-Test: 1 marks test events (kept for receipts, never in profiles, audiences, billing or the network); so does a key or property in test mode (testMode in the management API) and any call to the sandbox host (sandbox.<edge host>). See [Test mode](/docs/guides/test-mode) for every route it covers.",
+        "description": "Accepts one envelope. eventId may be omitted (generated) or any UUID (non-v7 ids are mapped to a stable v7, reported as clientId). Purposes accept short (`analytics`) or long (`PURPOSE_ANALYTICS`) names. ?dryRun=1 validates and returns what would be stored without storing it; ?test=1 or X-Bivrotha-Test: 1 marks test events (kept for receipts, never in profiles, audiences, billing or the network); so does a key or property in test mode (testMode in the management API) and any call to the sandbox host (sandbox.<edge host>). See [Test mode](/docs/guides/test-mode) for every route it covers. A test event reaches only the destinations that opted in with `acceptTestEvents` (default off): the destination request carries `X-Bivrotha-Test: 1` and its body says `\"test\": true`, and an ads destination also needs the vendor's own test code or the delivery fails, so a test is never counted as a conversion. Without the opt-in a test event reaches no destination.",
         "parameters": [
           {
             "$ref": "#/components/parameters/dryRun"
@@ -4626,6 +4782,12 @@
           },
           {
             "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/visitorQuery"
           },
           {
             "$ref": "#/components/parameters/replace"
@@ -4690,6 +4852,9 @@
           "429": {
             "$ref": "#/components/responses/Error"
           },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
           "503": {
             "$ref": "#/components/responses/Error"
           }
@@ -4731,7 +4896,8 @@
             "missing_key",
             "unknown_key",
             "bad_secret",
-            "bad_token"
+            "bad_token",
+            "visitor_token_required"
           ],
           "403": [
             "ip_not_allowed",
@@ -4740,7 +4906,8 @@
             "origin_not_allowed",
             "app_not_allowed",
             "secret_key_in_browser",
-            "policy_denied"
+            "policy_denied",
+            "visitor_token_invalid"
           ],
           "413": [
             "too_large"
@@ -4748,6 +4915,9 @@
           "429": [
             "rate_limited",
             "quota_exceeded"
+          ],
+          "501": [
+            "not_configured"
           ],
           "503": [
             "edge_unreachable",
@@ -5008,7 +5178,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "For a caller who lost an event id: did it arrive, and what became of it? Without status every lane is listed; status=quarantined includes the schema detail (EV-8). Filters combine with AND: status, subject, eventName, reason prefix, source and the from/to time range. Pages are keyset pages: a cursor continues after the last row of the previous page, so no event repeats or is skipped while new ones arrive. The list covers the receipt retention window of GET /v1/limits (receiptRetentionSeconds); GET /v1/events/{id} keeps answering for stored events for the event retention period. Anonymous-lane events carry no subject but do carry their source, so only a subject filter leaves them out. Errors: 400 invalid_request with `from`/`to` rule `rfc3339`, `cursor` rule `invalid_cursor`, `eventName`/`reason`/`source`/`subject` rule `max_length`, `format`/`status` rule `one_of`.",
+        "description": "For a caller who lost an event id: did it arrive, and what became of it? Without status every lane is listed; status=quarantined includes the schema detail. Filters combine with AND: status, subject, eventName, reason prefix, source and the from/to time range. Pages are keyset pages: a cursor continues after the last row of the previous page, so no event repeats or is skipped while new ones arrive. The list covers the receipt retention window of GET /v1/limits (receiptRetentionSeconds); GET /v1/events/{id} keeps answering for stored events for the event retention period. Anonymous-lane events carry no subject but do carry their source, so only a subject filter leaves them out. Errors: 400 invalid_request with `from`/`to` rule `rfc3339`, `cursor` rule `invalid_cursor`, `eventName`/`reason`/`source`/`subject` rule `max_length`, `format`/`status` rule `one_of`.",
         "x-credentials": [
           "secret",
           "bearer"
@@ -6144,6 +6314,9 @@
           "429": {
             "$ref": "#/components/responses/Error"
           },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
           "503": {
             "$ref": "#/components/responses/Error"
           }
@@ -6166,6 +6339,12 @@
           },
           {
             "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/visitorQuery"
           },
           {
             "$ref": "#/components/parameters/wait"
@@ -6214,7 +6393,8 @@
             "missing_key",
             "unknown_key",
             "bad_secret",
-            "bad_token"
+            "bad_token",
+            "visitor_token_required"
           ],
           "403": [
             "ip_not_allowed",
@@ -6223,7 +6403,8 @@
             "origin_not_allowed",
             "app_not_allowed",
             "secret_key_in_browser",
-            "policy_denied"
+            "policy_denied",
+            "visitor_token_invalid"
           ],
           "413": [
             "too_large"
@@ -6231,6 +6412,9 @@
           "429": [
             "rate_limited",
             "quota_exceeded"
+          ],
+          "501": [
+            "not_configured"
           ],
           "503": [
             "edge_unreachable",
@@ -7292,6 +7476,9 @@
           "429": {
             "$ref": "#/components/responses/Error"
           },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
           "503": {
             "$ref": "#/components/responses/Error"
           }
@@ -7317,6 +7504,12 @@
           },
           {
             "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/visitorQuery"
           },
           {
             "$ref": "#/components/parameters/wait"
@@ -7365,7 +7558,8 @@
             "missing_key",
             "unknown_key",
             "bad_secret",
-            "bad_token"
+            "bad_token",
+            "visitor_token_required"
           ],
           "403": [
             "ip_not_allowed",
@@ -7374,7 +7568,8 @@
             "origin_not_allowed",
             "app_not_allowed",
             "secret_key_in_browser",
-            "policy_denied"
+            "policy_denied",
+            "visitor_token_invalid"
           ],
           "413": [
             "too_large"
@@ -7382,6 +7577,9 @@
           "429": [
             "rate_limited",
             "quota_exceeded"
+          ],
+          "501": [
+            "not_configured"
           ],
           "503": [
             "edge_unreachable",
@@ -7861,6 +8059,12 @@
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
               },
+              "Server-Timing": {
+                "$ref": "#/components/headers/ServerTiming"
+              },
+              "X-Bivrotha-Fallback": {
+                "$ref": "#/components/headers/BivrothaFallback"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -7955,6 +8159,9 @@
         "x-meter": "activation_calls",
         "x-meter-units": 1,
         "parameters": [
+          {
+            "$ref": "#/components/parameters/deadlineMs"
+          },
           {
             "$ref": "#/components/parameters/apiVersion"
           }
@@ -8461,7 +8668,7 @@
           "ingest"
         ],
         "operationId": "pixel",
-        "summary": "Browser image transport: one batch as base64url JSON {\"events\":[...]} in ?d=, public key in ?k=. Same ingest path as POST /v1/batch. Answers the same 202 receipts body.",
+        "summary": "Image transport: one batch as base64url JSON {\"events\":[...]} in ?d=, public key in ?k=. Same ingest path as POST /v1/batch; always answers a transparent GIF with the outcome in X-Bivrotha-* headers.",
         "security": [
           {
             "publicKey": []
@@ -8502,10 +8709,78 @@
             "$ref": "#/components/parameters/rid"
           },
           {
+            "name": "format",
+            "in": "query",
+            "description": "`json` answers with the JSON receipts (202) or error (4xx) instead of the GIF, for debugging.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorQuery"
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
         "responses": {
+          "200": {
+            "description": "The transparent GIF, always, whatever happened to the events: read X-Bivrotha-Accepted, X-Bivrotha-Quarantined and, on a refusal, X-Bivrotha-Error and X-Bivrotha-Status.",
+            "headers": {
+              "X-Bivrotha-Accepted": {
+                "description": "Events of the request that were accepted (0 when the request was refused).",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Bivrotha-Quarantined": {
+                "description": "Events of the request that were held in quarantine.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Bivrotha-Error": {
+                "description": "Only when the request was refused: the JSON error code the other routes would answer with, for example bad_batch, origin_not_allowed, rate_limited, too_large or url_too_long.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Bivrotha-Status": {
+                "description": "Only when the request was refused: the HTTP status the JSON route would have answered with.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "X-Bivrotha-Request-Id": {
+                "description": "The request id, the same value as X-Request-Id.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            },
+            "content": {
+              "image/gif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
           "202": {
             "$ref": "#/components/responses/Receipts"
           },
@@ -8518,7 +8793,13 @@
           "403": {
             "$ref": "#/components/responses/Error"
           },
+          "414": {
+            "$ref": "#/components/responses/Error"
+          },
           "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "501": {
             "$ref": "#/components/responses/Error"
           },
           "503": {
@@ -8542,11 +8823,13 @@
             "bad_body",
             "schema_rejected",
             "pii_blocked",
-            "reserved_subject_prefix"
+            "reserved_subject_prefix",
+            "bad_batch"
           ],
           "401": [
             "missing_key",
-            "unknown_key"
+            "unknown_key",
+            "visitor_token_required"
           ],
           "403": [
             "ip_not_allowed",
@@ -8555,11 +8838,18 @@
             "origin_not_allowed",
             "app_not_allowed",
             "secret_key_in_browser",
-            "policy_denied"
+            "policy_denied",
+            "visitor_token_invalid"
+          ],
+          "414": [
+            "url_too_long"
           ],
           "429": [
             "rate_limited",
             "quota_exceeded"
+          ],
+          "501": [
+            "not_configured"
           ],
           "503": [
             "edge_unreachable",
@@ -8568,6 +8858,7 @@
           ]
         },
         "x-since": "2026-12-01",
+        "description": "An <img> tag cannot read a reply, so this route always answers 200 with a 43-byte transparent GIF (`Cache-Control: no-store`) and states the outcome in the `X-Bivrotha-*` response headers; `?format=json` answers with the JSON of POST /v1/batch instead (for debugging). The URL may be at most `pixel.maxUrlBytes` bytes (GET /v1/limits, 8192) and carry at most `pixel.maxBatch` events (20). With no `Origin`, the origin of the `Referer` is checked against the property's allowed origins; with neither, the request is accepted only when the property's `pixelWithoutOrigin` is true (mail clients). Events accepted without any origin carry `provenance.sdk` = `pixel`. Events sent this way have receipts like any other: the edge generates `eventId` when there is none; send your own to look it up with GET /v1/events/{id} and a server key. The visitor token a property with `writeProof: visitor_token` asks for goes in `vt`.",
         "x-meter": "accepted_events",
         "x-meter-units": "per_event"
       }
@@ -9309,6 +9600,12 @@
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
               },
+              "Server-Timing": {
+                "$ref": "#/components/headers/ServerTiming"
+              },
+              "X-Bivrotha-Fallback": {
+                "$ref": "#/components/headers/BivrothaFallback"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -9351,6 +9648,9 @@
           },
           {
             "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/deadlineMs"
           },
           {
             "$ref": "#/components/parameters/apiVersion"
@@ -9514,6 +9814,9 @@
             }
           },
           {
+            "$ref": "#/components/parameters/deadlineMs"
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
@@ -9622,6 +9925,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Server-Timing": {
+                "$ref": "#/components/headers/ServerTiming"
+              },
+              "X-Bivrotha-Fallback": {
+                "$ref": "#/components/headers/BivrothaFallback"
               },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
@@ -10018,6 +10327,9 @@
             "$ref": "#/components/parameters/profileScope"
           },
           {
+            "$ref": "#/components/parameters/deadlineMs"
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
@@ -10052,6 +10364,17 @@
                           }
                         }
                       }
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "enum": [
+                        "deadline"
+                      ],
+                      "description": "Present, with `personalized` false, when the call carried timeoutMs and the engine did not answer in time. The answer is the empty shape of the route, not a result; header X-Bivrotha-Fallback: deadline says the same."
+                    },
+                    "personalized": {
+                      "type": "boolean",
+                      "description": "False on a deadline answer."
                     }
                   }
                 },
@@ -10091,6 +10414,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Server-Timing": {
+                "$ref": "#/components/headers/ServerTiming"
+              },
+              "X-Bivrotha-Fallback": {
+                "$ref": "#/components/headers/BivrothaFallback"
               },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
@@ -11866,7 +12195,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RecommendRequest"
+                "$ref": "#/components/schemas/RecommendRequest",
+                "properties": {
+                  "timeoutMs": {
+                    "type": "integer",
+                    "minimum": 20,
+                    "maximum": 3000,
+                    "description": "Same as the timeoutMs query parameter."
+                  }
+                }
               },
               "examples": {
                 "slot": {
@@ -12013,6 +12350,12 @@
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
               },
+              "Server-Timing": {
+                "$ref": "#/components/headers/ServerTiming"
+              },
+              "X-Bivrotha-Fallback": {
+                "$ref": "#/components/headers/BivrothaFallback"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -12071,6 +12414,9 @@
           },
           {
             "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/deadlineMs"
           },
           {
             "$ref": "#/components/parameters/clientMarker"
@@ -12542,6 +12888,9 @@
             "$ref": "#/components/parameters/rid"
           },
           {
+            "$ref": "#/components/parameters/deadlineMs"
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
@@ -12555,6 +12904,17 @@
                   "properties": {
                     "member": {
                       "type": "boolean"
+                    },
+                    "fallback": {
+                      "type": "string",
+                      "enum": [
+                        "deadline"
+                      ],
+                      "description": "Present, with `personalized` false, when the call carried timeoutMs and the engine did not answer in time. The answer is the empty shape of the route, not a result; header X-Bivrotha-Fallback: deadline says the same."
+                    },
+                    "personalized": {
+                      "type": "boolean",
+                      "description": "False on a deadline answer."
                     }
                   }
                 },
@@ -12587,6 +12947,12 @@
               },
               "RateLimit-Policy": {
                 "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Server-Timing": {
+                "$ref": "#/components/headers/ServerTiming"
+              },
+              "X-Bivrotha-Fallback": {
+                "$ref": "#/components/headers/BivrothaFallback"
               },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
@@ -12678,7 +13044,8 @@
                       "type": "string"
                     },
                     "version": {
-                      "type": "string"
+                      "type": "string",
+                      "description": "The build that answers: the git sha the deploy sets in BV_VERSION; `dev` for a process started without one. Never empty."
                     },
                     "components": {
                       "type": "object",
@@ -12726,8 +13093,54 @@
                           "description": "The window the percentiles cover."
                         }
                       }
+                    },
+                    "deployedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When this edge process started (RFC 3339): the time this build went live."
+                    },
+                    "location": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "Where this region's cell runs, city level (set by the operator in BV_REGION_LOCATIONS); null when not stated.",
+                      "properties": {
+                        "city": {
+                          "type": "string"
+                        },
+                        "country": {
+                          "type": "string",
+                          "description": "ISO 3166-1 alpha-2"
+                        },
+                        "provider": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "nearestCloudRegions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Cloud regions closest to the cell, to place server-side callers next to it."
+                    },
+                    "quotaEnforcement": {
+                      "type": "boolean",
+                      "description": "Whether this edge refuses ingest and lookups past a plan's hard cap. False when the operator turned enforcement off (usage is still counted)."
+                    },
+                    "eventPollMs": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "description": "How often the engine polls the event queue, in milliseconds; an accepted event normally waits about this long before it is processed. Null when this edge does not know it."
                     }
-                  }
+                  },
+                  "required": [
+                    "version",
+                    "deployedAt"
+                  ]
                 },
                 "example": {
                   "status": "ok",
@@ -13101,6 +13514,9 @@
           "429": {
             "$ref": "#/components/responses/Error"
           },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
           "503": {
             "$ref": "#/components/responses/Error"
           }
@@ -13123,6 +13539,12 @@
           },
           {
             "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/visitorQuery"
           },
           {
             "$ref": "#/components/parameters/wait"
@@ -13171,7 +13593,8 @@
             "missing_key",
             "unknown_key",
             "bad_secret",
-            "bad_token"
+            "bad_token",
+            "visitor_token_required"
           ],
           "403": [
             "ip_not_allowed",
@@ -13180,7 +13603,8 @@
             "origin_not_allowed",
             "app_not_allowed",
             "secret_key_in_browser",
-            "policy_denied"
+            "policy_denied",
+            "visitor_token_invalid"
           ],
           "413": [
             "too_large"
@@ -13188,6 +13612,9 @@
           "429": [
             "rate_limited",
             "quota_exceeded"
+          ],
+          "501": [
+            "not_configured"
           ],
           "503": [
             "edge_unreachable",
@@ -13899,6 +14326,17 @@
           ]
         }
       },
+      "deadlineMs": {
+        "name": "timeoutMs",
+        "in": "query",
+        "required": false,
+        "description": "Milliseconds (integer 20 to 3000) the edge waits for the engine. When it runs out you get 200 with header X-Bivrotha-Fallback: deadline and `fallback: \"deadline\"`, `personalized: false` and the empty shape of the route (recommend: its non-personal list); without timeoutMs a slow engine is a 503 as before. Deadline answers are not metered. Recommend also takes it as a body field. A value outside 20..3000 is 400 invalid_request naming timeoutMs.",
+        "schema": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 3000
+        }
+      },
       "dryRun": {
         "name": "dryRun",
         "in": "query",
@@ -14023,10 +14461,18 @@
           "example": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01"
         }
       },
+      "visitorQuery": {
+        "name": "vt",
+        "in": "query",
+        "description": "The visitor token, for transports that cannot set a header (navigator.sendBeacon, GET /v1/pixel). The `X-Bivrotha-Visitor` header wins when both are sent. Never log or cache a URL that carries it.",
+        "schema": {
+          "type": "string"
+        }
+      },
       "visitorToken": {
         "name": "X-Bivrotha-Visitor",
         "in": "header",
-        "description": "Browser (public key) calls only: a visitor token for this exact anonymous id, minted by your server with POST /v1/visitor-tokens. Required when the edge enforces visitor proof.",
+        "description": "A visitor token for this exact anonymous id, minted by your server with POST /v1/visitor-tokens. Required on browser (public key) profile, preference, message and feature calls, and on writes (events, batch, identify, traits, group, pixel) when the property's `writeProof` is `visitor_token`. A token for another visitor is refused with `visitor_token_invalid`, a missing one with `visitor_token_required`. Not needed with a secret key or server token.",
         "schema": {
           "type": "string"
         }
@@ -14780,6 +15226,46 @@
           }
         }
       },
+      "ChangeFilter": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "description": "Selects profile changes for a destination (IN-47). `score_moved`: `name` is the model, `crosses` the line (above 0, at most 1) and `direction` up (default), down or either; the destination receives the change only when the score crosses the line, not on every move. `interest_crossed`: `name` is the interest, `crosses` the line. `preference_changed`: `key` is the preference key. Other change kinds are selected by naming them in `events`. Changes carry no consent of their own: the destination's purpose is checked against the person's stored consent at send time. Changes are kept 7 days, so a destination paused for longer loses the ones it missed.",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "score_moved",
+              "interest_crossed",
+              "preference_changed"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Model (score_moved) or interest (interest_crossed); absent = every one."
+          },
+          "key": {
+            "type": "string",
+            "description": "Preference key (preference_changed); absent = every key."
+          },
+          "crosses": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down",
+              "either"
+            ],
+            "description": "Needs `crosses`; default up."
+          }
+        }
+      },
       "ChannelState": {
         "type": "object",
         "description": "The state of one channel (IN-21). A channel nothing was ever recorded for is `subscribed` (the messaging grant is the opt-in) with `updatedAt` null.",
@@ -15157,6 +15643,17 @@
           "appliesTo"
         ]
       },
+      "ConsentCase": {
+        "type": "string",
+        "enum": [
+          "none",
+          "anonymous_only",
+          "account_only",
+          "both_agree",
+          "both_disagree"
+        ],
+        "description": "Which of the cases the ids of one person are in. none: nothing stored. anonymous_only and account_only: only that side has answered. both_agree: both sides give the same answer. both_disagree: they differ, and the newest answer decides each purpose (a denial wins a tie)."
+      },
       "ConsentChange": {
         "type": "object",
         "required": [
@@ -15288,6 +15785,93 @@
           "raw_events_deleted_where_no_purpose_left"
         ],
         "description": "One consequence of a revoke or a withdrawal, in the order it happens. What becomes of the raw events already stored is the last one or two: `raw_events_deleted` for an erasure; otherwise the property's `onRevoke` setting decides: `keep` gives `raw_events_kept_until_retention`, `strip_purpose` gives `raw_events_purposes_stripped`, `delete_if_no_purpose_left` gives `raw_events_purposes_stripped` and `raw_events_deleted_where_no_purpose_left`."
+      },
+      "ConsentEffective": {
+        "type": "object",
+        "description": "The person-level consent explained. One rule for every reader (ingest, the dry run, exports, destinations): per purpose the newest answer across every id linked to the person wins, and a denial wins a tie.",
+        "required": [
+          "case",
+          "purposes",
+          "denied",
+          "governedBy",
+          "answers"
+        ],
+        "properties": {
+          "case": {
+            "$ref": "#/components/schemas/ConsentCase"
+          },
+          "purposes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Purposes in force for the person."
+          },
+          "denied": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Purposes denied and not granted. A denied purpose is never collected, whatever an event claims and whatever the region default is."
+          },
+          "governingReceipt": {
+            "$ref": "#/components/schemas/GoverningReceipt"
+          },
+          "governedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "The receipt and the id that decide when the ids disagree. null when nothing is stored.",
+            "properties": {
+              "receiptId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "subject": {
+                "type": "string"
+              }
+            }
+          },
+          "answers": {
+            "type": "array",
+            "description": "Per consent scope, the answer in force and the receipt and id it rests on.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scope": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string",
+                  "enum": [
+                    "granted",
+                    "denied"
+                  ]
+                },
+                "governedBy": {
+                  "type": "object",
+                  "properties": {
+                    "receiptId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "subject": {
+                      "type": "string"
+                    },
+                    "changeId": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       },
       "ConsentOtherProperty": {
         "type": "object",
@@ -15953,9 +16537,10 @@
           "answers": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ConsentAnswer"
+              "$ref": "#/components/schemas/ConsentAnswer",
+              "type": "object"
             },
-            "description": "The answer that wins per consent scope, read for the calling property."
+            "description": "The answer that wins per consent scope, read for the calling property. The answer in force per consent scope across the ids."
           },
           "propertyId": {
             "type": "string",
@@ -15988,6 +16573,9 @@
           },
           "scopes": {
             "$ref": "#/components/schemas/ConsentScopeStates"
+          },
+          "effective": {
+            "$ref": "#/components/schemas/ConsentEffective"
           },
           "subject": {
             "type": "string",
@@ -16488,7 +17076,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Event-name filter; a trailing * matches a prefix; empty means all."
+            "description": "Event-name filter; a trailing * matches a prefix; empty means all. Event names the destination receives. On a request, an entry may also be a change filter object (IN-47, see `ChangeFilter`); object entries are stored in and returned as `changeFilters`, and `events` returns only the names."
           },
           "fieldMap": {
             "type": "object",
@@ -16511,6 +17099,14 @@
           "template": {
             "$ref": "#/components/schemas/DestinationTemplate"
           },
+          "changeFilters": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/ChangeFilter"
+            },
+            "description": "Profile changes the destination receives, with a condition (IN-47). An entry of `events` written as an object is stored here and returned here; a plain change kind in `events` (`score_moved`) selects every change of that kind. A destination with only change filters receives no pipeline events."
+          },
           "captureBodies": {
             "type": "string",
             "enum": [
@@ -16519,6 +17115,9 @@
               "all"
             ],
             "description": "Whether the request and reply of a delivery are kept for seven days."
+          },
+          "health": {
+            "$ref": "#/components/schemas/DestinationHealth"
           }
         }
       },
@@ -16694,7 +17293,8 @@
               "reply_rejected",
               "driver_error",
               "retries_exhausted",
-              "destination_unavailable"
+              "destination_unavailable",
+              "held"
             ],
             "type": "string",
             "description": "Why the event was not sent, or why the send failed."
@@ -16855,6 +17455,106 @@
             }
           }
         ]
+      },
+      "DestinationHealth": {
+        "type": "object",
+        "description": "The health the delivery worker keeps for a destination, and the thresholds that move it. A request (POST, PUT) reads only `failingAfter`, `pauseAfter` and `degradedRate`; the other fields are read-only. `enabled: false` is the manual switch and is not a health state.",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "failing",
+              "needs_reauth",
+              "paused"
+            ],
+            "readOnly": true,
+            "description": "ok; degraded (the last batch was partial, or at least `degradedRate` of the last hour's attempts failed); failing (`failingAfter` failed batches in a row); needs_reauth (5 batches in a row refused with 401 or 403, fewer when `failingAfter` is lower); paused (`pauseAfter` failed batches in a row)."
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "readOnly": true,
+            "description": "When the destination entered `state`."
+          },
+          "consecutiveFailures": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Failed batches in a row; 0 after a batch that sent anything."
+          },
+          "lastError": {
+            "type": "string",
+            "readOnly": true,
+            "description": "The error of the last failed batch (at most 500 characters), empty when none failed."
+          },
+          "lastErrorStatus": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "readOnly": true,
+            "description": "The HTTP status of the last failed batch, null when it had none."
+          },
+          "lastErrorAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "readOnly": true
+          },
+          "paused": {
+            "type": "boolean",
+            "readOnly": true,
+            "description": "The destination's events are held in the queue (up to 72 hours) instead of being sent. `needs_reauth` destinations are paused too."
+          },
+          "pausedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "readOnly": true
+          },
+          "pauseReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "needs_reauth",
+              "consecutive_failures",
+              null
+            ],
+            "readOnly": true
+          },
+          "pausedUntil": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "readOnly": true,
+            "description": "When the next probe batch is sent to a paused destination (every 15 minutes)."
+          },
+          "failingAfter": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Failed batches in a row that make the destination failing. Default 20. A PUT that leaves `health` out resets the thresholds."
+          },
+          "pauseAfter": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Failed batches in a row that pause the destination. Default 200; 0 never pauses. Warehouse and streaming destinations never pause."
+          },
+          "degradedRate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Share of the last hour's delivery attempts that failed which makes the destination degraded, checked when a batch fails. Default 0.05."
+          }
+        }
       },
       "DestinationPreview": {
         "type": "object",
@@ -17666,7 +18366,7 @@
           },
           "sampleRate": {
             "type": "number",
-            "description": "The rate the sender sampled at."
+            "description": "Set by the edge, never by the sender (a value sent is cleared): the share of events like this one the property's event policy kept (0 < rate < 1). The event stands for 1/sampleRate events and analytics weights its counts by that. Absent when every event is kept."
           },
           "groups": {
             "type": "object",
@@ -17742,6 +18442,10 @@
             "type": "string",
             "maxLength": 256,
             "description": "W3C trace context of the request this event happened in (`00-<trace id>-<parent id>-<flags>`). Overrides the request's `traceparent` header for this event, which is how a server SDK that batches events of many requests keeps each event's own trace. It is kept beside the receipt and returned on the fate as `traceId`; it is not part of the stored event. An invalid value is dropped with the warning `invalid_traceparent`."
+          },
+          "interactive": {
+            "type": "boolean",
+            "description": "The one value a sender may state is false: the event is not the customer acting (a billing sync, a scheduled job, an import by a script). Server credentials only; a browser or native key cannot turn its events non-interactive, and true is the default and is ignored. A server event with interactive false and no actor is stored with actor.kind automation, so it counts as an event, a trait, revenue and an audience condition, but does not move last seen, sessions, frequency, lifecycle, the churn label or the monthly active profile meter. The receipt reports `interactive: false` for it."
           }
         }
       },
@@ -17865,6 +18569,11 @@
                 "code": "event_not_allowed",
                 "status": 403,
                 "meaning": "The event name is not in the source's `allowedEvents` (exact names or a trailing `*` prefix; `identify`, `traits` and `group` count as names). In a batch the event gets a rejected receipt with this reason and the rest go on; a single event, or a batch with nothing allowed, answers 403."
+              },
+              {
+                "code": "url_too_long",
+                "status": 414,
+                "meaning": "GET /v1/pixel: the request URI is longer than `pixel.maxUrlBytes` (8192). Send fewer or smaller events, or use POST /v1/batch."
               },
               {
                 "code": "app_not_allowed",
@@ -18364,6 +19073,7 @@
               "unknown_kid",
               "idempotency_key_reused",
               "idempotency_in_progress",
+              "url_too_long",
               "model_not_found"
             ],
             "x-retryable": [
@@ -19314,6 +20024,42 @@
         "type": "object",
         "description": "The property's flag document, as GET /v1/flags answers it and as each `flags` event of the stream carries it. subject and traits are present only when ?subject= was sent."
       },
+      "GoverningReceipt": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "description": "The receipt (or revocation) whose answer decides when the ids disagree: the newest, a denial first on a tie. null when nothing is stored. A public key never sees it: it names the id the receipt was recorded on, which can be another id of the person.",
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The receipt id; null for a denial that is not a revocation."
+          },
+          "subject": {
+            "type": "string",
+            "description": "The id the receipt was recorded on."
+          },
+          "createdAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "revoked": {
+            "type": "boolean"
+          },
+          "changeId": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
       "GroupAttributed": {
         "type": "object",
         "description": "What the events that name this group (groupId) say about it. Only events whose stored purposes include the read's purpose count. Separate from the member roll-up, which reads the members' own profiles. Events stored before groupId existed are not counted.",
@@ -19496,6 +20242,80 @@
           }
         }
       },
+      "GroupOwnProfile": {
+        "type": "object",
+        "required": [
+          "computed",
+          "audiences",
+          "predictions",
+          "interests"
+        ],
+        "properties": {
+          "computed": {
+            "type": "object",
+            "description": "Computed traits of `unit: group` whose groupKind is this group's kind, by name.",
+            "additionalProperties": true
+          },
+          "audiences": {
+            "type": "array",
+            "description": "Audiences of groups (`unit: group`) the group is in now.",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "name"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "predictions": {
+            "type": "array",
+            "description": "Scores of models with `unit: group` for this group.",
+            "items": {
+              "type": "object",
+              "required": [
+                "model",
+                "score"
+              ],
+              "properties": {
+                "model": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "interests": {
+            "type": "array",
+            "maxItems": 50,
+            "description": "Interest nodes the events attributed to the group add up to.",
+            "items": {
+              "type": "object",
+              "required": [
+                "node",
+                "score"
+              ],
+              "properties": {
+                "node": {
+                  "type": "string"
+                },
+                "score": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      },
       "GroupResponse": {
         "type": "object",
         "description": "A group (account, store, team) with its traits, roll-up and one page of members.",
@@ -19608,6 +20428,17 @@
                 "description": "false when the trait network is false."
               }
             }
+          },
+          "profile": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GroupOwnProfile"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The group's own profile: what the events attributed to it (groupId) and the computed traits, audiences, predictions and lookalike seeds of `unit: group` say about it. Not the member roll-up (`rollup`). Null while nothing has been attributed to the group and nothing was computed for it."
           }
         }
       },
@@ -20012,6 +20843,22 @@
               "label": "Events in a request that waits",
               "unit": "events",
               "past": "`400 wait_too_many`"
+            }
+          },
+          "pixel": {
+            "type": "object",
+            "description": "The caps of GET /v1/pixel.",
+            "properties": {
+              "maxUrlBytes": {
+                "type": "integer",
+                "default": 8192,
+                "description": "Bytes of the whole request URI; past it the pixel answers X-Bivrotha-Error: url_too_long (414 semantics)."
+              },
+              "maxBatch": {
+                "type": "integer",
+                "default": 20,
+                "description": "Events in one pixel request; past it X-Bivrotha-Error: bad_batch."
+              }
             }
           },
           "actorKinds": {
@@ -20480,6 +21327,40 @@
           }
         }
       },
+      "LookalikeDeadline": {
+        "type": "object",
+        "description": "status deadline: the call carried timeoutMs and the engine did not answer in time. No numbers; the header X-Bivrotha-Fallback says the same.",
+        "required": [
+          "status",
+          "fallback",
+          "personalized"
+        ],
+        "properties": {
+          "status": {
+            "const": "deadline"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "site",
+              "network",
+              "auto"
+            ]
+          },
+          "fallback": {
+            "type": "string",
+            "enum": [
+              "deadline"
+            ]
+          },
+          "personalized": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          }
+        }
+      },
       "LookalikeIndexBuilding": {
         "type": "object",
         "description": "The org's lookalike index is still being built: no numbers are returned; retry later.",
@@ -20741,6 +21622,9 @@
           },
           {
             "$ref": "#/components/schemas/LookalikeIndexBuilding"
+          },
+          {
+            "$ref": "#/components/schemas/LookalikeDeadline"
           }
         ],
         "discriminator": {
@@ -21804,6 +22688,18 @@
               "eventsAutomated30d": {
                 "type": "integer",
                 "description": "Events in the last 30 days by an actor that is not a person (staff, system, automation, agent)."
+              },
+              "automatedEvents": {
+                "type": "integer",
+                "description": "All events by an actor that is not a person (staff, system, automation, agent); part of eventsTotal."
+              },
+              "lastAutomatedAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "The last event by an actor that is not a person."
               }
             }
           },
@@ -21873,6 +22769,116 @@
           "subscriptions": {
             "$ref": "#/components/schemas/ProfileSubscriptions",
             "description": "Section `subscriptions`: the per-channel messaging state (IN-21). Only with `?subscriptions=1` and server credentials."
+          },
+          "milestones": {
+            "type": "object",
+            "description": "Section `milestones` (MK-18, off unless `include=milestones`): the first-time events the org defines. `stage` is the furthest milestone reached, `reached` lists them in stage order and `daysBetween` the whole days from each milestone to the next one reached. Also in `traits` as `milestones.<key>.reachedAt`, `milestones.stage` and `milestones.days.<a>_to_<b>`.",
+            "properties": {
+              "stage": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Key of the furthest milestone reached; null when none."
+              },
+              "reached": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "key",
+                    "reachedAt"
+                  ],
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "reachedAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              },
+              "daysBetween": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "description": "`<from>_to_<to>` -> whole days between the two reached times."
+              }
+            }
+          },
+          "automation": {
+            "type": "object",
+            "description": "Section `automation` (asked for with include=automation; server credentials only, never to a browser key): who acted for the person in the last 30 days. Empty when the purpose was denied.",
+            "properties": {
+              "share30d": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "Events not caused by a person divided by all events, last 30 days. 0 with no events."
+              },
+              "events30d": {
+                "type": "object",
+                "description": "Events in the last 30 days by actor kind.",
+                "properties": {
+                  "person": {
+                    "type": "integer"
+                  },
+                  "staff": {
+                    "type": "integer"
+                  },
+                  "system": {
+                    "type": "integer"
+                  },
+                  "automation": {
+                    "type": "integer"
+                  },
+                  "agent": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "agents": {
+                "type": "array",
+                "maxItems": 10,
+                "description": "The most active agents (actor.kind agent with an actor.id), most events first.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "events30d": {
+                      "type": "integer"
+                    },
+                    "lastAt": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    }
+                  }
+                }
+              },
+              "mostlyAutomated": {
+                "type": "boolean",
+                "description": "share30d is at least 0.5 and there were at least 20 events."
+              }
+            }
+          },
+          "fallback": {
+            "type": "string",
+            "enum": [
+              "deadline"
+            ],
+            "description": "Present, with `personalized` false, when the call carried timeoutMs and the engine did not answer in time. The answer is the empty shape of the route, not a result; header X-Bivrotha-Fallback: deadline says the same."
+          },
+          "personalized": {
+            "type": "boolean",
+            "description": "False on a deadline answer."
           },
           "groups": {
             "type": "array",
@@ -22206,12 +23212,21 @@
                 }
               ]
             }
+          },
+          "fallback": {
+            "type": "string",
+            "enum": [
+              "deadline"
+            ],
+            "description": "Present, with `personalized` false, when the call carried timeoutMs and the engine did not answer in time. The answer is the empty shape of the route, not a result; header X-Bivrotha-Fallback: deadline says the same."
+          },
+          "personalized": {
+            "type": "boolean",
+            "description": "False on a deadline answer."
           }
         }
       },
       "ProfileSection": {
-        "type": "string",
-        "description": "A section of the profile document, as `include` names it. The list is the engine's SECTIONS table (data/profile-sections.json).",
         "enum": [
           "traits",
           "preferences",
@@ -22224,8 +23239,10 @@
           "identities",
           "computed",
           "groups",
-          "behavior"
-        ]
+          "milestones"
+        ],
+        "type": "string",
+        "description": "A section of the profile document, as `include` names it. The list is the engine's SECTIONS table (data/profile-sections.json)."
       },
       "ProfileSubscriptions": {
         "type": "object",
@@ -22326,7 +23343,8 @@
           "import_property",
           "import_org",
           "lookalike",
-          "engine"
+          "engine",
+          "agent"
         ],
         "type": "string",
         "description": "The bucket that decided. `key`: one secret key or source write key (each has its own). `property`: the bucket of public-key and bearer-token calls and of the property's own secret; all of a property's share it. `ip`: the client address, browser and app (public-key) calls only; server credentials skip it, but a failed `bad_secret` or `bad_token` takes a token from it. `org`: the organisation. `org_dev`: the organisation bucket of dev and test traffic. `origin`: one browser Origin of a property. `import_property` and `import_org`: the separate counters of `POST /v1/import`. `lookalike`: `POST /v1/lookalike` per property. `engine`: the profile engine, which refused the read."
@@ -22692,12 +23710,31 @@
               "saleShareOptOut": {
                 "type": "boolean",
                 "description": "True when the person's stored opt-out of sale or sharing was in force for this event (CS-83)."
+              },
+              "case": {
+                "$ref": "#/components/schemas/ConsentCase"
+              },
+              "governingReceipt": {
+                "$ref": "#/components/schemas/GoverningReceipt"
+              },
+              "purposesAllowed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Dry runs only: the purposes the person's ledger allows, whatever the event claimed."
               }
             }
           },
           "fix": {
             "$ref": "#/components/schemas/Fix",
             "description": "On a rejected receipt with reason schema_rejected: where to read the event schema. Warnings carry their own fix."
+          },
+          "sampleRate": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1,
+            "description": "The share of events like this one the property's sampling rules keep (a sampleBy subject rule, an over-budget sample). Set on a sampled event and on a kept one, which stands for 1/sampleRate events: the stored event carries it and analytics weights its counts by it. Absent when every event is kept."
           },
           "duplicateOf": {
             "type": "string",
@@ -22781,6 +23818,17 @@
           "canonicalName": {
             "type": "string",
             "description": "Present when the event was sent under an alias of a standard vocabulary event (for example add_to_cart): the canonical name it was checked, stored and forwarded under (item_added). A name the org registered its own schema for is never rewritten."
+          },
+          "class": {
+            "type": "string",
+            "enum": [
+              "agent"
+            ],
+            "description": "agent when the event is software acting for a person: it declared actor.kind agent, or the end user's User-Agent is on the declared-agent list (the edge then sets actor.kind agent). It is stored, never quarantined, counted apart in every report, and given its own per-property rate bucket (scope agent). Absent for every other event."
+          },
+          "interactive": {
+            "type": "boolean",
+            "description": "false when the event is not the customer acting (actor.kind staff, system, automation or agent, or a server's interactive false). Absent when it is."
           }
         }
       },
@@ -23362,6 +24410,10 @@
               }
             }
           },
+          "actor": {
+            "$ref": "#/components/schemas/Actor",
+            "description": "Who is asking. An agent (actor.kind agent) is answered from catalog-wide and personal-by-consent signals as usual, but never from the subject's recently viewed items (recently_viewed answers as for a visitor with no history), and its own views never feed what the next caller sees."
+          },
           "scope": {
             "type": "object",
             "additionalProperties": false,
@@ -23451,6 +24503,7 @@
               "empty_catalog",
               "vector_unavailable",
               "empty_scope",
+              "deadline",
               "insufficient_support",
               "index_building",
               "not_configured"
@@ -24576,7 +25629,7 @@
       },
       "SensitivityFinding": {
         "type": "object",
-        "description": "One hit of the sensitive-term scan (CS-59, CS-Q15). The same shape as the management API's POST /events/sensitivity-check.",
+        "description": "One hit of the sensitive-term scan. The same shape as the management API's POST /events/sensitivity-check.",
         "required": [
           "path",
           "kind",
@@ -25052,17 +26105,31 @@
         }
       },
       "Whoami": {
-        "type": "object",
-        "required": [
-          "keyType",
-          "propertyId",
-          "environment",
-          "testMode",
-          "region",
-          "serverTime",
-          "requestId"
-        ],
         "properties": {
+          "quota": {
+            "properties": {
+              "dev_accepted_events": {
+                "$ref": "#/components/schemas/WhoamiQuota",
+                "description": "The non-production events allowance (dev, staging and test-mode properties). Blocked when this org used up the allowance its plan gives; it resets next month or when the plan changes."
+              },
+              "accepted_events": {
+                "$ref": "#/components/schemas/WhoamiQuota"
+              },
+              "activation_calls": {
+                "$ref": "#/components/schemas/WhoamiQuota"
+              },
+              "dev_activation_calls": {
+                "$ref": "#/components/schemas/WhoamiQuota"
+              }
+            },
+            "type": "object",
+            "description": "The edge's view of each enforced meter. Absent for public keys.",
+            "required": [
+              "accepted_events",
+              "activation_calls",
+              "dev_activation_calls"
+            ]
+          },
           "keyType": {
             "type": "string",
             "enum": [
@@ -25128,26 +26195,6 @@
             ],
             "description": "The plan of the org that pays for the property (its billing org's plan when linked). Absent for public keys."
           },
-          "quota": {
-            "type": "object",
-            "description": "The edge's view of each enforced meter. Absent for public keys.",
-            "required": [
-              "accepted_events",
-              "activation_calls",
-              "dev_activation_calls"
-            ],
-            "properties": {
-              "accepted_events": {
-                "$ref": "#/components/schemas/WhoamiQuota"
-              },
-              "activation_calls": {
-                "$ref": "#/components/schemas/WhoamiQuota"
-              },
-              "dev_activation_calls": {
-                "$ref": "#/components/schemas/WhoamiQuota"
-              }
-            }
-          },
           "rateLimits": {
             "type": "object",
             "description": "Absent for public keys.",
@@ -25168,7 +26215,17 @@
           "requestId": {
             "type": "string"
           }
-        }
+        },
+        "type": "object",
+        "required": [
+          "keyType",
+          "propertyId",
+          "environment",
+          "testMode",
+          "region",
+          "serverTime",
+          "requestId"
+        ]
       },
       "WhoamiQuota": {
         "type": "object",
@@ -25228,6 +26285,15 @@
           "format": "date-time"
         }
       },
+      "BivrothaFallback": {
+        "description": "`deadline` when the call carried timeoutMs and the engine did not answer in time; absent otherwise.",
+        "schema": {
+          "type": "string",
+          "enum": [
+            "deadline"
+          ]
+        }
+      },
       "BivrothaTest": {
         "description": "1 when the request was handled in test mode: `?test=1`, `X-Bivrotha-Test: 1`, a key or property in test mode, or the sandbox host.",
         "schema": {
@@ -25277,6 +26343,13 @@
         "description": "Seconds until that bucket is full again (at least 1 when none is left). Counts are per edge replica.",
         "schema": {
           "type": "integer"
+        }
+      },
+      "ServerTiming": {
+        "description": "`edge;dur=<ms>, engine;dur=<ms>`: time spent in the engine, and everything else at the edge. Subtract edge from your own round trip to get the network time. Browsers may read it (Access-Control-Expose-Headers).",
+        "schema": {
+          "type": "string",
+          "example": "edge;dur=3.2, engine;dur=11.8"
         }
       }
     }
