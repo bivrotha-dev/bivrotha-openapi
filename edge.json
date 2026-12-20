@@ -20792,6 +20792,18 @@
             }
           },
           {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "description": "`security` returns the security kinds (`risk_flag_changed`, `new_device_for_account`) and only them. Without it those kinds are never returned.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "security"
+              ]
+            }
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
@@ -20805,7 +20817,7 @@
           "burst": 400,
           "counter": "live"
         },
-        "description": "Changes after the cursor `after`, oldest first. `kinds` keeps only those kinds (rows of other kinds are skipped and `next` moves past them). A person's consent changes arrive as `consent_changed` rows: `GET /v1/profiles/changes?subject=acct-9&kinds=consent_changed` lists what was granted and withdrawn, when, and from where. Rows are kept 7 days; read the people who hold a consent now with `GET /api/v1/consent/subjects` on the management host. Kinds written for every profile: `trait_changed` (detail {key, from, to, method, eventId}: a trait took a new value or was removed), `state_changed` (detail {field: intent|lifecycle, from, to, since}: for example `intent` from `research` to `purchase_ready`), `computed_crossed` (detail {trait, value, previous, op, threshold, direction: up|down}: a computed trait passed a threshold its `notify` list names), `profile_created` (detail {profileId}) and `consent_changed`, `identity_merged` and the other kinds above. `kinds=state_changed,computed_crossed` keeps only those; a name that is not a change kind is a 400 naming `kinds`. A kind the organization switched off in the change settings is never written. Rows are kept 7 days. A cursor older than the rows kept answers `410 cursor_expired`: the changes after it that were removed cannot be read any more, and the body says where to continue (`resyncFrom.after`, with `resyncFrom.at` the time of the oldest row still kept). Read the state of the people you follow again (`POST /v1/profiles/lookup`, or the `profiles` export), then continue from `resyncFrom.after`. `after=0` (or no `after`) is an explicit start from the oldest row kept and never answers 410. Every page carries `oldestAvailable`, the oldest row still kept, so a consumer can see how far it lags. To keep the feed beyond 7 days, export it: the warehouse export dataset `profile_changes` resumes from its own cursor.",
+        "description": "Changes after the cursor `after`, oldest first. `kinds` keeps only those kinds (rows of other kinds are skipped and `next` moves past them). A person's consent changes arrive as `consent_changed` rows: `GET /v1/profiles/changes?subject=acct-9&kinds=consent_changed` lists what was granted and withdrawn, when, and from where. Rows are kept 7 days; read the people who hold a consent now with `GET /api/v1/consent/subjects` on the management host. MK-102, MK-109: `risk_flag_changed` (detail {key, state: observed|corroborated|cleared}) and `new_device_for_account` (detail {accountId, deviceHash, firstSeenAt, deviceClass, browserFamily, country}: the first time a device is seen with an account that had one; a hash, never the device id) are security rows. They are returned only with `purpose=security` (server credentials, as on every call of this feed) and then only they are; naming one in `kinds` without it is a 400 on `purpose`. A webhook endpoint receives them only when it lists the type in `eventTypes`. Kinds written for every profile: `trait_changed` (detail {key, from, to, method, eventId}: a trait took a new value or was removed), `state_changed` (detail {field: intent|lifecycle, from, to, since}: for example `intent` from `research` to `purchase_ready`), `computed_crossed` (detail {trait, value, previous, op, threshold, direction: up|down}: a computed trait passed a threshold its `notify` list names), `profile_created` (detail {profileId}) and `consent_changed`, `identity_merged` and the other kinds above. `kinds=state_changed,computed_crossed` keeps only those; a name that is not a change kind is a 400 naming `kinds`. A kind the organization switched off in the change settings is never written. Rows are kept 7 days. A cursor older than the rows kept answers `410 cursor_expired`: the changes after it that were removed cannot be read any more, and the body says where to continue (`resyncFrom.after`, with `resyncFrom.at` the time of the oldest row still kept). Read the state of the people you follow again (`POST /v1/profiles/lookup`, or the `profiles` export), then continue from `resyncFrom.after`. `after=0` (or no `after`) is an explicit start from the oldest row kept and never answers 410. Every page carries `oldestAvailable`, the oldest row still kept, so a consumer can see how far it lags. To keep the feed beyond 7 days, export it: the warehouse export dataset `profile_changes` resumes from its own cursor.",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -20985,6 +20997,18 @@
             "description": "Comma-separated kinds to stream, such as `consent_changed`; every kind when absent.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "description": "`security` streams the security kinds (`risk_flag_changed`, `new_device_for_account`) and only them, as on `GET /v1/profiles/changes`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "security"
+              ]
             }
           },
           {
@@ -46309,6 +46333,70 @@
               "all"
             ],
             "description": "Present when the read asked for an interest context other than buy."
+          },
+          "risk_flags": {
+            "type": "array",
+            "description": "Only with `include=risk_flags`, and holding values only for a read with purpose=security (server credentials); an empty list otherwise, and absent from a browser read. One entry per occurrence of a risk flag, oldest first: its key, its state (observed, corroborated or cleared) and when it reached each.",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "state",
+                "observedAt"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "observed",
+                    "corroborated",
+                    "cleared"
+                  ]
+                },
+                "observedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "corroboratedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "corroboratedByEventId": {
+                  "type": "string"
+                },
+                "clearedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "relations": {
+            "type": "array",
+            "description": "Only with `include=relations`, and holding values only for a read with purpose=security (server credentials); an empty list otherwise, and absent from a browser read. The people this one is related to and never merged with, newest first, at most 500.",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "subject",
+                "createdAt"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
           },
           "fallback": {
             "type": "string",
