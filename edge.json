@@ -25842,6 +25842,171 @@
         }
       }
     },
+    "/v1/profiles/{subject}/relations/{name}": {
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "putProfileRelation",
+        "summary": "Record a directed relation of a person",
+        "description": "Server credentials only. Records that `{subject}` has the relation `{name}` to `target` (for example `referred_by`: the person was referred by `target`), stored with the subject as the end the relation starts at. It is the server key's way of writing what a signed referral event writes through the connector. The first relation of a name written for a subject stays: a later `PUT` answers with the stored one and `created: false`. A directed relation never merges the two profiles and is not counted against the 500 relations a person may hold. Name each person as events do (`person:<id>`) or by account id; an email address or phone number is refused. Read it with `GET /v1/profiles/{subject}?include=relations`, where each directed relation carries `direction` (`out` on the subject it starts at, `in` on the other person). Audiences read it with the `relation` condition (\"referred by someone in audience X\"; \"referred at least n people\"). A relation is personal data about two people: it is erased with either person and is never returned to a browser key. With `test` nothing is stored.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "description": "The person the relation starts at: `person:<id>`, `account:<id>`, or a bare account id.",
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "description": "The relation name, `^[a-z][a-z0-9_]{0,31}$`, such as `referred_by`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "target"
+                ],
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "maxLength": 512,
+                    "description": "The person at the other end, named like `{subject}`."
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "description": "The flow that recorded the relation."
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the relation ends; absent when it never does."
+                  }
+                }
+              },
+              "example": {
+                "target": "person:acc_A",
+                "source": "referalli"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored (or already stored)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/IdentityRelation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TestWrite"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error",
+            "description": "same_profile: both ids are already one profile. relation_limit: a person holds 500 relations."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-sdk-name": "profiles.relations.put",
+        "x-since": "2026-12-20"
+      }
+    },
     "/v1/profiles/{subject}/standing-queries": {
       "get": {
         "tags": [
@@ -46730,6 +46895,52 @@
             "$ref": "#/components/schemas/ProfileSubscriptions",
             "description": "Section `subscriptions`: the per-channel messaging state (IN-21). Only with `?subscriptions=1` and server credentials."
           },
+          "relations": {
+            "items": {
+              "properties": {
+                "directed": {
+                  "type": "boolean",
+                  "description": "True for a directed relation (IN-78) such as `referred_by`; false or absent for a symmetric one that never merges."
+                },
+                "direction": {
+                  "type": "string",
+                  "enum": [
+                    "out",
+                    "in"
+                  ],
+                  "description": "Only on a directed relation: `out` when this profile is the end it starts at (it was referred by `subject`), `in` when `subject` has the relation to this profile."
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "source": {
+                  "type": "string",
+                  "description": "The flow that recorded the relation (128 characters at most); empty when none was given."
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When the relation ends; absent when it never does."
+                }
+              },
+              "type": "object",
+              "required": [
+                "kind",
+                "subject",
+                "source",
+                "createdAt"
+              ]
+            },
+            "type": "array",
+            "description": "Only with `include=relations`. A symmetric relation (the people this one is related to and never merged with) is returned only for a read with purpose=security (server credentials). A directed relation (`referred_by`, IN-78) is returned to any consented server read, each with `direction`; a browser key reads neither. Newest first, at most 500 symmetric ones. A relation past its `expiresAt` is left out."
+          },
           "milestones": {
             "type": "object",
             "description": "Section `milestones` (MK-18, off unless `include=milestones`): the first-time events the org defines. `stage` is the furthest milestone reached, `reached` lists them in stage order and `daysBetween` the whole days from each milestone to the next one reached. Also in `traits` as `milestones.<key>.reachedAt`, `milestones.stage` and `milestones.days.<a>_to_<b>`.",
@@ -46900,40 +47111,6 @@
                 "clearedAt": {
                   "type": "string",
                   "format": "date-time"
-                }
-              }
-            }
-          },
-          "relations": {
-            "type": "array",
-            "description": "Only with `include=relations`, and holding values only for a read with purpose=security (server credentials); an empty list otherwise, and absent from a browser read. The people this one is related to and never merged with, newest first, at most 500. A relation past its `expiresAt` is left out.",
-            "items": {
-              "type": "object",
-              "required": [
-                "kind",
-                "subject",
-                "source",
-                "createdAt"
-              ],
-              "properties": {
-                "kind": {
-                  "type": "string"
-                },
-                "subject": {
-                  "type": "string"
-                },
-                "createdAt": {
-                  "type": "string",
-                  "format": "date-time"
-                },
-                "source": {
-                  "type": "string",
-                  "description": "The flow that recorded the relation (128 characters at most); empty when none was given."
-                },
-                "expiresAt": {
-                  "type": "string",
-                  "format": "date-time",
-                  "description": "When the relation ends; absent when it never does."
                 }
               }
             }
@@ -53982,7 +54159,7 @@
         "description": "A batch: 1 to 100 envelopes in one request, signed over the raw body. Each item is mapped and queued on its own (not atomic); a sender that retries a whole batch relies on the envelope ids for dedupe.",
         "items": {
           "type": "object",
-          "description": "One signed envelope: id, type, occurred_at, person, org?, consent_ref?, network_id?, purposes?, context?, data?."
+          "description": "One signed envelope: id, type, occurred_at, person (absent only for a context fact: a campaign send, a campaign cost), org?, consent_ref?, attribution_id? (`network_id` is read as a deprecated alias), purposes?, context?, data?."
         }
       },
       "SignedEnvelopeContext": {
