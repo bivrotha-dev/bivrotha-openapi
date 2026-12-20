@@ -40496,6 +40496,11 @@
                 "maximum": 100
               }
             }
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The flag's exposure epoch (AJ-83), raised each time an experiment on the flag starts or resumes; absent while 0. An SDK keys its memory of the exposures it has sent by flag and epoch, so a new round of an experiment counts the people the process already exposed in an earlier one: when the epoch rises it sends one `$exposure` again per person. An SDK that does not read the field behaves as before."
           }
         }
       },
