@@ -14114,6 +14114,499 @@
         "x-meter": "none"
       }
     },
+    "/v1/profiles/fixtures": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "listProfileFixtures",
+        "summary": "List the test profiles of a development property, or read one with `subject`; server credentials only.",
+        "description": "Without `subject`, a page of the property's test profiles in subject order: `{fixtures: [{subject, updatedAt, bytes}], nextCursor}`. With `subject`, the stored profile document of that subject (404 `fixture_not_found` when it has none).",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "query",
+            "required": false,
+            "description": "One subject; the answer holds its stored profile.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "description": "Pass back the previous page's nextCursor.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of test profiles, or one test profile",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileFixtureList"
+                },
+                "example": {
+                  "fixtures": [
+                    {
+                      "subject": "account:test_buyer_1",
+                      "updatedAt": "2026-12-19T10:00:00Z",
+                      "bytes": 2210
+                    }
+                  ],
+                  "nextCursor": null
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "fixture_not_found: the subject has no test profile. unknown_property: no property for these credentials."
+          },
+          "409": {
+            "$ref": "#/components/responses/Error",
+            "description": "fixtures_non_production: the property is not a development property and the key is not in test mode."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "policy_denied"
+          ],
+          "404": [
+            "fixture_not_found",
+            "unknown_property"
+          ],
+          "409": [
+            "fixtures_non_production"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-sdk-name": "profiles.fixtures.get",
+        "x-since": "2026-12-19",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/fixtures?limit=50\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ],
+        "x-sdk-aliases": [
+          "listProfileFixtures"
+        ]
+      },
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "putProfileFixture",
+        "summary": "Store one or many whole test profiles on a development property; server credentials only.",
+        "description": "Stores a whole profile document for a subject. Reads of that subject on the property answer from it, with `fixture: true`, and need no events. Send `{subject, profile}` for one, or `{fixtures: [...]}` for up to 100. `profile` may start from a `preset` (`cold`, `buyer`, `seller`, `buyer_and_seller`, `heavy`) and add or replace any section. Every document is checked before any is stored; one that breaks a rule answers 422 `invalid_profile_fixture` with a `fields` entry per path. A property holds up to 2,000 test profiles of up to 1 MB each. A second PUT for a subject replaces the first. Refused with 409 `fixtures_non_production` on a production property.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileFixtureWrite"
+              },
+              "example": {
+                "subject": "account:test_buyer_1",
+                "profile": {
+                  "preset": "buyer",
+                  "traits": {
+                    "plan": "pro"
+                  },
+                  "consent": {
+                    "purposes": [
+                      "personalization"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The stored subjects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileFixtureWritten"
+                },
+                "example": {
+                  "written": 1,
+                  "subjects": [
+                    "account:test_buyer_1"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error",
+            "description": "invalid_request: the body is not valid JSON, names both `subject` and `fixtures`, or holds more than 100 fixtures."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "unknown_property: no property for these credentials."
+          },
+          "409": {
+            "$ref": "#/components/responses/Error",
+            "description": "fixtures_non_production: the property is not a development property and the key is not in test mode. fixture_limit: the property already holds 2,000 test profiles."
+          },
+          "422": {
+            "$ref": "#/components/responses/Error",
+            "description": "invalid_profile_fixture: a test profile breaks a rule, or names a key that is not a profile section; `fields` names each path and rule."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "policy_denied"
+          ],
+          "404": [
+            "unknown_property"
+          ],
+          "409": [
+            "fixtures_non_production",
+            "fixture_limit"
+          ],
+          "422": [
+            "invalid_profile_fixture"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-sdk-name": "profiles.fixtures.put",
+        "x-since": "2026-12-19",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/profiles/fixtures\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"account:test_buyer_1\",\"profile\":{\"preset\":\"buyer\"}}'"
+          }
+        ],
+        "x-sdk-aliases": [
+          "putProfileFixture"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "deleteProfileFixtures",
+        "summary": "Remove one test profile (`subject`) or all of them (`all=1`); server credentials only.",
+        "description": "Removes the stored profile and the rows it wrote into the preference, feature, audience-member and group-member stores. Name one `subject`, or send `all=1`; naming both or neither is a 400. Rows your real events wrote are kept.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "all",
+            "in": "query",
+            "required": false,
+            "description": "1 removes every test profile of the property.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1",
+                "true"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How many test profiles were removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileFixtureDeleted"
+                },
+                "example": {
+                  "deleted": 1
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error",
+            "description": "invalid_request: name one subject, or send all=1."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "unknown_property: no property for these credentials."
+          },
+          "409": {
+            "$ref": "#/components/responses/Error",
+            "description": "fixtures_non_production: the property is not a development property and the key is not in test mode."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
+          }
+        },
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "policy_denied"
+          ],
+          "404": [
+            "unknown_property"
+          ],
+          "409": [
+            "fixtures_non_production"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-sdk-name": "profiles.fixtures.delete",
+        "x-since": "2026-12-19",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/profiles/fixtures?subject=account:test_buyer_1\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ],
+        "x-sdk-aliases": [
+          "deleteProfileFixtures"
+        ]
+      }
+    },
     "/v1/profiles/lookup": {
       "post": {
         "tags": [
@@ -27988,6 +28481,26 @@
                 "meaning": "The slot lists surfaces and the request named another; see `surfaces` of the slot."
               },
               {
+                "code": "fixtures_non_production",
+                "status": 409,
+                "meaning": "The property is not a development property and the key is not in test mode, so it cannot hold test profiles. Nothing was stored."
+              },
+              {
+                "code": "fixture_limit",
+                "status": 409,
+                "meaning": "The property already holds 2,000 test profiles. Delete some with DELETE /v1/profiles/fixtures first."
+              },
+              {
+                "code": "fixture_not_found",
+                "status": 404,
+                "meaning": "GET /v1/profiles/fixtures?subject= named a subject that has no test profile on the property."
+              },
+              {
+                "code": "invalid_profile_fixture",
+                "status": 422,
+                "meaning": "A test profile breaks a rule or holds a key that is not a profile section; `fields` names each path and rule. Nothing was stored."
+              },
+              {
                 "code": "simulate_not_allowed",
                 "status": 403,
                 "meaning": "`simulate` on POST /v1/recommend was sent with a public key, or for a property in production. It works with a server credential on a dev, staging or test-mode property only. Nothing was read."
@@ -28097,7 +28610,11 @@
               "proposal_stale",
               "group_kind_mismatch",
               "slot_surface",
-              "simulate_not_allowed"
+              "simulate_not_allowed",
+              "fixtures_non_production",
+              "fixture_limit",
+              "fixture_not_found",
+              "invalid_profile_fixture"
             ],
             "description": "Stable machine code. `anyOf` lists every code of this host; any other string is a code added later.",
             "anyOf": [
@@ -28207,6 +28724,10 @@
                   "signature_mismatch",
                   "signature_missing",
                   "simulate_not_allowed",
+                  "fixtures_non_production",
+                  "fixture_limit",
+                  "fixture_not_found",
+                  "invalid_profile_fixture",
                   "timestamp_skew"
                 ]
               },
@@ -33521,6 +34042,10 @@
               }
             }
           },
+          "fixture": {
+            "type": "boolean",
+            "description": "True when the document was answered from a stored test profile (PUT /v1/profiles/fixtures) and not from events."
+          },
           "freshness": {
             "type": "object",
             "description": "Section `freshness` (only when `include` names it; server credentials only): when each part of the document was last computed and when the engine's periodic jobs run next. A time is null when it is not known: the subject has no stored state, no job has run yet, or the read is denied (the schedule is shown, nothing about the person). See https://bivrotha.com/docs/freshness.",
@@ -33843,6 +34368,208 @@
             "description": "Pass as after to read on; equal to the request's after when nothing is new."
           }
         }
+      },
+      "ProfileFixtureDeleted": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "ProfileFixtureItem": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string",
+            "description": "The subject the profile answers for, as a read names it (`account:u1`, `anon:x`)."
+          },
+          "profile": {
+            "type": "object",
+            "description": "The profile document to store: `preset` (cold, buyer, seller, buyer_and_seller, heavy) and any of traits, aspects, affinities, interests, preferences, segments, predictions, computed, state, consent, activity, identities, groups. A section you send replaces the preset's list parts and merges into its object parts. Times take RFC 3339, `now` or a relative `-3d`. Any other key is a 422.",
+            "properties": {
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "cold",
+                  "buyer",
+                  "seller",
+                  "buyer_and_seller",
+                  "heavy"
+                ]
+              },
+              "traits": {
+                "type": "object",
+                "description": "Trait values by name; a value is plain or `{value, observedAt}`.",
+                "additionalProperties": true
+              },
+              "consent": {
+                "type": "object",
+                "description": "`purposes` the person granted (personalization, analytics, ...), `jurisdiction`, `gpc` and `withdrawn`.",
+                "properties": {
+                  "purposes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "jurisdiction": {
+                    "type": "string"
+                  },
+                  "gpc": {
+                    "type": "boolean"
+                  },
+                  "withdrawn": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "subject",
+          "profile"
+        ]
+      },
+      "ProfileFixtureList": {
+        "type": "object",
+        "properties": {
+          "fixtures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileFixtureSummary"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "profile": {
+            "type": "object",
+            "description": "With `subject`: the stored document.",
+            "additionalProperties": true
+          }
+        },
+        "description": "A page (`fixtures`, `nextCursor`), or with `subject` one test profile (`subject`, `profile`, `updatedAt`, `bytes`)."
+      },
+      "ProfileFixtureSummary": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "profile": {
+            "type": "object",
+            "description": "Present when `subject` was asked for: the stored document.",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "subject",
+          "updatedAt",
+          "bytes"
+        ]
+      },
+      "ProfileFixtureWrite": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "object",
+            "description": "The profile document to store: `preset` (cold, buyer, seller, buyer_and_seller, heavy) and any of traits, aspects, affinities, interests, preferences, segments, predictions, computed, state, consent, activity, identities, groups. A section you send replaces the preset's list parts and merges into its object parts. Times take RFC 3339, `now` or a relative `-3d`. Any other key is a 422.",
+            "properties": {
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "cold",
+                  "buyer",
+                  "seller",
+                  "buyer_and_seller",
+                  "heavy"
+                ]
+              },
+              "traits": {
+                "type": "object",
+                "description": "Trait values by name; a value is plain or `{value, observedAt}`.",
+                "additionalProperties": true
+              },
+              "consent": {
+                "type": "object",
+                "description": "`purposes` the person granted (personalization, analytics, ...), `jurisdiction`, `gpc` and `withdrawn`.",
+                "properties": {
+                  "purposes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "jurisdiction": {
+                    "type": "string"
+                  },
+                  "gpc": {
+                    "type": "boolean"
+                  },
+                  "withdrawn": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "additionalProperties": true
+          },
+          "fixtures": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/ProfileFixtureItem"
+            }
+          }
+        },
+        "description": "Send `subject` and `profile` for one test profile, or `fixtures` for up to 100."
+      },
+      "ProfileFixtureWritten": {
+        "type": "object",
+        "properties": {
+          "written": {
+            "type": "integer"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "written",
+          "subjects"
+        ]
       },
       "ProfileIntent": {
         "type": "object",
