@@ -2212,8 +2212,11 @@
                   ],
                   "erase": false,
                   "effects": [
-                    "Later events claiming these purposes are dropped by policy.",
-                    "Derived features, audiences and destination syncs are deleted."
+                    "collection_stopped",
+                    "audiences_exited",
+                    "destinations_stopped",
+                    "derived_data_rebuilt_for_remaining_purposes",
+                    "raw_events_kept_until_retention"
                   ],
                   "docs": "https://bivrotha.com/docs/consent/revoke",
                   "changeId": "1042"
@@ -3159,7 +3162,12 @@
                       "createdAt": "2026-12-17T10:00:01Z",
                       "subjectRef": "anon-123"
                     }
-                  ]
+                  ],
+                  "ids": [
+                    "anon-123"
+                  ],
+                  "denied": [],
+                  "answers": []
                 }
               }
             },
@@ -3829,8 +3837,13 @@
                   ],
                   "erase": true,
                   "effects": [
-                    "Later events claiming these purposes are dropped by policy.",
-                    "Derived features, audiences and destination syncs are deleted."
+                    "collection_stopped",
+                    "audiences_exited",
+                    "destinations_stopped",
+                    "derived_data_deleted",
+                    "profile_erased",
+                    "identifiers_erased",
+                    "raw_events_deleted"
                   ],
                   "docs": "https://bivrotha.com/docs/consent/revoke",
                   "changeId": "1042"
@@ -7046,7 +7059,10 @@
                   "captureBodies": "failed",
                   "maxAttempts": 33,
                   "maxAgeHours": 24,
-                  "lastDelivery": null,
+                  "lastDelivery": {
+                    "status": 200,
+                    "at": "2026-12-19T15:04:05Z"
+                  },
                   "health": {
                     "state": "ok",
                     "since": "2026-12-19T15:04:05Z",
@@ -11787,7 +11803,18 @@
                   },
                   "traceRetentionSeconds": 86400,
                   "sharedAnonymousIdAccounts": 5,
-                  "maxRecommendBodyBytes": 65536
+                  "maxRecommendBodyBytes": 65536,
+                  "dedupe": {
+                    "windowSeconds": 34128000,
+                    "scope": "organization",
+                    "testWindowSeconds": 3600,
+                    "lanes": {
+                      "live": "shared",
+                      "import": "shared",
+                      "test": "separate",
+                      "quarantined": "shared"
+                    }
+                  }
                 }
               }
             },
@@ -18735,7 +18762,8 @@
                       "action": "fix_sender",
                       "fix": "Send the named field; it is mandatory."
                     }
-                  ]
+                  ],
+                  "requestId": "req_8f2a6c1d"
                 }
               }
             }
@@ -19411,7 +19439,8 @@
                   },
                   "endpoints": {
                     "edge": "https://edge.bivrotha.com"
-                  }
+                  },
+                  "deployedAt": "2026-12-19T08:00:00Z"
                 }
               }
             },
@@ -20356,7 +20385,8 @@
                   "header": "X-Bivrotha-Visitor",
                   "subject": "anon_42",
                   "expiresAt": "2026-12-18T10:00:00Z",
-                  "requestId": "req_8f2a6c1d"
+                  "requestId": "req_8f2a6c1d",
+                  "issuedAt": "2026-12-17T10:00:00Z"
                 }
               }
             },
