@@ -22589,6 +22589,304 @@
         }
       }
     },
+    "/v1/profiles/{subject}/context": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "getProfileContext",
+        "summary": "The subject's profile as a bounded, identifier-free context for a model prompt",
+        "description": "Plain-language facts about the person, sized to `maxTokens`, for placing in a model prompt. Needs two grants: the requested `purpose` and `ai_assist` (a personalization grant never implies it). A missing grant is still a 200 with `access.allowed: false`, `access.missing` and no facts. `purpose=security` returns a risk-only context (`risk`, with cautions for the drafter) from security values alone, needs no `ai_assist`, and never mixes taste into it. Only values the purpose allows are used; sensitive taxonomy nodes and aspects are never emitted. The answer carries a `version`, also the `ETag`: send it back as `If-None-Match` for a 304. Needs a secret key or server token: a public key answers 403 `server_only`.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Any identifier form the profile read accepts.",
+            "required": true
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "personalization",
+                "recommendations",
+                "security"
+              ],
+              "default": "personalization"
+            },
+            "description": "The data purpose. Anything else is 400 `invalid_request` on `purpose`."
+          },
+          {
+            "name": "maxTokens",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 64,
+              "maximum": 4000,
+              "default": 400
+            },
+            "description": "The most estimated tokens the answer may take. Whole topics are dropped from the end of the priority order until it fits."
+          },
+          {
+            "name": "topics",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "sizes",
+                  "brands",
+                  "categories",
+                  "budget",
+                  "condition",
+                  "interests",
+                  "recent",
+                  "lifecycle",
+                  "computed",
+                  "risk"
+                ]
+              },
+              "default": []
+            },
+            "description": "Topics to include, a comma list. Default: every topic the purpose allows.",
+            "style": "form",
+            "explode": false
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "en"
+            },
+            "description": "BCP 47 locale of the summary sentences."
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "both",
+                "text",
+                "json"
+              ],
+              "default": "both"
+            },
+            "description": "both: summary and facts; text: summary only; json: facts only."
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/profileScope"
+          },
+          {
+            "$ref": "#/components/parameters/deadlineMs"
+          },
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "description": "The `version` of an earlier answer; a match is a 304."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The context",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileContext"
+                },
+                "example": {
+                  "known": true,
+                  "purpose": "personalization",
+                  "access": {
+                    "allowed": true,
+                    "reason": "allowed",
+                    "missing": []
+                  },
+                  "version": "3f9a1c07d2be4a55",
+                  "asOf": "2026-12-20T09:00:00Z",
+                  "locale": "en",
+                  "summary": "Stated sizes: 10.5. Stated brands: Carhartt. Likely interested in: Levi's (moderate); inferred from activity.",
+                  "facts": [
+                    {
+                      "topic": "sizes",
+                      "key": "size",
+                      "value": [
+                        "10.5"
+                      ],
+                      "basis": "stated",
+                      "asOf": "2026-12-19"
+                    },
+                    {
+                      "topic": "brands",
+                      "key": "brand",
+                      "value": [
+                        "Carhartt"
+                      ],
+                      "basis": "stated",
+                      "asOf": "2026-12-19"
+                    },
+                    {
+                      "topic": "interests",
+                      "key": "Levi's",
+                      "value": "Levi's",
+                      "basis": "inferred",
+                      "confidence": 0.6,
+                      "strength": "moderate",
+                      "asOf": "2026-12-20"
+                    }
+                  ],
+                  "tokens": {
+                    "estimate": 96,
+                    "max": 200,
+                    "truncated": false,
+                    "droppedTopics": []
+                  }
+                }
+              }
+            },
+            "headers": {
+              "ETag": {
+                "description": "The answer's `version`.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified: the context is the one the `If-None-Match` version names. No body, never counted as a lookup.",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "421": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error",
+            "description": "engine_unavailable: the profile engine did not answer in time; retry after Retry-After (2 seconds) with backoff."
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "404": [
+            "unknown_property"
+          ],
+          "421": [
+            "wrong_region"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable"
+          ]
+        },
+        "x-sdk-name": "profiles.context",
+        "x-sdk-aliases": [
+          "getProfileContext"
+        ],
+        "x-since": "2026-12-20",
+        "x-meter": "activation_calls",
+        "x-meter-units": 1,
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/context?purpose=personalization&maxTokens=400\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          },
+          {
+            "lang": "TypeScript",
+            "label": "Node",
+            "source": "import { Bivrotha } from \"@bivrotha/node\";\n\nconst bv = new Bivrotha({ apiKey: process.env.BIVROTHA_SECRET_KEY, propertyId: process.env.BIVROTHA_PROPERTY });\nconst ctx = await bv.profiles.context(\"u_1\", { purpose: \"personalization\", maxTokens: 400 });"
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/context\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
+      }
+    },
     "/v1/profiles/{subject}/features": {
       "get": {
         "tags": [
@@ -34254,7 +34552,9 @@
           "advertising",
           "research",
           "clean_room",
-          "security"
+          "security",
+          "ai_assist",
+          "ai_improvement"
         ],
         "properties": {
           "analytics": {
@@ -34279,6 +34579,12 @@
             "$ref": "#/components/schemas/ConsentPurposeState"
           },
           "security": {
+            "$ref": "#/components/schemas/ConsentPurposeState"
+          },
+          "ai_assist": {
+            "$ref": "#/components/schemas/ConsentPurposeState"
+          },
+          "ai_improvement": {
             "$ref": "#/components/schemas/ConsentPurposeState"
           }
         }
@@ -34578,7 +34884,9 @@
           "network_linking",
           "measurement",
           "advertising",
-          "data_licensing"
+          "data_licensing",
+          "ai_assist",
+          "ai_improvement"
         ],
         "properties": {
           "analytics": {
@@ -34603,6 +34911,12 @@
             "$ref": "#/components/schemas/ConsentPurposeState"
           },
           "data_licensing": {
+            "$ref": "#/components/schemas/ConsentPurposeState"
+          },
+          "ai_assist": {
+            "$ref": "#/components/schemas/ConsentPurposeState"
+          },
+          "ai_improvement": {
             "$ref": "#/components/schemas/ConsentPurposeState"
           }
         }
@@ -37717,8 +38031,9 @@
           },
           "parties": {
             "type": "array",
-            "maxItems": 8,
-            "description": "Other subjects the event is about.",
+            "minItems": 1,
+            "maxItems": 4,
+            "description": "The other people or groups the event is about, each with a role of your choosing (buyer, seller, recipient; a lower-case letter followed by up to 31 lower-case letters, digits or _; one party per role). Server credentials only. The event is one logical event: one id, one receipt, one count. Consent is checked and the profile updated once per party, on that party's own consent. Without `subject` the first party's is the event's; with it, it must be one of them. Money lives on one copy: `revenue` on the party with role `buyer`, `gmv` on role `seller`, else the first party.",
             "items": {
               "$ref": "#/components/schemas/Party"
             }
@@ -39511,6 +39826,13 @@
             },
             "description": "What the property's late-event rule kept the event out of: journeys, destinations. Absent when none applied."
           },
+          "parties": {
+            "type": "array",
+            "description": "What became of each party of an event that names several (MK-63). Absent for an event with one subject.",
+            "items": {
+              "$ref": "#/components/schemas/PartyFate"
+            }
+          },
           "effects": {
             "type": "string",
             "enum": [
@@ -39953,7 +40275,9 @@
               "length_1_128",
               "items_1_20",
               "slot_name",
-              "list"
+              "list",
+              "unique",
+              "subject_in_parties"
             ]
           },
           {
@@ -43143,7 +43467,11 @@
                   "enum": [
                     "viewed",
                     "searched",
-                    "added_to_cart"
+                    "added_to_cart",
+                    "saved",
+                    "offer_made",
+                    "followed_owner",
+                    "filtered"
                   ]
                 },
                 "itemId": {
@@ -43153,9 +43481,52 @@
                 "query": {
                   "type": "string",
                   "maxLength": 256
+                },
+                "owner": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "description": "The owner (seller, store) the event concerns; with followed_owner, the owner followed."
+                },
+                "category": {
+                  "type": "string",
+                  "maxLength": 256,
+                  "description": "A taxonomy node id or the catalog's own category value; with filtered, the category filtered to."
+                },
+                "brand": {
+                  "type": "string",
+                  "maxLength": 256
+                },
+                "size": {
+                  "type": "string",
+                  "maxLength": 64,
+                  "description": "A size the visitor chose or filtered to; hashed into the size block."
+                },
+                "priceMin": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "priceMax": {
+                  "type": "number",
+                  "minimum": 0
                 }
-              }
+              },
+              "description": "Session event. Types and weights: viewed 1, searched 1, filtered 1, saved 2, followed_owner 2, added_to_cart 3, offer_made 3 (the aliases item_viewed, item_added, add_to_cart and item_saved are accepted). Needs itemId or query for viewed, searched, added_to_cart, saved and offer_made; followed_owner needs owner; filtered needs category or a price range. A price range is read by its midpoint."
             }
+          },
+          "landingCategory": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "What the landing page is about: a taxonomy node id or the catalog's own category. Wins over landingUrl and the URL map; item wins over category, category over owner."
+          },
+          "landingItemId": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The catalog item the landing page shows; resolves to the item's category. First in the resolution order."
+          },
+          "landingOwner": {
+            "type": "string",
+            "maxLength": 256,
+            "description": "The seller or store the landing page belongs to; resolves to the owner's usual category."
           }
         }
       },
@@ -43680,6 +44051,71 @@
             ],
             "description": "`profile`: the stored vector of the named subject answered. `context`: the vector was built from the request (session events count only with consent)."
           },
+          "contextUsed": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "referrer",
+              "utm",
+              "device",
+              "geo",
+              "landing",
+              "events"
+            ],
+            "description": "Which parts of the request context the answer used. Only on an answer built from context (a visitor with no stored profile); a stored profile uses none of it.",
+            "properties": {
+              "referrer": {
+                "type": "boolean"
+              },
+              "utm": {
+                "type": "boolean"
+              },
+              "device": {
+                "type": "boolean"
+              },
+              "geo": {
+                "type": "boolean"
+              },
+              "landing": {
+                "type": "string",
+                "enum": [
+                  "item",
+                  "category",
+                  "owner",
+                  "url_map",
+                  "none"
+                ],
+                "description": "How the landing page was resolved: from landingItemId, landingCategory, landingOwner, the org's URL map on landingUrl, or `none` (nothing resolved)."
+              },
+              "events": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Session events that resolved to something and were used."
+              }
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "code",
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "enum": [
+                    "landing_unresolved"
+                  ]
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Things the caller can fix without the answer failing. landing_unresolved: a landing field or URL was sent but matched no taxonomy node."
+          },
           "nextAttributes": {
             "$ref": "#/components/schemas/LookalikeNextAttributes"
           },
@@ -43874,6 +44310,12 @@
               "profile",
               "context"
             ]
+          },
+          "contextUsed": {
+            "$ref": "#/components/schemas/LookalikeOk/properties/contextUsed"
+          },
+          "warnings": {
+            "$ref": "#/components/schemas/LookalikeOk/properties/warnings"
           },
           "similarity": {
             "type": "number",
@@ -44077,7 +44519,8 @@
               "bundle_with",
               "upcoming",
               "upcoming_for_you",
-              "visually_similar"
+              "visually_similar",
+              "saved_search_matches"
             ]
           },
           "share": {
@@ -44240,7 +44683,8 @@
         "properties": {
           "role": {
             "type": "string",
-            "maxLength": 256
+            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+            "description": "What this party is to the event (buyer, seller, recipient). Unique within the event."
           },
           "subject": {
             "type": "object",
@@ -44286,6 +44730,67 @@
           "groupId": {
             "type": "string",
             "maxLength": 256
+          }
+        }
+      },
+      "PartyFate": {
+        "type": "object",
+        "required": [
+          "role",
+          "status"
+        ],
+        "description": "The fate of one party of an event (MK-63): anonymous when the edge kept it out, otherwise the fate of the copy the engine folds for that party.",
+        "properties": {
+          "role": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "anonymous",
+              "queued",
+              "stored",
+              "dropped",
+              "quarantined",
+              "failed"
+            ],
+            "description": "stored: the engine folded this party's copy. dropped: this party's consent (or an erasure) dropped it alone; reason is consent:<code>. queued: the engine has not settled it yet."
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "PartyReceipt": {
+        "type": "object",
+        "required": [
+          "role",
+          "status"
+        ],
+        "description": "What became of one party of an event in its receipt (MK-63): the event is one, and its consent is checked once per party.",
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "The party's role, as sent."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "anonymous"
+            ],
+            "description": "accepted: the event is profiled for this party on its own consent. anonymous: counted in aggregates and never profiled for this party (reason says why); the party is left off the event."
+          },
+          "reason": {
+            "type": "string",
+            "description": "The consent-lane reason of an anonymous party (the values of Receipt.reason)."
+          },
+          "warnings": {
+            "type": "array",
+            "description": "Findings of this party's consent step that did not hold it back, for example no_stored_consent.",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
           }
         }
       },
@@ -46443,6 +46948,244 @@
           }
         }
       },
+      "ProfileContext": {
+        "type": "object",
+        "required": [
+          "known",
+          "purpose",
+          "access",
+          "version",
+          "asOf",
+          "locale",
+          "summary",
+          "facts",
+          "tokens"
+        ],
+        "description": "A profile shaped for a model prompt: bounded, identifier-free, in plain language, with a version that stays the same while the facts do. It never holds the subject, a profile id, identities, event ids, segment ids, group ids, flag keys or receipt references.",
+        "properties": {
+          "known": {
+            "type": "boolean"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "personalization",
+              "recommendations",
+              "security"
+            ]
+          },
+          "access": {
+            "type": "object",
+            "required": [
+              "allowed",
+              "reason",
+              "missing"
+            ],
+            "properties": {
+              "allowed": {
+                "type": "boolean",
+                "description": "False when the purpose or ai_assist is not granted: the answer is then empty, still a 200."
+              },
+              "reason": {
+                "type": "string",
+                "description": "allowed, not_granted, no_consent_signal, member_policy, denied, gpc, ..."
+              },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The purposes that are not granted, for example [\"ai_assist\"]."
+              }
+            }
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$",
+            "description": "The first 16 hex characters of a SHA-256 over the facts, locale, purpose and template version. Also the ETag. It does not change with asOf, tokens or the reason."
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "locale": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "description": "One sentence per topic, stated facts first, each inferred one saying it is inferred."
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileContextFact"
+            },
+            "description": "Empty on a security read: risk facts are in `risk`."
+          },
+          "risk": {
+            "$ref": "#/components/schemas/ProfileContextRisk"
+          },
+          "tokens": {
+            "type": "object",
+            "required": [
+              "estimate",
+              "max",
+              "truncated",
+              "droppedTopics"
+            ],
+            "properties": {
+              "estimate": {
+                "type": "integer",
+                "description": "ceil(bytes of summary and compact facts / 4): an estimate, not a tokenizer count."
+              },
+              "max": {
+                "type": "integer"
+              },
+              "truncated": {
+                "type": "boolean"
+              },
+              "droppedTopics": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Whole topics left out to fit maxTokens, or ignored on a security read."
+              }
+            }
+          }
+        }
+      },
+      "ProfileContextFact": {
+        "type": "object",
+        "required": [
+          "topic",
+          "key",
+          "value",
+          "basis",
+          "asOf"
+        ],
+        "description": "One fact about the person in plain values: no identifier of any kind.",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "sizes",
+              "brands",
+              "categories",
+              "budget",
+              "condition",
+              "interests",
+              "recent",
+              "lifecycle",
+              "computed",
+              "risk"
+            ]
+          },
+          "key": {
+            "type": "string",
+            "description": "What the fact is about: a preference key (size, brand), a label, an event name, a trait name, or for a risk fact the aspect key."
+          },
+          "value": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "stated",
+              "inferred",
+              "observed"
+            ],
+            "description": "stated: the person or the org said it; inferred: worked out from activity; observed: seen directly."
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Two decimals; only on an inferred fact."
+          },
+          "strength": {
+            "type": "string",
+            "enum": [
+              "strong",
+              "moderate",
+              "weak"
+            ],
+            "description": "Interests only: a band, not the raw score, so the version does not change on every decay tick."
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the value was last written (YYYY-MM-DD)."
+          }
+        }
+      },
+      "ProfileContextRisk": {
+        "type": "object",
+        "required": [
+          "level",
+          "facts",
+          "cautions"
+        ],
+        "description": "Only on a purpose=security read. Risk facts are banded; cautions are instructions to the drafter, never statements about the person.",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "normal",
+              "elevated",
+              "high"
+            ],
+            "description": "The highest level a caution matched; normal when facts exist and none matched; unknown when no risk fact exists."
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfileContextFact"
+            }
+          },
+          "cautions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "ProfileCreatedDetail": {
         "type": "object",
         "description": "kind profile_created: the first time the organization has an id for a profile.",
@@ -47087,7 +47830,7 @@
       },
       "Purpose": {
         "type": "string",
-        "description": "Short or long form (case-insensitive on input): personalization, analytics, advertising, recommendations, measurement, research, security, clean_room, messaging; or PURPOSE_*. Aliases: personalisation, personalize, functional, necessary, ads, marketing, recommendation, cleanroom.",
+        "description": "Short or long form (case-insensitive on input): personalization, analytics, advertising, recommendations, measurement, research, security, clean_room, messaging, ai_assist, ai_improvement; or PURPOSE_*. Aliases: personalisation, personalize, functional, necessary, ads, marketing, recommendation, cleanroom, ai (ai_assist), ai_training (ai_improvement). ai_assist lets profile values be placed in a model prompt to serve the person; ai_improvement lets their events be used to train or evaluate models; neither is implied by another purpose or granted by any region default.",
         "enum": [
           "personalization",
           "analytics",
@@ -47114,7 +47857,13 @@
           "ads",
           "marketing",
           "recommendation",
-          "cleanroom"
+          "cleanroom",
+          "ai_assist",
+          "ai_improvement",
+          "PURPOSE_AI_ASSIST",
+          "PURPOSE_AI_IMPROVEMENT",
+          "ai",
+          "ai_training"
         ],
         "examples": [
           "analytics",
@@ -47799,6 +48548,13 @@
               ]
             },
             "description": "What the late-event rule keeps this event out of: journeys (it starts and advances none) and destinations (it is not sent to a time-sensitive destination). Absent when the event is on time, and for an event whose effects already keep it out of both."
+          },
+          "parties": {
+            "type": "array",
+            "description": "One entry per party of an event that names several (MK-63), in the order sent. Absent for an event with one subject. The event is one: one id, one receipt, one count, and it is queued once when at least one party is accepted.",
+            "items": {
+              "$ref": "#/components/schemas/PartyReceipt"
+            }
           },
           "purposes": {
             "type": "array",
@@ -49098,7 +49854,9 @@
               "bundle_with",
               "good_price",
               "lookalike_attributes",
-              "visually_similar"
+              "visually_similar",
+              "query_match",
+              "saved_search"
             ],
             "x-enum-descriptions": [
               "Matches your interests",
@@ -49128,7 +49886,9 @@
               "More from this seller",
               "{label} under the usual price",
               "Popular with visitors like you",
-              "Looks like {item}"
+              "Looks like {item}",
+              "Related to your search",
+              "New for your saved search"
             ]
           },
           "text": {
@@ -49179,7 +49939,7 @@
           "code",
           "text"
         ],
-        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner.\nending_soon: 'Ending soon'. ending_soon strategy: the item's availableUntil is within 72 hours.\nupcoming: 'Opens soon'. upcoming and upcoming_for_you strategies: the item's availableFrom is still ahead.\nmore_from_owner: 'More from the same seller'. more_from_owner strategy; reason.owner names the seller.\nexploration: 'New to discover'. The item was placed by an exploration slot of the answer.\nsponsored: 'Sponsored'. The item was placed by request.sponsored (RC-69); the answer item also carries sponsored: true. Always show the label wherever you render the item yourself.\nbundle_with: 'More from this seller'. bundle_with strategy; reason.owner names the owner, reason.itemId the anchor.\ngood_price: 'N% under the usual price'. The item's price is under its referencePrice by N% (at least 1%); a boost on priceVsReference sets it. reason.matched may carry price_band and condition when the item sat inside the person's stated price band or condition (personal strategies and re-rank).\nlookalike_attributes: 'Popular with visitors like you'. lookalike strategy ranked the item by the attributes the similar visitors bought (category, brand, price band, size, condition), because no visitor bought this item itself; the answer's model.level is attributes.\nvisually_similar: 'Looks like {item}'. visually_similar strategy; itemId is the anchor. Variant photo ('Matches your photo') when the request itself carried the vector or phrase."
+        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner.\nending_soon: 'Ending soon'. ending_soon strategy: the item's availableUntil is within 72 hours.\nupcoming: 'Opens soon'. upcoming and upcoming_for_you strategies: the item's availableFrom is still ahead.\nmore_from_owner: 'More from the same seller'. more_from_owner strategy; reason.owner names the seller.\nexploration: 'New to discover'. The item was placed by an exploration slot of the answer.\nsponsored: 'Sponsored'. The item was placed by request.sponsored (RC-69); the answer item also carries sponsored: true. Always show the label wherever you render the item yourself.\nbundle_with: 'More from this seller'. bundle_with strategy; reason.owner names the owner, reason.itemId the anchor.\ngood_price: 'N% under the usual price'. The item's price is under its referencePrice by N% (at least 1%); a boost on priceVsReference sets it. reason.matched may carry price_band and condition when the item sat inside the person's stated price band or condition (personal strategies and re-rank).\nlookalike_attributes: 'Popular with visitors like you'. lookalike strategy ranked the item by the attributes the similar visitors bought (category, brand, price band, size, condition), because no visitor bought this item itself; the answer's model.level is attributes.\nvisually_similar: 'Looks like {item}'. visually_similar strategy; itemId is the anchor. Variant photo ('Matches your photo') when the request itself carried the vector or phrase.\nquery_match: 'Related to your search'. for_query ranked the item as a match of the text searched, literally or by the taxonomy of the best matches; field and value say the brand the query named, else the category.\nsaved_search: 'New for your saved search'. saved_search_matches strategy: the item matched one of the subject's saved searches after `since`; value is the id of the saved search."
       },
       "RecommendReasonAnchor": {
         "type": "object",
@@ -49265,17 +50025,18 @@
               "upcoming",
               "upcoming_for_you",
               "visually_similar",
+              "saved_search_matches",
               "for_query"
             ],
-            "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed. from_followed lists new items (last 30 days) from the owners in the subject's followed_owners, newest first; it needs the recommendations purpose and a followed owner, else the fallbacks answer. ending_soon lists items whose availableUntil is within the next 72 hours (filters.endsWithinHours, 1-720, changes the window), the soonest end first (reason ending_soon); it reads the catalog only, so it needs no consent and a person's taste only orders items that end at the same time. upcoming lists items whose availableFrom is still ahead, within filters.startsWithinHours (default 168), the soonest opening first (reason upcoming); upcoming_for_you does the same ordered by the person's taste and followed owners. An upcoming item is returned by these two strategies only; every other strategy holds it back until it opens. visually_similar (reason visually_similar) ranks the items whose vector is closest to the anchor's (itemId, else seenIds) in one of the catalog's declared vector spaces, or to request.vector: a vector of the space, or a phrase for a computed space (search by photo, search by words); it is not personal and needs no consent. A catalog that does not declare the space, or an anchor without a vector, answers as similar with fallback no_vector."
+            "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed. from_followed lists new items (last 30 days) from the owners in the subject's followed_owners, newest first; it needs the recommendations purpose and a followed owner, else the fallbacks answer. ending_soon lists items whose availableUntil is within the next 72 hours (filters.endsWithinHours, 1-720, changes the window), the soonest end first (reason ending_soon); it reads the catalog only, so it needs no consent and a person's taste only orders items that end at the same time. upcoming lists items whose availableFrom is still ahead, within filters.startsWithinHours (default 168), the soonest opening first (reason upcoming); upcoming_for_you does the same ordered by the person's taste and followed owners. An upcoming item is returned by these two strategies only; every other strategy holds it back until it opens. visually_similar (reason visually_similar) ranks the items whose vector is closest to the anchor's (itemId, else seenIds) in one of the catalog's declared vector spaces, or to request.vector: a vector of the space, or a phrase for a computed space (search by photo, search by words); it is not personal and needs no consent. A catalog that does not declare the space, or an anchor without a vector, answers as similar with fallback no_vector. for_query (aliases query, zero_result) is what a request with query and no candidates reports: the catalog rows matching the text, widened by the taxonomy of the best matches (reason query_match); named in the request and with no match at all, the non-personal fallback chain answers with fallback no_match. saved_search_matches (personal) returns the items that matched one of the subject's saved searches (standing queries) after `since` (default 14 days), newest first (reason saved_search); the response's nextSince is what to send as `since` next time. With no consent or no saved search the fallbacks answer (no_consent, cold_start); a person whose saved searches matched nothing new gets an empty list."
           },
           "context": {
             "$ref": "#/components/schemas/LookalikeContext",
-            "description": "Lookalike strategy only. The visitor's first request and session so far: referrer, utm{source,medium,campaign}, userAgent, landingUrl, localHour 0-23, events[<=50]{type: viewed|searched|added_to_cart, itemId, query}. Same object as POST /v1/lookalike. Required for a visitor with no subject; ignored by every other strategy (for_you does not read context.events). Server credentials may also send country and subdivision here (the stated place for the region's consent default, CS-3); the edge reads and removes them before this validation. Validated on every request: an invalid one answers 400 by field path."
+            "description": "The visitor's first request and session so far: referrer, utm{source,medium,campaign}, userAgent, landingUrl, landingCategory, landingItemId, landingOwner, localHour 0-23, events[<=50]{type: viewed|searched|added_to_cart|saved|offer_made|followed_owner|filtered, itemId, query, owner, category, brand, size, priceMin, priceMax}. Same object as POST /v1/lookalike. The lookalike strategy reads all of it (required for a visitor with no subject). for_you, new_for_you and a re-rank read context.events as the current visit (reason code session, rules.sessionBlend); every other strategy ignores it. Server credentials may also send country and subdivision here (the stated place for the region's consent default, CS-3); the edge reads and removes them before this validation."
           },
           "consent": {
             "$ref": "#/components/schemas/LookalikeConsent",
-            "description": "Lookalike strategy only. The banner state for this visitor (purposes, at most 32). personalization_site lets the lookalike use the visitor's personal dimensions; without it only the non-personal arrival context is used. It never grants network use and never grants the request purpose: personalized is decided by stored consent. Validated on every request."
+            "description": "The banner state for this visitor (purposes, at most 32). With the lookalike strategy personalization_site lets the lookalike use the visitor's personal dimensions; without it only the non-personal arrival context is used. For the current visit of for_you, new_for_you and re-rank: with a subject the engine's verdict on the request's purpose decides and this is not read; without a subject purposes must hold recommendations, personalization or personalization_site, else fallback no_consent. It never grants network use and never grants the request purpose: personalized is decided by stored consent. Validated on every request."
           },
           "itemId": {
             "type": "string",
@@ -49693,6 +50454,21 @@
             "default": 0,
             "description": "Skips this many ranked items before limit is taken, to page through a search or a re-rank. Valid only with query, candidateIds or candidates; the response's total is the number of candidates kept after the filters."
           },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "saved_search_matches only (a 400 naming `since` otherwise): keep the items that matched a saved search after this RFC 3339 time. Default: 14 days before the call. Send the previous answer's `nextSince` to see only what is new."
+          },
+          "savedSearchIds": {
+            "type": "array",
+            "maxItems": 50,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "description": "saved_search_matches only: read only these saved searches of the person (the ids of PUT /v1/profiles/{subject}/standing-queries/{id}, or of the saved_searches preference). Default: all of them."
+          },
           "explain": {
             "type": "boolean",
             "default": false,
@@ -49841,7 +50617,9 @@
               "index_building",
               "not_configured",
               "below_min",
-              "no_vector"
+              "no_vector",
+              "no_complements",
+              "no_match"
             ],
             "description": "Why the requested strategy did not produce the list: no_subject, no_consent, cold_start, unknown_item, engine_unavailable, empty_catalog; vector_unavailable (the catalog's item vectors could not be used, the catalog-only score ranked the items and strategy is unchanged); for lookalike also insufficient_support (too few similar visitors), index_building and not_configured."
           },
@@ -50084,7 +50862,8 @@
                   "enum": [
                     "first_party",
                     "profile_interests",
-                    "catalog"
+                    "catalog",
+                    "request_context"
                   ],
                   "description": "Provenance of the reason. first_party: this property's own events (the subject's history or its own aggregates). profile_interests: the subject's scored interests, each first-party or network (the profile document says which, per interest). catalog: item data and merchandising rules only."
                 },
@@ -50397,6 +51176,11 @@
             "type": "integer",
             "minimum": 0,
             "description": "Query and re-rank modes: the number of candidates kept after the filters, before offset and limit."
+          },
+          "nextSince": {
+            "type": "string",
+            "format": "date-time",
+            "description": "saved_search_matches with consent: the time of this answer. Send it as `since` in the next call and only matches found after it are returned, so \"new since the last call\" needs no state on the server."
           },
           "explain": {
             "$ref": "#/components/schemas/RecommendExplain",
@@ -50715,6 +51499,39 @@
             "maximum": 1,
             "description": "for_you and new_for_you: how much the person's recent items lift the items that look like them, per declared vector space other than the first one the customer sends (default 0.3; 0 = off). score += vectorBlend x cosine to the recency-weighted mean (0.8 per step back) of the vectors of their 10 latest items; needs consent, and sensitive items are left out."
           },
+          "complements": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "complements: the weights of the terms of the score, catWeight x (0.35 + price x priceFit + style x style + owner x sameOwner + coBuy x keyCoBuy). Each is 0 to 1 and 0 turns the term off. Defaults: price 0.2, style 0.2, owner 0.1, coBuy 0.15. priceFit is 1 for equal prices and 0 from three times apart; style is the cosine of the item vectors when the catalog has them, else half the taxonomy cosine and half the overlap of style, color, material and pattern; sameOwner is 1 for the anchor's seller; keyCoBuy is how often the two items' products were bought together, scaled to the best candidate.",
+            "properties": {
+              "weights": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "price": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "style": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "owner": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "coBuy": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  }
+                }
+              }
+            }
+          },
           "affinity": {
             "type": "object",
             "additionalProperties": false,
@@ -50754,6 +51571,12 @@
           "networkInterests": {
             "type": "boolean",
             "description": "false keeps the network's interests out of this slot's ranking: only the person's first-party data counts, as for the network holdout. Default true. A request that sends its own rules replaces the slot's rules as a whole, so repeat networkInterests: false there."
+          },
+          "sessionBlend": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "for_you, new_for_you and re-rank: how much the events of the current visit (context.events) add to the stored taste: taste + sessionBlend x the visit's score (0 to 1 over the candidates; default 0.6; 0 = the visit is not read). An event weighs its taste weight (the org's rec_settings; default viewed 1, saved 2, added_to_cart 3, offer_made 4) and each event after it multiplies that by 0.8; the score is the cosine of the item's taxonomy with the visit, 0.5 x the matching brand, category and size interests, 0.3 x the share of the search words the item holds and the vector-space term of rules.vectorBlend. Sensitive items are never ranked by it. With a subject it needs the purpose the request names; without one, consent.purposes must hold recommendations, personalization or personalization_site, else fallback no_consent."
           },
           "fatigue": {
             "$ref": "#/components/schemas/RecommendFatigue"
@@ -51807,7 +52630,9 @@
               "length_1_128",
               "items_1_20",
               "slot_name",
-              "list"
+              "list",
+              "unique",
+              "subject_in_parties"
             ]
           },
           {
@@ -52884,6 +53709,13 @@
             "format": "date-time",
             "readOnly": true,
             "description": "When an item last matched; null until one does."
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What the person calls the search; null without one."
           }
         }
       },
@@ -52912,6 +53744,12 @@
             ],
             "default": "instant",
             "description": "instant: a journey or webhook fires for each match within one job run (about 5 minutes), at most 10 per query per 24 hours. daily: one digest of up to 20 items per 24 hours. never: the search is stored and still counts as an interest, with no alert."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "What the person calls the search (saved_searches preference entries carry it as `label`). Replacing a search without a label clears it."
           }
         }
       },
