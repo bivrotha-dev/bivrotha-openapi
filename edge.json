@@ -14570,6 +14570,36 @@
             }
           },
           {
+            "name": "explainAfter",
+            "in": "query",
+            "description": "With explain=1 and keys naming exactly one interest (keys=interest.<node>): the rows of its evidence after this cursor (`explainMath.next`). Any other selection answers 400 naming `explainAfter`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "explainLimit",
+            "in": "query",
+            "description": "With explain=1 and keys naming exactly one interest: rows of one page of its evidence, 1 to 100 (default 20).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          },
+          {
+            "name": "explainLocale",
+            "in": "query",
+            "description": "With explain=1: every explained value also carries `reasonText` and `reasonKind`, one sentence in this locale (BCP 47; en, es, fr, de, it, pt, nl, ja ship, a regional tag reads as its language, any other as en) beside the evidence. explain=display gives the sentences without the evidence.",
+            "schema": {
+              "type": "string",
+              "maxLength": 35,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
@@ -18224,6 +18254,166 @@
           }
         ],
         "x-since": "2026-12-01"
+      }
+    },
+    "/v1/profiles/{subject}/why-not": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "getProfileWhyNot",
+        "summary": "Why a key has no value for a subject",
+        "description": "Explain covers what is present; this answers for what is not. `key` is `<section>.<name>` as in `keys=` of the profile read: `interest.<node>`, `segment.<id or name>`, `trait.<key>` (an aspect too), `prediction.<model>`, `computed.<name>` or `preference.<key>`; no `*`. Every reason that applies is listed, the primary one first, in this order: `consent`, `held_out`, `disabled_aspect`, `quarantined`, `type_rejected`, `decayed`, `below_threshold`, then `never_observed` when none applies. A key that is present answers `present: true` and `reasons: []`. Needs a secret key or server token: a public key answers 403 `server_only`, since the answer names held events and the rules of an audience. Counts as one lookup read of the profile (no unit).",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The subject.propertyIdScoped value (anonymous or account-scoped id) sent with the events."
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 256
+            },
+            "description": "`<section>.<name>`: interest, segment, trait, prediction, computed or preference, then the exact key (for example `interest.private/brand/nike`)."
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/Purpose"
+            },
+            "description": "The purpose the profile would be read for; default personalization."
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/profileScope"
+          },
+          {
+            "$ref": "#/components/parameters/deadlineMs"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The reasons",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileWhyNot"
+                },
+                "example": {
+                  "subject": "u1",
+                  "key": "interest.private/brand/nike",
+                  "present": false,
+                  "reasons": [
+                    {
+                      "code": "decayed",
+                      "lastSignalAt": "2026-06-01T10:00:00Z",
+                      "halfLifeDays": 30,
+                      "rawWeight": 1,
+                      "decayedTo": 0.0001,
+                      "droppedAt": "2026-12-01T09:12:00Z"
+                    }
+                  ],
+                  "checkedAt": "2026-12-19T10:00:00Z"
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "421": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-since": "2026-12-19",
+        "x-meter": "none",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "404": [
+            "unknown_property"
+          ],
+          "421": [
+            "wrong_region"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable"
+          ]
+        }
       }
     },
     "/v1/recommend": {
@@ -28365,6 +28555,51 @@
           }
         }
       },
+      "ExplainMath": {
+        "type": "object",
+        "description": "explain=1 only, on a first-party interest: the arithmetic of the score. `score = min(1, sum(weight x 0.5^(ageDays / halfLifeDays)))` over the person's own signals plus network-flagged signals of other members, of which only the one number `networkContribution` is shown. `eventsTotal` counts all own signals behind the interest, `eventsShown` the rows of this page of `explain`; `next` is the cursor for the next page (`explainAfter`), null on the last.",
+        "properties": {
+          "raw": {
+            "type": "number"
+          },
+          "decayed": {
+            "type": "number"
+          },
+          "score": {
+            "type": "number"
+          },
+          "cap": {
+            "type": "number",
+            "description": "1: a score never passes it."
+          },
+          "floor": {
+            "type": "number",
+            "description": "0.0001: a score below it leaves the profile."
+          },
+          "halfLifeDays": {
+            "type": "number"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "eventsTotal": {
+            "type": "integer"
+          },
+          "eventsShown": {
+            "type": "integer"
+          },
+          "networkContribution": {
+            "type": "number"
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "Fate": {
         "type": "object",
         "required": [
@@ -31712,6 +31947,9 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/PreferenceEntry"
             }
+          },
+          "reasonKind": {
+            "$ref": "#/components/schemas/ReasonKind"
           }
         }
       },
@@ -32403,7 +32641,19 @@
           },
           "traits": {
             "type": "object",
-            "additionalProperties": true,
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "reasonText": {
+                  "$ref": "#/components/schemas/ReasonText"
+                },
+                "reasonKind": {
+                  "$ref": "#/components/schemas/ReasonKind"
+                }
+              },
+              "description": "One trait: {value, source, observedAt, ...}; with explain=1 and explainLocale also reasonText and reasonKind."
+            },
             "description": "Every own attribute of the person by key: `{value, source: first_party, observedAt}`. A trait that is a standard aspect also carries `method` (declared, observed, inferred), `basis` (stated, observed, derived, implied; absent on a value written before the basis was kept) and `confidence` (0..1 now, after decay); with explain=1 it carries `explain`: a derived value lists its inputs, the rule and the factor 0.95, an implied one the value that implies it and the factor 0.8, a stated or observed one the event (not in the browser form), the time and the half-life. An observed value that has decayed under 0.05 is left out.",
             "properties": {
               "aspect_affinities": {
@@ -32528,6 +32778,12 @@
                     "private"
                   ],
                   "description": "network: a dotted node of the network taxonomy. private: private/<kind>/<value>, built from this org's events (item brand, category, size; a category path yields one node per prefix)."
+                },
+                "reasonKind": {
+                  "$ref": "#/components/schemas/ReasonKind"
+                },
+                "explainMath": {
+                  "$ref": "#/components/schemas/ExplainMath"
                 },
                 "properties": {
                   "type": "array",
@@ -33767,6 +34023,12 @@
             "default": 500,
             "description": "With `afterEvent`: the longest to wait, in milliseconds."
           },
+          "explainLocale": {
+            "type": "string",
+            "maxLength": 35,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "description": "With explain true: every explained value also carries `reasonText` and `reasonKind` in this locale, beside the evidence."
+          },
           "scope": {
             "type": "string",
             "enum": [
@@ -33933,6 +34195,42 @@
           "sms",
           "push"
         ]
+      },
+      "ProfileWhyNot": {
+        "type": "object",
+        "required": [
+          "subject",
+          "key",
+          "present",
+          "reasons",
+          "checkedAt"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "present": {
+            "type": "boolean",
+            "description": "The key is in a read of the profile under this purpose."
+          },
+          "reasons": {
+            "type": "array",
+            "description": "Every reason that applies, the first being the primary one; empty when `present` is true.",
+            "items": {
+              "$ref": "#/components/schemas/WhyNotReason"
+            }
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hint": {
+            "type": "string"
+          }
+        }
       },
       "Purpose": {
         "type": "string",
@@ -34170,9 +34468,28 @@
           "pref_inferred",
           "segment_member",
           "prediction",
-          "computed"
+          "computed",
+          "aspect_derived",
+          "aspect_implied",
+          "aspect_affinity"
         ],
         "description": "explain=display only: the template the sentence came from; the stable key to translate or restyle from."
+      },
+      "ReasonKind": {
+        "type": "string",
+        "description": "explain=1 with explainLocale: the template the sentence in `reasonText` came from (same values as ReasonCode).",
+        "enum": [
+          "interest_events",
+          "interest_network",
+          "pref_stated",
+          "pref_inferred",
+          "segment_member",
+          "prediction",
+          "computed",
+          "aspect_derived",
+          "aspect_implied",
+          "aspect_affinity"
+        ]
       },
       "ReasonText": {
         "type": "string",
@@ -37975,6 +38292,29 @@
             ],
             "format": "date-time",
             "description": "When the block began; null when not blocked."
+          }
+        }
+      },
+      "WhyNotReason": {
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "additionalProperties": true,
+        "description": "`code` says which; the other fields depend on it: consent {purpose, accessReason} or {aspect, purposesNeeded, explicit} or {aspect, explicit, events, total}; held_out {arm, scope}; disabled_aspect {aspect}; quarantined {events: [{eventId, reason, detail, at}], total}; type_rejected {events: [{eventId, rule, path, message, at}], total}; decayed {lastSignalAt, halfLifeDays, rawWeight, decayedTo, droppedAt} for an interest, {observedAt, halfLifeDays, confidence, floor} for an aspect; below_threshold {predicates: [{..., actual, met}]} for an audience, {reason, minEvents, events} for a model; never_observed {since}.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "consent",
+              "held_out",
+              "disabled_aspect",
+              "quarantined",
+              "type_rejected",
+              "decayed",
+              "below_threshold",
+              "never_observed"
+            ]
           }
         }
       }
