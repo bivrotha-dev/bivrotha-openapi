@@ -777,7 +777,7 @@
         ],
         "operationId": "batch",
         "summary": "Send 1 to 100 events (1 to 1,000 with a server credential); each event is judged on its own",
-        "description": "A batch is always judged per event: an envelope error, a schema reject (the property's schemaMode is reject) or a PII block (piiMode block) gives that event a rejected receipt (reason and fields, with paths like events[2].attributes.revenue) and the rest are stored. The answer is a 400 only when no event is usable, or with ?atomic=1, which stores nothing when any event is rejected. Idempotency-Key makes generated ids deterministic (per index) so a retried batch dedupes. Events named identify, traits and group are accepted and behave as on their own routes: identify and traits skip schema checks, group needs attributes.group_id. A group id (`groupId`, or `attributes.group_id` on a group event) is 1 to 256 characters (`ids.maxGroupIdChars`); a longer one rejects the event with `length_1_256`. An identify or traits event in a batch is built-in whatever the route (EV-75): it skips schema checks and is never an unknown_event, with the trait operators and `scope` as on POST /v1/traits. A group event without attributes.group_id is rejected alone, with the path events[i].attributes.group_id. To write traits for many subjects use POST /v1/traits/batch.",
+        "description": "A batch is always judged per event: an envelope error, a schema reject (the property's schemaMode is reject) or a PII block (piiMode block) gives that event a rejected receipt (reason and fields, with paths like events[2].attributes.revenue) and the rest are stored. The answer is a 400 only when no event is usable, or with ?atomic=1, which stores nothing when any event is rejected. Idempotency-Key makes generated ids deterministic (per index) so a retried batch dedupes. Events named identify, traits and group are accepted and behave as on their own routes: identify and traits skip schema checks, group needs attributes.group_id. A group id (`groupId`, or `attributes.group_id` on a group event) is 1 to 256 characters (`ids.maxGroupIdChars`); a longer one rejects the event with `length_1_256`. An identify or traits event in a batch is built-in whatever the route: it skips schema checks and is never an unknown_event, with the trait operators and `scope` as on POST /v1/traits. A group event without attributes.group_id is rejected alone, with the path events[i].attributes.group_id. To write traits for many subjects use POST /v1/traits/batch.",
         "parameters": [
           {
             "$ref": "#/components/parameters/dryRun"
@@ -2267,8 +2267,11 @@
                   ],
                   "erase": false,
                   "effects": [
-                    "Later events claiming these purposes are dropped by policy.",
-                    "Derived features, audiences and destination syncs are deleted."
+                    "collection_stopped",
+                    "audiences_exited",
+                    "destinations_stopped",
+                    "derived_data_rebuilt_for_remaining_purposes",
+                    "raw_events_kept_until_retention"
                   ],
                   "docs": "https://bivrotha.com/docs/consent/revoke",
                   "changeId": "1042"
@@ -3264,7 +3267,12 @@
                       "createdAt": "2026-12-17T10:00:01Z",
                       "subjectRef": "anon-123"
                     }
-                  ]
+                  ],
+                  "ids": [
+                    "anon-123"
+                  ],
+                  "denied": [],
+                  "answers": []
                 }
               }
             },
@@ -3934,8 +3942,13 @@
                   ],
                   "erase": true,
                   "effects": [
-                    "Later events claiming these purposes are dropped by policy.",
-                    "Derived features, audiences and destination syncs are deleted."
+                    "collection_stopped",
+                    "audiences_exited",
+                    "destinations_stopped",
+                    "derived_data_deleted",
+                    "profile_erased",
+                    "identifiers_erased",
+                    "raw_events_deleted"
                   ],
                   "docs": "https://bivrotha.com/docs/consent/revoke",
                   "changeId": "1042"
@@ -6994,8 +7007,8 @@
                   "$ref": "#/components/schemas/DestinationReplayStarted"
                 },
                 "example": {
-                  "jobId": "8f2a6c1d-3e4b-4a5c-9d70-1b2c3d4e5f60",
-                  "events": 1204
+                  "replayId": "8f2a6c1d-3e4b-4a5c-9d70-1b2c3d4e5f60",
+                  "enqueued": 1204
                 }
               }
             },
@@ -7451,7 +7464,10 @@
                   "captureBodies": "failed",
                   "maxAttempts": 33,
                   "maxAgeHours": 24,
-                  "lastDelivery": null,
+                  "lastDelivery": {
+                    "status": 200,
+                    "at": "2026-12-19T15:04:05Z"
+                  },
                   "health": {
                     "state": "ok",
                     "since": "2026-12-19T15:04:05Z",
@@ -15254,7 +15270,18 @@
                   },
                   "traceRetentionSeconds": 86400,
                   "sharedAnonymousIdAccounts": 5,
-                  "maxRecommendBodyBytes": 65536
+                  "maxRecommendBodyBytes": 65536,
+                  "dedupe": {
+                    "windowSeconds": 34128000,
+                    "scope": "organization",
+                    "testWindowSeconds": 3600,
+                    "lanes": {
+                      "live": "shared",
+                      "import": "shared",
+                      "test": "separate",
+                      "quarantined": "shared"
+                    }
+                  }
                 }
               }
             },
@@ -18368,7 +18395,7 @@
             "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
           }
         },
-        "description": "Always 200 for a well-formed subject: an unknown subject is {known:false} (PRO-9), a denied purpose answers with consent and access only. The browser form (public key + visitor token) never returns identifiers, and its consent section is only the granted purposes. Sections are traits, preferences, interests, segments, predictions, flags, consent, activity, identities, computed and groups; interests, identities and groups are cut to a stated size and `truncated` says by how much. The largest document without explain is 256 KiB; a typical one is under 16 KiB. It counts one lookup (activation_calls) when it answers 200 with known: true; an unknown subject, a 304 and every error are free. A Free plan has 1,000 of them a month in production. The document carries an `etag` and an ETag header; If-None-Match answers 304. With `afterEvent` the read can wait for one event (read your own write). With explain=1 a server credential also gets `traitsExplain` (EV-74): for each trait, its value, who set it (`setBy`: eventId, source, propertyId, op, at) and the last 20 changes, newest first. With property=<id>|self (EV-76) each trait is the value that property holds, with the org-wide value for a trait it never wrote; `traits.<key>.propertyId` names the property a value came from, with or without the parameter, and with explain=1 `traitsExplain.<key>.byProperty` lists every property's value of the key. A property-scoped value (written with scope=property) is shown only by the read for its own property.",
+        "description": "Always 200 for a well-formed subject: an unknown subject is {known:false} (PRO-9), a denied purpose answers with consent and access only. The browser form (public key + visitor token) never returns identifiers, and its consent section is only the granted purposes. Sections are traits, preferences, interests, segments, predictions, flags, consent, activity, identities, computed and groups; interests, identities and groups are cut to a stated size and `truncated` says by how much. The largest document without explain is 256 KiB; a typical one is under 16 KiB. It counts one lookup (activation_calls) when it answers 200 with known: true; an unknown subject, a 304 and every error are free. A Free plan has 1,000 of them a month in production. The document carries an `etag` and an ETag header; If-None-Match answers 304. With `afterEvent` the read can wait for one event (read your own write). With explain=1 a server credential also gets `traitsExplain`: for each trait, its value, who set it (`setBy`: eventId, source, propertyId, op, at) and the last 20 changes, newest first. With property=<id>|self each trait is the value that property holds, with the org-wide value for a trait it never wrote; `traits.<key>.propertyId` names the property a value came from, with or without the parameter, and with explain=1 `traitsExplain.<key>.byProperty` lists every property's value of the key. A property-scoped value (written with scope=property) is shown only by the read for its own property.",
         "security": [
           {
             "propertySecret": [],
@@ -19117,7 +19144,12 @@
                       "journeyId": "6d8c1a2b-4e3f-4a50-9b71-2c3d4e5f6a70",
                       "step": "welcome",
                       "template": "welcome_banner",
-                      "createdAt": "2026-12-17T10:00:01Z"
+                      "createdAt": "2026-12-17T10:00:01Z",
+                      "data": {
+                        "headline": "Welcome back"
+                      },
+                      "priority": 50,
+                      "expiresAt": "2027-01-16T10:00:01Z"
                     }
                   ]
                 }
@@ -23256,7 +23288,8 @@
                       "action": "fix_sender",
                       "fix": "Send the named field; it is mandatory."
                     }
-                  ]
+                  ],
+                  "requestId": "req_8f2a6c1d"
                 }
               }
             }
@@ -23969,7 +24002,8 @@
                   },
                   "endpoints": {
                     "edge": "https://edge.bivrotha.com"
-                  }
+                  },
+                  "deployedAt": "2026-12-19T08:00:00Z"
                 }
               }
             },
@@ -24914,7 +24948,8 @@
                   "header": "X-Bivrotha-Visitor",
                   "subject": "anon_42",
                   "expiresAt": "2026-12-18T10:00:00Z",
-                  "requestId": "req_8f2a6c1d"
+                  "requestId": "req_8f2a6c1d",
+                  "issuedAt": "2026-12-17T10:00:00Z"
                 }
               }
             },
@@ -31989,7 +32024,7 @@
               {
                 "code": "network_daily_limit",
                 "status": 429,
-                "meaning": "Network-scope lookalike queries are limited per visitor per day; ask with scope `site` or `auto`."
+                "meaning": "Network-scope lookalike queries are limited per property and client address per day; ask with scope `site` or `auto`."
               },
               {
                 "code": "profile_error",
@@ -32258,17 +32293,12 @@
               }
             ],
             "x-codes": [
-              "signature_missing",
-              "timestamp_skew",
-              "signature_mismatch",
-              "server_only_scope",
               "erase_rate_limited",
               "tombstoned",
               "app_not_allowed",
               "invalid_envelope",
               "invalid_request",
               "bad_batch",
-              "wait_too_many",
               "too_deep",
               "bad_body",
               "schema_rejected",
@@ -32290,14 +32320,11 @@
               "server_only",
               "policy_denied",
               "visitor_token_invalid",
-              "visitor_token_revoked",
               "ip_not_allowed",
               "insufficient_scope",
               "network_not_enabled",
               "handoff_disabled",
               "consent_required",
-              "handoff_scope",
-              "audience_unknown",
               "not_found",
               "unknown_property",
               "unknown_connector",
@@ -32337,20 +32364,21 @@
               "ambiguous_purpose",
               "stale_receipt",
               "unknown_kid",
-              "idempotency_key_reused",
-              "idempotency_in_progress",
-              "import_not_running",
-              "offset_gap",
-              "chunk_conflict",
-              "url_too_long",
               "model_not_found",
               "app_not_registered",
               "app_token_invalid",
               "app_token_required",
               "attestation_invalid",
+              "audience_unknown",
               "event_not_allowed",
+              "handoff_scope",
+              "idempotency_in_progress",
+              "idempotency_key_reused",
               "reserved_subject_prefix",
               "source_paused",
+              "url_too_long",
+              "visitor_token_revoked",
+              "wait_too_many",
               "unknown_change",
               "invalid_preferences",
               "not_same_org",
@@ -32364,24 +32392,11 @@
               "proposal_stale",
               "group_kind_mismatch",
               "slot_surface",
+              "server_only_scope",
+              "signature_mismatch",
+              "signature_missing",
               "simulate_not_allowed",
-              "cursor_expired",
-              "group_mismatch",
-              "group_required",
-              "group_token_route",
-              "group_tokens_disabled",
-              "identity_frozen",
-              "not_parameterised",
-              "target_exists",
-              "embed_token_invalid",
-              "embed_scope",
-              "fixtures_non_production",
-              "fixture_limit",
-              "fixture_not_found",
-              "invalid_profile_fixture",
-              "links_server_only",
-              "links_not_configured",
-              "unknown_seed"
+              "timestamp_skew"
             ],
             "description": "Stable machine code. `anyOf` lists every code of this host; any other string is a code added later.",
             "anyOf": [
@@ -33213,6 +33228,7 @@
               "consent:denied",
               "consent:member_policy",
               "consent:gpc",
+              "consent:sale_share_opt_out",
               "consent:minor",
               "consent:tombstoned",
               "no_consent_signal",
@@ -33224,6 +33240,7 @@
               "denied",
               "member_policy",
               "gpc",
+              "sale_share_opt_out",
               "minor",
               "tombstoned",
               "duplicate",
@@ -42350,6 +42367,7 @@
               "consent:denied",
               "consent:member_policy",
               "consent:gpc",
+              "consent:sale_share_opt_out",
               "consent:minor",
               "consent:tombstoned",
               "no_consent_signal",
@@ -42361,6 +42379,7 @@
               "denied",
               "member_policy",
               "gpc",
+              "sale_share_opt_out",
               "minor",
               "tombstoned",
               "duplicate",
