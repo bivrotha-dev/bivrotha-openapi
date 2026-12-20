@@ -34933,31 +34933,15 @@
                       ],
                       "stock": 1,
                       "status": "active",
-                      "soldAt": "2026-12-17T09:30:00Z",
                       "availableFrom": "2026-12-17T09:30:00Z",
                       "availableUntil": "2026-12-17T09:30:00Z",
                       "kind": "fixed",
                       "authenticity": "verified",
                       "riskScore": 0.82,
-                      "visibleTo": [
-                        "Visible to"
-                      ],
-                      "visibleFrom": {
-                        "visibleFrom": "2026-12-17T09:30:00Z"
-                      },
                       "owner": "Owner",
                       "locale": "en-GB",
                       "listedAt": "2026-12-17T09:30:00Z",
                       "updatedAt": "2026-12-17T09:30:00Z",
-                      "version": 1,
-                      "vectors": {
-                        "vector": [
-                          0.5
-                        ]
-                      },
-                      "eligibleWhen": {},
-                      "doneWhen": {},
-                      "goal": "Goal",
                       "itemId": "item_8421",
                       "score": 0.82,
                       "sellScore": {
@@ -40836,7 +40820,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "x-sdk-name": "audiences.versions",
+        "x-sdk-name": "audiences.getVersions",
         "x-sdk-aliases": [
           "getAudiencesByIdVersionsByVersion"
         ],
@@ -40854,7 +40838,7 @@
           {
             "lang": "TypeScript",
             "label": "Node",
-            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: getAudiencesByIdVersionsByVersion\nconst result = await admin.api.audiences.versions({ path: { id: \"<id>\", version: \"<version>\" } });"
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: getAudiencesByIdVersionsByVersion\nconst result = await admin.api.audiences.getVersions({ path: { id: \"<id>\", version: \"<version>\" } });"
           }
         ]
       }
@@ -173776,9 +173760,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^-?(id|name|role|propertyId|environment|collaborationId|purposes|createdAt)(,-?(id|name|role|propertyId|environment|collaborationId|purposes|createdAt))*$"
+              "pattern": "^-?(id|name|role|propertyId|environment|collaborationId|purposes|propertyGroupId|createdAt)(,-?(id|name|role|propertyId|environment|collaborationId|purposes|propertyGroupId|createdAt))*$"
             },
-            "description": "Comma-separated, - for descending; one of id, name, role, propertyId, environment, collaborationId, purposes, createdAt. Default order: newest first."
+            "description": "Comma-separated, - for descending; one of id, name, role, propertyId, environment, collaborationId, purposes, propertyGroupId, createdAt. Default order: newest first."
           },
           {
             "name": "search",
@@ -173796,7 +173780,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "filter[<field>]=a,b keeps rows whose field is any of the values; field one of id, name, role, propertyId, environment, collaborationId, purposes, createdAt."
+            "description": "filter[<field>]=a,b keeps rows whose field is any of the values; field one of id, name, role, propertyId, environment, collaborationId, purposes, propertyGroupId, createdAt."
           },
           {
             "name": "API-Version",
@@ -174800,7 +174784,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "x-sdk-name": "serviceAccounts.update",
+        "x-sdk-name": "serviceAccounts.updateById",
         "x-sdk-aliases": [
           "patchServiceAccountsById"
         ],
@@ -174818,7 +174802,7 @@
           {
             "lang": "TypeScript",
             "label": "Node",
-            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: patchServiceAccountsById\nconst result = await admin.api.serviceAccounts.update({ path: { id: \"<id>\" }, body: {\"role\":\"admin\",\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"environment\":\"dev\",\"collaborationId\":\"3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f\",\"purposes\":[\"personalization\"],\"propertyGroupId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\"} });"
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: patchServiceAccountsById\nconst result = await admin.api.serviceAccounts.updateById({ path: { id: \"<id>\" }, body: {\"role\":\"admin\",\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"environment\":\"dev\",\"collaborationId\":\"3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f\",\"purposes\":[\"personalization\"],\"propertyGroupId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\"} });"
           }
         ]
       }
@@ -240732,31 +240716,15 @@
                           ],
                           "stock": 1,
                           "status": "active",
-                          "soldAt": "2026-12-17T09:30:00Z",
                           "availableFrom": "2026-12-17T09:30:00Z",
                           "availableUntil": "2026-12-17T09:30:00Z",
                           "kind": "fixed",
                           "authenticity": "verified",
                           "riskScore": 0.82,
-                          "visibleTo": [
-                            "Visible to"
-                          ],
-                          "visibleFrom": {
-                            "visibleFrom": "2026-12-17T09:30:00Z"
-                          },
                           "owner": "Owner",
                           "locale": "en-GB",
                           "listedAt": "2026-12-17T09:30:00Z",
                           "updatedAt": "2026-12-17T09:30:00Z",
-                          "version": 1,
-                          "vectors": {
-                            "vector": [
-                              0.5
-                            ]
-                          },
-                          "eligibleWhen": {},
-                          "doneWhen": {},
-                          "goal": "Goal",
                           "itemId": "item_8421",
                           "score": 0.82,
                           "sellScore": {
@@ -242413,31 +242381,15 @@
                       ],
                       "stock": 1,
                       "status": "active",
-                      "soldAt": "2026-12-17T09:30:00Z",
                       "availableFrom": "2026-12-17T09:30:00Z",
                       "availableUntil": "2026-12-17T09:30:00Z",
                       "kind": "fixed",
                       "authenticity": "verified",
                       "riskScore": 0.82,
-                      "visibleTo": [
-                        "Visible to"
-                      ],
-                      "visibleFrom": {
-                        "visibleFrom": "2026-12-17T09:30:00Z"
-                      },
                       "owner": "Owner",
                       "locale": "en-GB",
                       "listedAt": "2026-12-17T09:30:00Z",
                       "updatedAt": "2026-12-17T09:30:00Z",
-                      "version": 1,
-                      "vectors": {
-                        "vector": [
-                          0.5
-                        ]
-                      },
-                      "eligibleWhen": {},
-                      "doneWhen": {},
-                      "goal": "Goal",
                       "itemId": "item_8421",
                       "score": 0.82,
                       "sellScore": {
@@ -242503,6 +242455,8 @@
                         "available": true,
                         "listedAt": "2026-12-17T09:30:00Z"
                       },
+                      "ownerStatus": "active",
+                      "ownerRating": 0.5,
                       "preferences": [
                         "Preference"
                       ],
@@ -391704,12 +391658,6 @@
                     "ended"
                   ]
                 },
-                "soldAt": {
-                  "description": "When the item sold; only with status sold. Defaults to the time the status became sold and is kept while it stays sold.",
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                },
                 "availableFrom": {
                   "description": "The item is recommended from this instant on; before it, recommend skips it (a drop). null removes the start. Must be before availableUntil.",
                   "anyOf": [
@@ -391762,30 +391710,6 @@
                   "minimum": 0,
                   "maximum": 1
                 },
-                "visibleTo": {
-                  "description": "Audience ids the item is shown to: only members of at least one of them (stored audience membership, or entitlements sent by a server caller) are recommended it. At most 20. Unknown ids are a 422 unknown_audience.",
-                  "maxItems": 20,
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
-                  }
-                },
-                "visibleFrom": {
-                  "description": "Per audience id (or * for everyone else), the instant the item opens for that audience. A subject sees the item from the earliest time among the audiences it is in; with no * key and no matching audience the item is hidden.",
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
-                  },
-                  "additionalProperties": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                  }
-                },
                 "owner": {
                   "type": "string",
                   "maxLength": 256
@@ -391805,55 +391729,6 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                },
-                "version": {
-                  "description": "Your own change counter for the item. When sent, the write only applies if the stored item has no higher version; an older one is skipped and listed in `skipped`. Wins over updatedAt when both sides hold one.",
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "vectors": {
-                  "description": "Item vectors by space, for the spaces the catalog declares with source client (PUT /catalogs vectors): {\"image\": [..]}. Exactly the space's dim finite numbers, not all zero. A space left out keeps its stored vector, null removes it. A computed or endpoint space cannot be sent. Never returned.",
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9_]{0,31}$"
-                  },
-                  "additionalProperties": {
-                    "anyOf": [
-                      {
-                        "maxItems": 1024,
-                        "type": "array",
-                        "items": {
-                          "type": "number"
-                        }
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "eligibleWhen": {
-                  "description": "MK-20, an actions catalog only: who may be shown this action, an audience-definition node over the person ({\"op\":\"leaf\",\"predicate\":{...}}, or and / or / not of nodes). It is compiled into a hidden audience; an action with no eligibleWhen is for everybody. Written whole: what an item leaves out is cleared.",
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string"
-                  },
-                  "additionalProperties": {}
-                },
-                "doneWhen": {
-                  "description": "MK-20, an actions catalog only: when the action is done, never returned to that person again. {\"event\": \"<name>\", \"where\"?: [{path, op, value}]} (kept as a hidden milestone, so it holds beyond the 366-day counter window), {\"milestone\": \"<key>\"} (one of the org's milestones) or an audience-definition node.",
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string"
-                  },
-                  "additionalProperties": {}
-                },
-                "goal": {
-                  "description": "MK-20, an actions catalog only: the event this action should lead to. The daily lift job measures how much more often people who took the action reached it.",
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 128
                 },
                 "itemId": {
                   "type": "string"
@@ -651029,12 +650904,6 @@
                               "ended"
                             ]
                           },
-                          "soldAt": {
-                            "description": "When the item sold; only with status sold. Defaults to the time the status became sold and is kept while it stays sold.",
-                            "type": "string",
-                            "format": "date-time",
-                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                          },
                           "availableFrom": {
                             "description": "The item is recommended from this instant on; before it, recommend skips it (a drop). null removes the start. Must be before availableUntil.",
                             "anyOf": [
@@ -651087,30 +650956,6 @@
                             "minimum": 0,
                             "maximum": 1
                           },
-                          "visibleTo": {
-                            "description": "Audience ids the item is shown to: only members of at least one of them (stored audience membership, or entitlements sent by a server caller) are recommended it. At most 20. Unknown ids are a 422 unknown_audience.",
-                            "maxItems": 20,
-                            "type": "array",
-                            "items": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 128
-                            }
-                          },
-                          "visibleFrom": {
-                            "description": "Per audience id (or * for everyone else), the instant the item opens for that audience. A subject sees the item from the earliest time among the audiences it is in; with no * key and no matching audience the item is hidden.",
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string",
-                              "minLength": 1,
-                              "maxLength": 128
-                            },
-                            "additionalProperties": {
-                              "type": "string",
-                              "format": "date-time",
-                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                            }
-                          },
                           "owner": {
                             "type": "string",
                             "maxLength": 256
@@ -651130,55 +650975,6 @@
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                          },
-                          "version": {
-                            "description": "Your own change counter for the item. When sent, the write only applies if the stored item has no higher version; an older one is skipped and listed in `skipped`. Wins over updatedAt when both sides hold one.",
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "vectors": {
-                            "description": "Item vectors by space, for the spaces the catalog declares with source client (PUT /catalogs vectors): {\"image\": [..]}. Exactly the space's dim finite numbers, not all zero. A space left out keeps its stored vector, null removes it. A computed or endpoint space cannot be sent. Never returned.",
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string",
-                              "pattern": "^[a-z][a-z0-9_]{0,31}$"
-                            },
-                            "additionalProperties": {
-                              "anyOf": [
-                                {
-                                  "maxItems": 1024,
-                                  "type": "array",
-                                  "items": {
-                                    "type": "number"
-                                  }
-                                },
-                                {
-                                  "type": "null"
-                                }
-                              ]
-                            }
-                          },
-                          "eligibleWhen": {
-                            "description": "MK-20, an actions catalog only: who may be shown this action, an audience-definition node over the person ({\"op\":\"leaf\",\"predicate\":{...}}, or and / or / not of nodes). It is compiled into a hidden audience; an action with no eligibleWhen is for everybody. Written whole: what an item leaves out is cleared.",
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {}
-                          },
-                          "doneWhen": {
-                            "description": "MK-20, an actions catalog only: when the action is done, never returned to that person again. {\"event\": \"<name>\", \"where\"?: [{path, op, value}]} (kept as a hidden milestone, so it holds beyond the 366-day counter window), {\"milestone\": \"<key>\"} (one of the org's milestones) or an audience-definition node.",
-                            "type": "object",
-                            "propertyNames": {
-                              "type": "string"
-                            },
-                            "additionalProperties": {}
-                          },
-                          "goal": {
-                            "description": "MK-20, an actions catalog only: the event this action should lead to. The daily lift job measures how much more often people who took the action reached it.",
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 128
                           },
                           "itemId": {
                             "type": "string"
@@ -654509,12 +654305,6 @@
                     "ended"
                   ]
                 },
-                "soldAt": {
-                  "description": "When the item sold; only with status sold. Defaults to the time the status became sold and is kept while it stays sold.",
-                  "type": "string",
-                  "format": "date-time",
-                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                },
                 "availableFrom": {
                   "description": "The item is recommended from this instant on; before it, recommend skips it (a drop). null removes the start. Must be before availableUntil.",
                   "anyOf": [
@@ -654567,30 +654357,6 @@
                   "minimum": 0,
                   "maximum": 1
                 },
-                "visibleTo": {
-                  "description": "Audience ids the item is shown to: only members of at least one of them (stored audience membership, or entitlements sent by a server caller) are recommended it. At most 20. Unknown ids are a 422 unknown_audience.",
-                  "maxItems": 20,
-                  "type": "array",
-                  "items": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
-                  }
-                },
-                "visibleFrom": {
-                  "description": "Per audience id (or * for everyone else), the instant the item opens for that audience. A subject sees the item from the earliest time among the audiences it is in; with no * key and no matching audience the item is hidden.",
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
-                  },
-                  "additionalProperties": {
-                    "type": "string",
-                    "format": "date-time",
-                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                  }
-                },
                 "owner": {
                   "type": "string",
                   "maxLength": 256
@@ -654610,55 +654376,6 @@
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
-                },
-                "version": {
-                  "description": "Your own change counter for the item. When sent, the write only applies if the stored item has no higher version; an older one is skipped and listed in `skipped`. Wins over updatedAt when both sides hold one.",
-                  "type": "integer",
-                  "minimum": 0
-                },
-                "vectors": {
-                  "description": "Item vectors by space, for the spaces the catalog declares with source client (PUT /catalogs vectors): {\"image\": [..]}. Exactly the space's dim finite numbers, not all zero. A space left out keeps its stored vector, null removes it. A computed or endpoint space cannot be sent. Never returned.",
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string",
-                    "pattern": "^[a-z][a-z0-9_]{0,31}$"
-                  },
-                  "additionalProperties": {
-                    "anyOf": [
-                      {
-                        "maxItems": 1024,
-                        "type": "array",
-                        "items": {
-                          "type": "number"
-                        }
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ]
-                  }
-                },
-                "eligibleWhen": {
-                  "description": "MK-20, an actions catalog only: who may be shown this action, an audience-definition node over the person ({\"op\":\"leaf\",\"predicate\":{...}}, or and / or / not of nodes). It is compiled into a hidden audience; an action with no eligibleWhen is for everybody. Written whole: what an item leaves out is cleared.",
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string"
-                  },
-                  "additionalProperties": {}
-                },
-                "doneWhen": {
-                  "description": "MK-20, an actions catalog only: when the action is done, never returned to that person again. {\"event\": \"<name>\", \"where\"?: [{path, op, value}]} (kept as a hidden milestone, so it holds beyond the 366-day counter window), {\"milestone\": \"<key>\"} (one of the org's milestones) or an audience-definition node.",
-                  "type": "object",
-                  "propertyNames": {
-                    "type": "string"
-                  },
-                  "additionalProperties": {}
-                },
-                "goal": {
-                  "description": "MK-20, an actions catalog only: the event this action should lead to. The daily lift job measures how much more often people who took the action reached it.",
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 128
                 },
                 "itemId": {
                   "type": "string"
@@ -654977,6 +654694,21 @@
                       "format": "date-time"
                     }
                   }
+                },
+                "ownerStatus": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "paused",
+                    "suspended"
+                  ],
+                  "description": "The status of the item's owner record when the owner has one; an item of a paused or suspended owner is never returned."
+                },
+                "ownerRating": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5,
+                  "description": "The owner's rating from the owner record, 0 to 5."
                 },
                 "preferences": {
                   "type": "array",
