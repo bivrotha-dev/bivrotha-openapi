@@ -292513,9 +292513,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -292614,9 +292616,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -292715,9 +292719,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -292816,9 +292822,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -292917,9 +292925,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -293018,9 +293028,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -293119,9 +293131,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -293220,9 +293234,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -293337,9 +293353,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -293438,9 +293456,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -293539,9 +293559,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -293640,9 +293662,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -293741,9 +293765,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -293842,9 +293868,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -293943,9 +293971,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
@@ -294044,9 +294074,11 @@
                       "consent",
                       "region_default",
                       "strictly_necessary",
-                      null
+                      null,
+                      "legitimate_interest",
+                      "contract"
                     ],
-                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security)."
+                    "description": "What the data is collected on: the person's answer, the region default, or strictly necessary (security). `legitimate_interest` or `contract`: the person's region row names that basis for the purpose and the person has not denied it."
                   },
                   "source": {
                     "type": [
