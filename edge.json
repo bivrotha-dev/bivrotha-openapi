@@ -17877,7 +17877,7 @@
           "ingest"
         ],
         "operationId": "identify",
-        "summary": "Same envelope; eventName is forced to identify. subject.identifiers (email, phone, partner ids) need server credentials.",
+        "summary": "Same envelope; eventName is forced to identify. subject.identifiers (email, phone, partner ids) need server credentials. The PII guard scans trait values exactly as event attributes (piiMode flag, redact or block; a block is 400 pii_blocked naming attributes.<trait>), so raw contact identifiers belong in subject.identifiers. A trait plan registered with PUT /schemas (eventName traits, also written $traits) is checked on both routes under rules.traits.schemaMode, else schemaMode; traits starting with $ are exempt, and without a plan traits are free-form.",
         "requestBody": {
           "required": true,
           "content": {
@@ -21032,7 +21032,6 @@
         "x-sdk-aliases": [
           "profileChangeStream"
         ],
-        "description": "Server-sent events of profile changes; reconnect with Last-Event-ID. Streams close after 10 minutes. `kinds` and `subject` filter the stream as they filter the feed.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`. A `Last-Event-ID` (or `after`) older than the rows kept (7 days) is answered with one `cursor_expired` event and the stream closes; reconnecting with the same id gets the same event. Read the state again, then reconnect with `resyncFrom.after`.",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -21041,7 +21040,8 @@
           }
         ],
         "x-since": "2026-12-01",
-        "x-meter": "none"
+        "x-meter": "none",
+        "description": "A `Last-Event-ID` (or `after`) older than the rows kept (7 days) is answered with one `cursor_expired` event and the stream closes; reconnecting with the same id gets the same event. Read the state again, then reconnect with `resyncFrom.after`."
       }
     },
     "/v1/profiles/fixtures": {
@@ -25195,7 +25195,15 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.listStandingQueries",
-        "x-since": "2026-12-20"
+        "x-since": "2026-12-20",
+        "description": "List the subject's saved searches (standing queries): the searches that alert them to new and back-in-stock items.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/standing-queries\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
       }
     },
     "/v1/profiles/{subject}/standing-queries/{id}": {
@@ -25369,7 +25377,15 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.getStandingQuery",
-        "x-since": "2026-12-20"
+        "x-since": "2026-12-20",
+        "description": "One standing query of the subject.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `not_found`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/standing-queries/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
       },
       "put": {
         "tags": [
@@ -25568,7 +25584,15 @@
               }
             }
           }
-        }
+        },
+        "description": "Save a search (create or replace) as a standing query. It needs the person's consent for recommendations or personalization. A public key may change only the current visitor's queries.\n\nSide effects: Changes data of the property; the summary says what.\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `invalid_standing_query`, `standing_query_limit`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/profiles/<subject>/standing-queries/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"query\":\"red wool coat\",\"filters\":{\"category\":\"Women > Coats\",\"brand\":[\"Acme\"],\"size\":[\"M\"],\"price_max\":200,\"currency\":\"USD\"},\"alerts\":\"daily\"}'"
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -25722,7 +25746,15 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.deleteStandingQuery",
-        "x-since": "2026-12-20"
+        "x-since": "2026-12-20",
+        "description": "Remove a standing query and the matches it had not yet sent.\n\nSide effects: Changes data of the property; the summary says what.\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `not_found`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/profiles/<subject>/standing-queries/<id>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
       }
     },
     "/v1/profiles/{subject}/subscriptions": {
@@ -29547,7 +29579,7 @@
           "ingest"
         ],
         "operationId": "traits",
-        "summary": "Same envelope; eventName is forced to traits; attributes are the traits.",
+        "summary": "Same envelope; eventName is forced to traits; attributes are the traits. The PII guard scans trait values exactly as event attributes (piiMode flag, redact or block; a block is 400 pii_blocked naming attributes.<trait>), so raw contact identifiers belong in subject.identifiers. A trait plan registered with PUT /schemas (eventName traits, also written $traits) is checked on both routes under rules.traits.schemaMode, else schemaMode; traits starting with $ are exempt, and without a plan traits are free-form.",
         "requestBody": {
           "required": true,
           "content": {
@@ -39756,6 +39788,9 @@
               "type:country",
               "type:url",
               "type:item_ref",
+              "type:units",
+              "units:unregistered",
+              "base_currency_mismatch",
               "duration_rewritten",
               "country_rewritten",
               "minimum",
@@ -51554,6 +51589,9 @@
               "type:country",
               "type:url",
               "type:item_ref",
+              "type:units",
+              "units:unregistered",
+              "base_currency_mismatch",
               "duration_rewritten",
               "country_rewritten",
               "minimum",
