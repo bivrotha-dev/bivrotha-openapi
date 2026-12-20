@@ -45533,7 +45533,8 @@
           },
           "computed": {
             "type": "object",
-            "additionalProperties": true
+            "additionalProperties": true,
+            "description": "The value of each computed trait. A keyed trait is an object {key: number}, top_k an array [{value, count, share}]; a money trait over several currencies with no `currency` has no value here (explain=1 names the figure per currency in computedExplain). An audience reads one key as `<trait>.<key>`."
           },
           "computedExplain": {
             "type": "object",
@@ -46011,6 +46012,70 @@
               },
               "lifecycle": {
                 "$ref": "#/components/schemas/ProfileLifecycle"
+              }
+            }
+          },
+          "computedMeta": {
+            "type": "object",
+            "description": "Section `computed` with `include=computed.meta`, and with `explain=1`: per computed trait its value and what the value is. `computedAt` is when the profile was read; `windowStart` the start of the window (null for the lifetime and for a trait with no window); `firstEventAt` and `lastEventAt` the first and last event the trait read, when it keeps them.",
+            "additionalProperties": {
+              "type": "object",
+              "required": [
+                "type",
+                "source"
+              ],
+              "properties": {
+                "value": {},
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "number",
+                    "text",
+                    "time",
+                    "list",
+                    "map",
+                    "money"
+                  ],
+                  "description": "number; text (most_frequent); time (last_at, first_at: an RFC 3339 time); list (top_k); map (a keyed trait); money (an amount with a currency)."
+                },
+                "computedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "windowStart": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "windowDays": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "description": "null for the lifetime."
+                },
+                "firstEventAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "lastEventAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "first_party"
+                  ]
+                }
               }
             }
           },
