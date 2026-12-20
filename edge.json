@@ -1022,7 +1022,7 @@
             "source": "curl -s \"https://edge.bivrotha.com/v1/audiences/<id>/members/<subject>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "activation_calls",
         "x-meter-units": 1,
         "x-error-bodies": {
@@ -1257,7 +1257,7 @@
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/audiences/<id>/members:check\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subjects\":[\"account:u_1\",\"anon:anon_42\"]}'"
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "activation_calls",
         "x-meter-units": "per_100_subjects",
         "x-error-bodies": {
@@ -2113,7 +2113,7 @@
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -2329,7 +2329,7 @@
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -3695,7 +3695,7 @@
             "resolver"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "x-sdk-name": "connectors.panel",
         "x-sdk-aliases": [
@@ -8127,7 +8127,7 @@
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/aggregate\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"id\":\"audience_sources:aud_1:2026-W51\",\"name\":\"audience_sources\",\"attributes\":{\"audience\":\"aud_1\",\"members\":1240}}'"
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none"
       }
     },
@@ -8578,7 +8578,7 @@
           "scope": "none"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -8748,7 +8748,7 @@
           "scope": "none"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -12500,7 +12500,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -12898,7 +12898,7 @@
           "counter": "retract"
         },
         "x-sdk-name": "events.retractMany",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "x-error-codes": {
           "400": [
@@ -12942,7 +12942,7 @@
         ],
         "operationId": "deleteEvent",
         "summary": "Delete or retract one event your property sent (server credentials)",
-        "description": "Takes one event your property sent out of every report. Two forms share the route. With `?dryRun=1` (a count, nothing deleted) the call is the events:correct deletion of EV-103: it removes the stored event and everything built from it, refunds recorded against it go with it, and the answer is an `EventsDeleted` count; the key needs the scope `events:correct` (`full` covers it; `ingest` does not: 403 `insufficient_scope`), and 503 `corrections_unavailable` (retry) means nothing was changed. Without `dryRun` the call is the retraction of MK-68: revenue, lifetime value, attribution, counters, rollups and audiences are rebuilt as if the event had never arrived, through the same function as the management API's DELETE /api/v1/events. `replacedBy` names the event that takes its place and `reason` (200 characters) is kept on the deletion record. The route is idempotent: a retracted id answers `retracted: true` again, and an id that never produced a stored event (quarantined, dropped, test) answers `retracted: false` with its `status`; the answer also carries `matched` and `deleted` counts like the deletion form. An event the engine has not stored yet is a 409 `event_pending` with a Retry-After: retry once `GET /v1/events/{id}` says `stored`. A retracted id stays dead: sending the same id again answers `retracted` and stores nothing. An id the property does not have answers 200 with `matched` 0 and `deleted` 0, so a repeat is safe. Any UUID is accepted; a version other than 7 is mapped to the id ingest stored. Only the property's own events are reached, one id per call; the retraction has its own rate limit (a tenth of the live rate, scopes `retract_property` and `retract_org`, see GET /v1/limits). Server credentials only (403 `server_only` for a public key). Destinations that already received the event are not recalled. The deleted event stays in a 7-day undo copy that the organisation can restore from the dashboard or `POST /api/v1/events/restore`.",
+        "description": "Takes one event your property sent out of every report. Two forms share the route. With `?dryRun=1` (a count, nothing deleted) the call is the events:correct deletion: it removes the stored event and everything built from it, refunds recorded against it go with it, and the answer is an `EventsDeleted` count; the key needs the scope `events:correct` (`full` covers it; `ingest` does not: 403 `insufficient_scope`), and 503 `corrections_unavailable` (retry) means nothing was changed. Without `dryRun` the call is the retraction of MK-68: revenue, lifetime value, attribution, counters, rollups and audiences are rebuilt as if the event had never arrived, through the same function as the management API's DELETE /api/v1/events. `replacedBy` names the event that takes its place and `reason` (200 characters) is kept on the deletion record. The route is idempotent: a retracted id answers `retracted: true` again, and an id that never produced a stored event (quarantined, dropped, test) answers `retracted: false` with its `status`; the answer also carries `matched` and `deleted` counts like the deletion form. An event the engine has not stored yet is a 409 `event_pending` with a Retry-After: retry once `GET /v1/events/{id}` says `stored`. A retracted id stays dead: sending the same id again answers `retracted` and stores nothing. An id the property does not have answers 200 with `matched` 0 and `deleted` 0, so a repeat is safe. Any UUID is accepted; a version other than 7 is mapped to the id ingest stored. Only the property's own events are reached, one id per call; the retraction has its own rate limit (a tenth of the live rate, scopes `retract_property` and `retract_org`, see GET /v1/limits). Server credentials only (403 `server_only` for a public key). Destinations that already received the event are not recalled. The deleted event stays in a 7-day undo copy that the organisation can restore from the dashboard or `POST /api/v1/events/restore`.",
         "security": [
           {
             "propertySecret": [],
@@ -13114,7 +13114,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -14958,7 +14958,7 @@
             "store_unavailable"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none"
       }
     },
@@ -15465,7 +15465,7 @@
             "store_unavailable"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none"
       }
     },
@@ -18341,7 +18341,7 @@
             "store_unavailable"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none"
       }
     },
@@ -19252,7 +19252,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "identity.relations.put",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -19446,7 +19446,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "identity.relations.delete",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -19562,7 +19562,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "JSON {\"events\": [...]} or NDJSON (Content-Type: application/x-ndjson, one Envelope per line), 1 to 1000 events, at most 5 MiB on the wire (gzip accepted). Judged per event like POST /v1/batch; ?atomic=1 stores nothing when any event is rejected. Imported events are stored with provenance.upstreamSource backfill, are not billed as live and skip sampling and budgets. They default to effects profile_only: profiles, traits, counters, audiences, journeys' state and analytics all update, and nothing is sent (no journey step, destination, webhook or audience notification); ?effects=all opts a run in and a per-event effects wins. A server credential gets the same lane from POST /v1/events and /v1/batch for any event older than 30 days. Events named identify, traits and group are accepted and behave as on their own routes: identify and traits skip schema checks, group needs attributes.group_id. identify, traits and group events are accepted with an occurredAt up to 395 days back; a historical trait write never replaces a newer value (the engine keeps the value with the newest observed time per property and warns trait_stale). To write the current traits of many accounts use POST /v1/traits/batch. Every row gets a receipt with its `index` (and, for NDJSON, its physical `line`); a row that fails its checks (envelope, schema mode reject, PII block) is one rejected receipt and does not stop the other rows (?atomic=1 turns that into a 400). ?dryRun=1 runs every check and stores nothing. ?receipts=errors keeps the answer to the rows that were not accepted. ?importId= stamps the run on its events. The rate is counted in events: 500 a second per organisation with a burst of 5,000 (scope `import_events`), on top of 40 requests a second per key and per organisation with a burst of 200 (scopes `import_property` and `import_org`); a dry run draws a tenth of its events. Every answer carries `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `RateLimit-Policy` for the events bucket (`500;w=1;burst=5000;scope=import_events`); a refusal is `429 rate_limited` with `scope`, `limit`, `burst` and `Retry-After`. Imported events are processed after live events; while more than `import.maxBacklogEvents` of them wait, the answer is `429 rate_limited` with `scope: import_backlog`, `Retry-After: 30` and the `backlog` object of `GET /v1/import/status` (schema ImportBacklogRefusal). Pace a backfill on `RateLimit-Remaining` and `Retry-After`; see docs/limits.md. Every request belongs to an import run (EV-97): the one `importId` (or the header X-Bivrotha-Import-Id) names, else a new one the edge mints and returns as `importId`. Requests with the same run id add up in GET /api/v1/imports (accepted, duplicate, quarantined, rejected, and the time range of the accepted events), and the whole run can be deleted with DELETE /api/v1/events?importId=<id> (dryRun=1 counts first). A row older than the retention policy that covers its event name and purposes (PUT /api/v1/retention) is rejected with `past_retention` and stored nowhere, so it is not deleted again by the nightly job; a row older than 395 days is rejected with `backfill_window`.",
+        "description": "JSON {\"events\": [...]} or NDJSON (Content-Type: application/x-ndjson, one Envelope per line), 1 to 1000 events, at most 5 MiB on the wire (gzip accepted). Judged per event like POST /v1/batch; ?atomic=1 stores nothing when any event is rejected. Imported events are stored with provenance.upstreamSource backfill, are not billed as live and skip sampling and budgets. They default to effects profile_only: profiles, traits, counters, audiences, journeys' state and analytics all update, and nothing is sent (no journey step, destination, webhook or audience notification); ?effects=all opts a run in and a per-event effects wins. A server credential gets the same lane from POST /v1/events and /v1/batch for any event older than 30 days. Events named identify, traits and group are accepted and behave as on their own routes: identify and traits skip schema checks, group needs attributes.group_id. identify, traits and group events are accepted with an occurredAt up to 395 days back; a historical trait write never replaces a newer value (the engine keeps the value with the newest observed time per property and warns trait_stale). To write the current traits of many accounts use POST /v1/traits/batch. Every row gets a receipt with its `index` (and, for NDJSON, its physical `line`); a row that fails its checks (envelope, schema mode reject, PII block) is one rejected receipt and does not stop the other rows (?atomic=1 turns that into a 400). ?dryRun=1 runs every check and stores nothing. ?receipts=errors keeps the answer to the rows that were not accepted. ?importId= stamps the run on its events. The rate is counted in events: 500 a second per organisation with a burst of 5,000 (scope `import_events`), on top of 40 requests a second per key and per organisation with a burst of 200 (scopes `import_property` and `import_org`); a dry run draws a tenth of its events. Every answer carries `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `RateLimit-Policy` for the events bucket (`500;w=1;burst=5000;scope=import_events`); a refusal is `429 rate_limited` with `scope`, `limit`, `burst` and `Retry-After`. Imported events are processed after live events; while more than `import.maxBacklogEvents` of them wait, the answer is `429 rate_limited` with `scope: import_backlog`, `Retry-After: 30` and the `backlog` object of `GET /v1/import/status` (schema ImportBacklogRefusal). Pace a backfill on `RateLimit-Remaining` and `Retry-After`; see docs/limits.md. Every request belongs to an import run: the one `importId` (or the header X-Bivrotha-Import-Id) names, else a new one the edge mints and returns as `importId`. Requests with the same run id add up in GET /api/v1/imports (accepted, duplicate, quarantined, rejected, and the time range of the accepted events), and the whole run can be deleted with DELETE /api/v1/events?importId=<id> (dryRun=1 counts first). A row older than the retention policy that covers its event name and purposes (PUT /api/v1/retention) is rejected with `past_retention` and stored nowhere, so it is not deleted again by the nightly job; a row older than 395 days is rejected with `backfill_window`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/dryRun"
@@ -24324,7 +24324,7 @@
         "x-sdk-aliases": [
           "getProfileContext"
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "activation_calls",
         "x-meter-units": 1,
         "x-codeSamples": [
@@ -24778,7 +24778,7 @@
         },
         "x-meter": "accepted_events",
         "x-sdk-name": "profiles.setRiskFlag",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter-units": "per_event",
         "x-codeSamples": [
           {
@@ -27148,7 +27148,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.relations.put",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -27316,7 +27316,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.listStandingQueries",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "description": "List the subject's saved searches (standing queries): the searches that alert them to new and back-in-stock items.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
@@ -27501,7 +27501,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.getStandingQuery",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "description": "One standing query of the subject.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `not_found`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
@@ -27686,7 +27686,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.putStandingQuery",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "requestBody": {
           "required": true,
           "content": {
@@ -27876,7 +27876,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.deleteStandingQuery",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "description": "Remove a standing query and the matches it had not yet sent.\n\nSide effects: Changes data of the property; the summary says what.\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `not_found`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
@@ -30146,7 +30146,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -30301,7 +30301,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -30449,7 +30449,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -32944,7 +32944,7 @@
           "type": "string",
           "maxLength": 256
         },
-        "description": "POST /v1/import only: the header form of `importId`; the query parameter wins when both are sent. A UUID names a run (EV-97): every request that carries it adds its rows to the same run, which GET /api/v1/imports lists and DELETE /api/v1/events?importId= or DELETE /api/v1/imports/{id}?events=1 undoes as a unit. With neither, the edge mints a UUID for the request and returns it as `importId` of the 202. Any other text is still stamped as provenance.importId (a label the events can be deleted by) but makes no run. A UUID that belongs to another property or organisation is 404 `import_not_found`; nothing is stored."
+        "description": "POST /v1/import only: the header form of `importId`; the query parameter wins when both are sent. A UUID names a run: every request that carries it adds its rows to the same run, which GET /api/v1/imports lists and DELETE /api/v1/events?importId= or DELETE /api/v1/imports/{id}?events=1 undoes as a unit. With neither, the edge mints a UUID for the request and returns it as `importId` of the 202. Any other text is still stamped as provenance.importId (a label the events can be deleted by) but makes no run. A UUID that belongs to another property or organisation is 404 `import_not_found`; nothing is stored."
       },
       "profileInterestContext": {
         "name": "interestContext",
@@ -50336,7 +50336,7 @@
           "unit"
         ],
         "additionalProperties": false,
-        "description": "The value of an attribute whose registered type is `quantity` (EV-55). `unit` is one of the units of the data/units.json list (weight g, kg, oz, lb; length mm, cm, m, in, ft; volume ml, l, fl_oz, gal; area cm2, m2, ft2; count ea); a field may allow only some dimensions. A refusal is the rule `type:quantity` with a reason: not_object, extra_keys, value_invalid, unit_unknown or wrong_dimension. Other types added with it: `duration` (seconds; an ISO 8601 string is rewritten with the warning duration_rewritten), `percent` (0 to 100), `country` (ISO 3166-1 alpha-2; lower case is rewritten with country_rewritten), `url` (http or https, at most 2048 characters) and `item_ref` (1 to 256 characters; an id the catalog does not hold adds the warning item_ref:unknown). Registered fields may also carry min, max, minLength, maxLength, pattern, minItems, maxItems and each, refused with the rules minimum, maximum, min_length, max_length, pattern, min_items and max_items.",
+        "description": "The value of an attribute whose registered type is `quantity`. `unit` is one of the units of the data/units.json list (weight g, kg, oz, lb; length mm, cm, m, in, ft; volume ml, l, fl_oz, gal; area cm2, m2, ft2; count ea); a field may allow only some dimensions. A refusal is the rule `type:quantity` with a reason: not_object, extra_keys, value_invalid, unit_unknown or wrong_dimension. Other types added with it: `duration` (seconds; an ISO 8601 string is rewritten with the warning duration_rewritten), `percent` (0 to 100), `country` (ISO 3166-1 alpha-2; lower case is rewritten with country_rewritten), `url` (http or https, at most 2048 characters) and `item_ref` (1 to 256 characters; an id the catalog does not hold adds the warning item_ref:unknown). Registered fields may also carry min, max, minLength, maxLength, pattern, minItems, maxItems and each, refused with the rules minimum, maximum, min_length, max_length, pattern, min_items and max_items.",
         "properties": {
           "value": {
             "oneOf": [
