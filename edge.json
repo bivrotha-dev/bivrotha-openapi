@@ -1939,6 +1939,330 @@
         ]
       }
     },
+    "/v1/consent/batch": {
+      "post": {
+        "tags": [
+          "consent"
+        ],
+        "operationId": "batchConsent",
+        "summary": "Write up to 1,000 consent changes in one request (backfill, migration).",
+        "description": "Records many people's answers at once, for a backfill or a migration from another consent store. Send `{\"rows\": [...]}` as JSON, or one row per line as NDJSON (`Content-Type: application/x-ndjson`); a gzip body (`Content-Encoding: gzip`) is accepted. 1 to 1,000 rows and at most 2 MiB (after inflating) per request.\n\nA row states one person's answer like [PUT /v1/consent/{subject}](#operation/setConsent): `grant`, `deny` or `purposes`, plus `noticeVersion`, `region`, `bannerVariant`, `scope` and the evidence fields (`method`, `locale`, `noticeHash` or `noticeText`, `deviceClass`). `collectedAt` is when the person answered (RFC 3339, not in the future, at most ten years back; default now): it is the time the answer counts from, so a 2025 answer does not beat a newer one. `source` is `import` (default) or `api`. Every row is judged on its own: a bad row is rejected with its `index` and the field and rule that broke, and never stops the others.\n\nA row is idempotent: its change id is derived from the property and the row's `id` (or, without one, the subject, the time and the answer), so the same file sent again writes nothing twice. A batch never erases. It is held to the import rate limit, not the live one. The answer is 202: the changes are queued and the engine applies them like any consent change (read them back with POST /v1/consent/lookup).",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "import",
+          "perSecond": 40,
+          "burst": 200,
+          "counter": "import"
+        },
+        "x-meter": "none",
+        "x-quota-exempt": true,
+        "x-since": "2026-12-19",
+        "x-sdk-name": "consent.batch",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "`1`: judge every row and store nothing. The answer is 200 with the same `rows` and `dryRun: true`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentBatch"
+              },
+              "example": {
+                "rows": [
+                  {
+                    "id": "row1",
+                    "subject": "imp1",
+                    "grant": [
+                      "analytics"
+                    ],
+                    "deny": [
+                      "advertising"
+                    ],
+                    "noticeVersion": "v2",
+                    "region": "FR",
+                    "collectedAt": "2025-03-01T10:00:00Z",
+                    "source": "import",
+                    "locale": "fr-FR"
+                  },
+                  {
+                    "id": "row2",
+                    "subject": "imp2",
+                    "grant": [
+                      "analytics",
+                      "personalization"
+                    ],
+                    "noticeVersion": "v2",
+                    "region": "FR",
+                    "collectedAt": "2025-03-01T10:05:00Z",
+                    "method": "signup_form"
+                  }
+                ]
+              }
+            },
+            "application/x-ndjson": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentBatchRow"
+              },
+              "example": {
+                "id": "row1",
+                "subject": "imp1",
+                "grant": [
+                  "analytics"
+                ],
+                "deny": [
+                  "advertising"
+                ],
+                "collectedAt": "2025-03-01T10:00:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "With `?dryRun=1`: every row judged, nothing stored. The same answer as 202, plus `dryRun: true`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ConsentBatchResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TestWrite"
+                    }
+                  ]
+                },
+                "example": {
+                  "accepted": 2,
+                  "rejected": 1,
+                  "rows": [
+                    {
+                      "index": 0,
+                      "subject": "imp1",
+                      "status": "accepted",
+                      "changeId": "imp-4f0b8a1c9d2e7f63a5b1c8d9e0f12345a6b7c8d9e0f1a2b3c4d5e6f708192a3b"
+                    },
+                    {
+                      "index": 1,
+                      "subject": "imp2",
+                      "status": "accepted",
+                      "changeId": "imp-9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+                    },
+                    {
+                      "index": 2,
+                      "subject": "imp3",
+                      "status": "rejected",
+                      "code": "invalid_request",
+                      "fields": [
+                        {
+                          "path": "purposes.bogus",
+                          "rule": "known_purpose",
+                          "message": "unknown purpose bogus"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Bivrotha-Test": {
+                "$ref": "#/components/headers/BivrothaTest"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "202": {
+            "description": "Accepted. One answer for the whole request; `rows` lists every row's verdict by `index` (the array position, or the line number from 1 of an NDJSON body). A rejected row names the `fields` that broke.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ConsentBatchResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TestWrite"
+                    }
+                  ]
+                },
+                "example": {
+                  "accepted": 2,
+                  "rejected": 1,
+                  "rows": [
+                    {
+                      "index": 0,
+                      "subject": "imp1",
+                      "status": "accepted",
+                      "changeId": "imp-4f0b8a1c9d2e7f63a5b1c8d9e0f12345a6b7c8d9e0f1a2b3c4d5e6f708192a3b"
+                    },
+                    {
+                      "index": 1,
+                      "subject": "imp2",
+                      "status": "accepted",
+                      "changeId": "imp-9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+                    },
+                    {
+                      "index": 2,
+                      "subject": "imp3",
+                      "status": "rejected",
+                      "code": "invalid_request",
+                      "fields": [
+                        {
+                          "path": "purposes.bogus",
+                          "rule": "known_purpose",
+                          "message": "unknown purpose bogus"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Bivrotha-Test": {
+                "$ref": "#/components/headers/BivrothaTest"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "413": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request",
+            "bad_batch"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "413": [
+            "too_large"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "501": [
+            "not_available"
+          ],
+          "503": [
+            "queue_unavailable",
+            "store_unavailable"
+          ]
+        },
+        "x-sdk-aliases": [
+          "batchConsent"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/consent/batch\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"rows\":[{\"id\":\"r1\",\"subject\":\"anon-123\",\"grant\":[\"analytics\"],\"collectedAt\":\"2025-03-01T10:00:00Z\"}]}'"
+          }
+        ]
+      }
+    },
     "/v1/consent/changes/{changeId}": {
       "get": {
         "tags": [
@@ -2055,6 +2379,189 @@
             "quota_exceeded"
           ]
         }
+      }
+    },
+    "/v1/consent/lookup": {
+      "post": {
+        "tags": [
+          "consent"
+        ],
+        "operationId": "lookupConsent",
+        "summary": "Read the consent of up to 1,000 people in one request.",
+        "description": "Returns, for each subject in the order asked, whether anything is stored (`found`), the purposes the person grants and denies, and the per-purpose `state` document of [GET /v1/consent/{subject}](#operation/getConsent) for `region` (default: the region of the person's newest answer). A person nothing is known about is `found: false`, never an error. Receipts are not in the answer: read one person with GET /v1/consent/{subject}. A subject is a bare id, `account:<id>` or `anon:<id>`.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "import",
+          "perSecond": 40,
+          "burst": 200,
+          "counter": "import"
+        },
+        "x-meter": "none",
+        "x-quota-exempt": true,
+        "x-since": "2026-12-19",
+        "x-sdk-name": "consent.lookup",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/rid"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConsentLookup"
+              },
+              "example": {
+                "subjects": [
+                  "imp1",
+                  "imp500",
+                  "nobody"
+                ],
+                "region": "FR"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One result per subject, in the order asked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentLookupResult"
+                },
+                "example": {
+                  "results": [
+                    {
+                      "subject": "imp1",
+                      "found": true,
+                      "purposes": [
+                        "analytics"
+                      ],
+                      "denied": [
+                        "advertising"
+                      ],
+                      "state": {
+                        "analytics": {
+                          "value": "granted",
+                          "at": "2025-03-01T10:00:00Z",
+                          "receiptId": "3f0c9a52-7d41-4c1e-9b0e-6a2f1d8e5c11",
+                          "changeId": "imp-4f0b8a1c9d2e7f63a5b1c8d9e0f12345a6b7c8d9e0f1a2b3c4d5e6f708192a3b",
+                          "basis": "consent",
+                          "source": "import",
+                          "subjectRef": "imp1",
+                          "scope": "org",
+                          "noticeVersion": "v2"
+                        }
+                      }
+                    },
+                    {
+                      "subject": "nobody",
+                      "found": false,
+                      "purposes": [],
+                      "denied": [],
+                      "state": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request",
+            "bad_batch"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "501": [
+            "not_available"
+          ],
+          "503": [
+            "store_unavailable"
+          ]
+        },
+        "x-sdk-aliases": [
+          "lookupConsent"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/consent/lookup\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subjects\":[\"anon-123\"]}'"
+          }
+        ]
       }
     },
     "/v1/consent/revoke": {
@@ -27800,6 +28307,212 @@
           "appliesTo"
         ]
       },
+      "ConsentBatch": {
+        "type": "object",
+        "required": [
+          "rows"
+        ],
+        "properties": {
+          "rows": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/components/schemas/ConsentBatchRow"
+            }
+          }
+        }
+      },
+      "ConsentBatchResult": {
+        "type": "object",
+        "required": [
+          "accepted",
+          "rejected",
+          "rows"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "integer"
+          },
+          "rejected": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentBatchRowResult"
+            }
+          }
+        }
+      },
+      "ConsentBatchRow": {
+        "type": "object",
+        "description": "One person's answer in a batch.",
+        "required": [
+          "subject"
+        ],
+        "properties": {
+          "method": {
+            "type": "string",
+            "enum": [
+              "banner",
+              "settings",
+              "signup_form",
+              "import",
+              "api"
+            ],
+            "description": "How the person answered. Default `api` (`import` on a batch row). Stored with the answer as evidence."
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "The language of the notice shown, a BCP 47 tag such as `de-DE`."
+          },
+          "noticeHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The SHA-256 (64 lower-case hex digits) of the notice text the person saw. Wrong form: 400, rule `sha256_hex`."
+          },
+          "noticeText": {
+            "type": "string",
+            "maxLength": 65536,
+            "description": "The notice text itself. The edge hashes it (SHA-256 over its UTF-8 bytes after Unicode NFC and trimming), stores only the hash and never the text. Send it or `noticeHash`; with both they must agree."
+          },
+          "deviceClass": {
+            "type": "string",
+            "enum": [
+              "desktop",
+              "mobile",
+              "tablet",
+              "tv",
+              "server",
+              "unknown"
+            ],
+            "description": "The kind of device the person used. Default: derived from `userAgent`, else `server`."
+          },
+          "userAgent": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "The person's own user agent as your server saw it. Only the device class is derived from it; it is not stored."
+          },
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "Your id of the row. A row sent again with the same id writes nothing twice."
+          },
+          "subject": {
+            "type": "string",
+            "description": "The id events carry: a bare id, `account:<id>` or `anon:<id>`."
+          },
+          "grant": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Purposes the person granted."
+          },
+          "deny": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Purposes the person denied (`*` is everything)."
+          },
+          "purposes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "description": "Purpose name to granted, instead of `grant` and `deny`."
+          },
+          "noticeVersion": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string",
+            "description": "Where the person answered: a country (FR) or country-subdivision (CA-QC)."
+          },
+          "bannerVariant": {
+            "type": "string"
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the person answered: not in the future, at most ten years back. Default now."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "import",
+              "api"
+            ],
+            "default": "import"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "org",
+              "property"
+            ],
+            "description": "Where the answer holds. Default: the organisation's default scope."
+          }
+        }
+      },
+      "ConsentBatchRowResult": {
+        "type": "object",
+        "required": [
+          "index",
+          "subject",
+          "status"
+        ],
+        "properties": {
+          "index": {
+            "type": "integer",
+            "description": "The row's position (0-based) in `rows`, or its line number from 1 in an NDJSON body."
+          },
+          "subject": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "rejected"
+            ]
+          },
+          "changeId": {
+            "type": "string",
+            "description": "The change the row wrote (accepted rows)."
+          },
+          "code": {
+            "type": "string",
+            "description": "Why a row was rejected (rejected rows)."
+          },
+          "fields": {
+            "type": "array",
+            "description": "The fields that broke a rule (rejected rows).",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "rule",
+                "message"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "rule": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      },
       "ConsentCase": {
         "type": "string",
         "enum": [
@@ -28029,6 +28742,74 @@
                       "type": "string"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ConsentLookup": {
+        "type": "object",
+        "required": [
+          "subjects"
+        ],
+        "properties": {
+          "subjects": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "type": "string"
+            },
+            "description": "Bare ids, `account:<id>` or `anon:<id>`."
+          },
+          "region": {
+            "type": "string",
+            "description": "The region the per-purpose state is read for. Default: the region of the person's newest answer."
+          }
+        }
+      },
+      "ConsentLookupResult": {
+        "type": "object",
+        "required": [
+          "results"
+        ],
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "subject",
+                "found",
+                "purposes",
+                "denied",
+                "state"
+              ],
+              "properties": {
+                "subject": {
+                  "type": "string"
+                },
+                "found": {
+                  "type": "boolean",
+                  "description": "False when nothing is stored for the person."
+                },
+                "purposes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Purpose"
+                  },
+                  "description": "The purposes the person grants."
+                },
+                "denied": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Purpose"
+                  },
+                  "description": "The purposes the person denied."
+                },
+                "state": {
+                  "$ref": "#/components/schemas/ConsentPurposeStates"
                 }
               }
             }
@@ -28385,6 +29166,87 @@
           "guardianMethod": {
             "type": "string",
             "description": "How the guardian was verified (email, card, id_check) on a parental receipt. Absent on a self receipt."
+          },
+          "changeId": {
+            "type": "string",
+            "description": "The consent change this receipt was read from. Every change is a receipt: `id` is the receipt a grant created, and the change id for a change that granted nothing."
+          },
+          "denied": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Purpose"
+            },
+            "description": "The purposes the change denied, as canonical purposes."
+          },
+          "deniedScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The scopes the change denied as stored; `*` is everything."
+          },
+          "noticeHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "SHA-256 of the notice text the answer was given against. Absent when it was not sent."
+          },
+          "bannerVariant": {
+            "type": "string",
+            "description": "The banner variant the person saw."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "banner",
+              "settings",
+              "signup_form",
+              "import",
+              "api"
+            ],
+            "description": "How the person answered."
+          },
+          "locale": {
+            "type": "string",
+            "description": "The language of the notice shown (BCP 47)."
+          },
+          "keyId": {
+            "type": "string",
+            "description": "The credential that wrote the answer: a property key id, or the signing key id of a consent platform."
+          },
+          "deviceClass": {
+            "type": "string",
+            "enum": [
+              "desktop",
+              "mobile",
+              "tablet",
+              "tv",
+              "server",
+              "unknown"
+            ],
+            "description": "The kind of device the answer came from."
+          },
+          "collectedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the person answered. `createdAt` is when it was recorded."
+          },
+          "previousReceiptId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The receipt of the change recorded before this one for the same id; null for the first."
+          },
+          "consentString": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ConsentString"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The GPP or TCF string the answer was decoded from (CS-84); null when none was kept."
           },
           "subjectRef": {
             "type": "string",
@@ -29075,6 +29937,29 @@
           "receipts"
         ]
       },
+      "ConsentString": {
+        "type": "object",
+        "description": "A standard consent string kept with a receipt.",
+        "required": [
+          "kind",
+          "value"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "gpp",
+              "tcf"
+            ],
+            "description": "`gpp` (IAB Global Privacy Platform) or `tcf` (IAB TCF v2 TC string)."
+          },
+          "value": {
+            "type": "string",
+            "maxLength": 8192,
+            "description": "The string as the consent platform produced it."
+          }
+        }
+      },
       "ConsentView": {
         "type": "object",
         "description": "How the consent step judged this event (CS-1, CS-3, CS-4, CS-7). The same object is on the 202 receipt (and its dry run, anonymous lane included) and on GET /v1/events/{id} and GET /v1/events. For an event the engine later denied purposes on, `removed` also lists those purposes with the engine's reason.",
@@ -29378,6 +30263,53 @@
               "org"
             ],
             "description": "Where the answer holds. `property`: only on the property whose secret wrote it. `org`: on every property of the org. Omitted: the org's `defaultScope` (`GET /api/v1/consent/settings`). A grant written on property A is honoured on property B only when it was written with scope org (or the org's default scope is org)."
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "banner",
+              "settings",
+              "signup_form",
+              "import",
+              "api"
+            ],
+            "description": "How the person answered. Default `api` (`import` on a batch row). Stored with the answer as evidence."
+          },
+          "locale": {
+            "type": "string",
+            "maxLength": 35,
+            "description": "The language of the notice shown, a BCP 47 tag such as `de-DE`."
+          },
+          "noticeHash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "The SHA-256 (64 lower-case hex digits) of the notice text the person saw. Wrong form: 400, rule `sha256_hex`."
+          },
+          "noticeText": {
+            "type": "string",
+            "maxLength": 65536,
+            "description": "The notice text itself. The edge hashes it (SHA-256 over its UTF-8 bytes after Unicode NFC and trimming), stores only the hash and never the text. Send it or `noticeHash`; with both they must agree."
+          },
+          "deviceClass": {
+            "type": "string",
+            "enum": [
+              "desktop",
+              "mobile",
+              "tablet",
+              "tv",
+              "server",
+              "unknown"
+            ],
+            "description": "The kind of device the person used. Default: derived from `userAgent`, else `server`."
+          },
+          "userAgent": {
+            "type": "string",
+            "maxLength": 512,
+            "description": "The person's own user agent as your server saw it. Only the device class is derived from it; it is not stored."
+          },
+          "consentString": {
+            "$ref": "#/components/schemas/ConsentString",
+            "description": "The GPP or TCF string you read from the person's consent platform, kept with the receipt as evidence. The purposes still come from `grant`, `deny` or `purposes`; the string is not read to decide anything. 400 `consentString` when it does not parse or is over 8,192 bytes. Server credentials only: a public key never states one."
           },
           "purposes": {
             "type": "object",
@@ -32427,6 +33359,7 @@
                   "unauthorized",
                   "origin_not_allowed",
                   "secret_key_in_browser",
+                  "identifiers_server_only",
                   "server_only",
                   "policy_denied",
                   "visitor_token_invalid",
@@ -35127,6 +36060,49 @@
               "waitMaxMs": {
                 "type": "integer",
                 "default": 10000
+              },
+              "batchMaxRows": {
+                "type": "integer",
+                "default": 1000,
+                "description": "The most rows of POST /v1/consent/batch.",
+                "x-limit": {
+                  "order": 900,
+                  "label": "Rows in one POST /v1/consent/batch",
+                  "unit": "rows",
+                  "past": "400 bad_batch"
+                }
+              },
+              "lookupMaxSubjects": {
+                "type": "integer",
+                "default": 1000,
+                "description": "The most subjects of POST /v1/consent/lookup.",
+                "x-limit": {
+                  "order": 901,
+                  "label": "Subjects in one POST /v1/consent/lookup",
+                  "unit": "subjects",
+                  "past": "400 bad_batch"
+                }
+              },
+              "batchBodyMaxBytes": {
+                "type": "integer",
+                "default": 2097152,
+                "description": "The largest body of POST /v1/consent/batch, after inflating.",
+                "x-limit": {
+                  "order": 902,
+                  "label": "Body of POST /v1/consent/batch (after inflating)",
+                  "past": "413 too_large"
+                }
+              },
+              "importRowsPerSecond": {
+                "type": "integer",
+                "description": "The rate a consent import job (POST /api/v1/imports with kind consent) sends rows at.",
+                "default": 500,
+                "x-limit": {
+                  "order": 903,
+                  "label": "Rows a second of a consent import job",
+                  "unit": "rows a second",
+                  "past": "The job waits; it never drops a row"
+                }
               }
             }
           },
@@ -41267,7 +42243,6 @@
                 "owner",
                 "locale",
                 "status",
-                "sellScore",
                 "updatedAt",
                 "listedAt",
                 "description",
