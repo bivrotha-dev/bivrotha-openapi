@@ -235460,7 +235460,7 @@
               {
                 "code": "plan_limit_reached",
                 "status": 402,
-                "meaning": "A create would take the org past a count limit of its plan (OP-62, OP-13, AJ-Q12): properties, custom schemas, audiences, journeys, flags (per property), experiments, predictions, saved reports, dashboards, monitors and the other kinds listed in `GET /api/v1/limits` (`plans[].resources`). The body names `resource` (the kind, e.g. `properties_prod`, `journeys`) and `object` (what it is in the docs, `properties` for both property kinds), `limit`, `used` (also `current`), the org's `plan`, the cheapest `requiredPlan` with room for one more and an `upgradeUrl`. Only the create is refused: what the org already has, updates and deletes are untouched. Upgrade the plan, delete one, or see the list in `GET /api/v1/limits?orgId=`."
+                "meaning": "A create would take the org past a count limit of its plan: properties, custom schemas, audiences, journeys, flags (per property), experiments, predictions, saved reports, dashboards, monitors and the other kinds listed in `GET /api/v1/limits` (`plans[].resources`). The body names `resource` (the kind, e.g. `properties_prod`, `journeys`) and `object` (what it is in the docs, `properties` for both property kinds), `limit`, `used` (also `current`), the org's `plan`, the cheapest `requiredPlan` with room for one more and an `upgradeUrl`. Only the create is refused: what the org already has, updates and deletes are untouched. Upgrade the plan, delete one, or see the list in `GET /api/v1/limits?orgId=`."
               },
               {
                 "code": "already_decided",
@@ -235591,7 +235591,7 @@
               {
                 "code": "managed_by_code",
                 "status": 409,
-                "meaning": "A config file manages and locks this resource (CFG-5). The body names `kind`, `name` and the file `source`. Change the file and run `bivrotha apply`, or apply once with `--no-lock`. A dashboard session is always refused. An API key or token is refused only when the org's config policy sets `tokenWrites` to `applier_only` and the token is not the one that applied the resource (or listed in `applyActors`); the body then also names the `applier`.",
+                "meaning": "A config file manages and locks this resource. The body names `kind`, `name` and the file `source`. Change the file and run `bivrotha apply`, or apply once with `--no-lock`. A dashboard session is always refused. An API key or token is refused only when the org's config policy sets `tokenWrites` to `applier_only` and the token is not the one that applied the resource (or listed in `applyActors`); the body then also names the `applier`.",
                 "fix": "`bivrotha apply <file>` with the config file named in `source`"
               },
               {
@@ -253927,73 +253927,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -255648,73 +255622,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -257959,73 +257907,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -259976,73 +259898,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -261928,73 +261824,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -263707,73 +263577,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -268421,73 +268265,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -270307,73 +270125,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -272147,73 +271939,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -273914,73 +273680,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -275739,73 +275479,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -277501,73 +277215,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
@@ -279341,73 +279029,47 @@
                         ]
                       },
                       {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "op": {
-                                "type": "string",
-                                "enum": [
-                                  "eq",
-                                  "ne",
-                                  "gt",
-                                  "gte",
-                                  "lt",
-                                  "lte"
-                                ],
-                                "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
-                              },
-                              "value": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 1,
-                                "description": "The score to compare with, 0 to 1."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "op",
-                              "value"
-                            ],
-                            "additionalProperties": false
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "const": "prediction"
                           },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "type": {
-                                "type": "string",
-                                "const": "prediction"
-                              },
-                              "model": {
-                                "type": "string",
-                                "minLength": 1,
-                                "description": "The prediction model."
-                              },
-                              "min_percentile": {
-                                "type": "number",
-                                "minimum": 0,
-                                "maximum": 100,
-                                "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%)."
-                              }
-                            },
-                            "required": [
-                              "type",
-                              "model",
-                              "min_percentile"
+                          "model": {
+                            "type": "string",
+                            "minLength": 1,
+                            "description": "The prediction model."
+                          },
+                          "op": {
+                            "type": "string",
+                            "enum": [
+                              "eq",
+                              "ne",
+                              "gt",
+                              "gte",
+                              "lt",
+                              "lte"
                             ],
-                            "additionalProperties": false
+                            "description": "Comparison of a count or number: eq, ne, gt, gte, lt or lte."
+                          },
+                          "value": {
+                            "description": "The score to compare with, 0 to 1.",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "min_percentile": {
+                            "description": "Minimum percentile among the people the model scored, 0 to 100 (90 = top 10%).",
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
                           }
+                        },
+                        "required": [
+                          "type",
+                          "model"
                         ],
+                        "additionalProperties": false,
                         "description": "True when the model's score for the person compares true (op and value), or the person is in the top percent by score (min_percentile)."
                       },
                       {
