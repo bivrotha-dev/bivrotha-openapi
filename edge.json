@@ -1866,6 +1866,7 @@
           "burst": 400,
           "counter": "lookup"
         },
+        "x-meter": "none",
         "parameters": [
           {
             "$ref": "#/components/parameters/test"
@@ -2030,7 +2031,8 @@
             "label": "curl",
             "source": "curl -s -X PUT \"https://edge.bivrotha.com/v1/catalog/owners\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"catalog\":\"shop\",\"owners\":[{\"id\":\"seller-12\",\"status\":\"suspended\"},{\"id\":\"seller-7\",\"rating\":4.8,\"attributes\":{\"tier\":\"gold\"}}]}'"
           }
-        ]
+        ],
+        "x-since": "2026-12-19"
       }
     },
     "/v1/compat/d/{dialect}/{rest...}": {
@@ -42975,8 +42977,10 @@
               "from_followed",
               "ending_soon",
               "more_from_owner",
+              "bundle_with",
               "upcoming",
-              "upcoming_for_you"
+              "upcoming_for_you",
+              "visually_similar"
             ]
           },
           "share": {
@@ -47918,7 +47922,10 @@
               "upcoming",
               "more_from_owner",
               "exploration",
-              "sponsored"
+              "sponsored",
+              "bundle_with",
+              "good_price",
+              "visually_similar"
             ],
             "x-enum-descriptions": [
               "Matches your interests",
@@ -47944,7 +47951,10 @@
               "Opens soon",
               "More from the same seller",
               "New to discover",
-              "Sponsored"
+              "Sponsored",
+              "More from this seller",
+              "{label} under the usual price",
+              "Looks like {item}"
             ]
           },
           "text": {
@@ -47995,7 +48005,7 @@
           "code",
           "text"
         ],
-        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner.\nending_soon: 'Ending soon'. ending_soon strategy: the item's availableUntil is within 72 hours.\nupcoming: 'Opens soon'. upcoming and upcoming_for_you strategies: the item's availableFrom is still ahead.\nmore_from_owner: 'More from the same seller'. more_from_owner strategy; reason.owner names the seller.\nexploration: 'New to discover'. The item was placed by an exploration slot of the answer.\nsponsored: 'Sponsored'. The item was placed by request.sponsored (RC-69); the answer item also carries sponsored: true. Always show the label wherever you render the item yourself."
+        "description": "Why an item was returned. code is the stable key to translate from (a closed list; a new value is an additive change, see the deprecation policy); text is English and may carry an item title.\ninterests: 'Matches your interests'. for_you ranked the item by the subject's scored interests.\nviewed_together: 'People who viewed {item} also viewed this'. viewed_together strategy; for_you uses it when co-viewing outweighs taste (text: Because you viewed {item}). reason.itemId is set.\nbought_together: 'Often bought with {item}'. bought_together strategy. reason.itemId is set.\nsimilar: 'Similar to {item}'. similar strategy; itemId is the anchor. reason.itemId is set.\ntrending: 'Trending now'. trending strategy, and the first fallback.\npopular: 'Popular'. popular strategy, and the second fallback.\npopular_in_segment: 'Popular with people like you'. popular_in_segment strategy.\nnew_for_you: 'New in your interests'. new_for_you strategy.\nrecently_viewed: 'You viewed this'. recently_viewed strategy; itemId is the item itself. reason.itemId is set.\nback_in_stock: 'Back in stock'. back_in_stock strategy (text adds ': you viewed this' when the subject viewed it).\nprice_dropped: 'Price dropped'. price_dropped strategy (text adds ' since you viewed it' when the subject viewed it).\nnewest: 'New'. newest strategy (most recently listed, by listedAt), and the last fallback.\nrecently_updated: 'Recently updated'. recently_updated strategy (most recently changed, by updatedAt).\nlookalike: 'Bought by visitors like you'. lookalike strategy.\npinned: 'Featured'. The item is in rules.pin.\ncandidate: 'Selected for you'. Re-rank mode: the candidate has no signal and keeps your order.\nstated_preference: 'Matches your saved preferences'. Re-rank mode: the candidate matches the subject's stated brand or size (needs consent).\ninterest: 'Based on what you viewed'. Re-rank mode: the candidate shares brand, category or size with what the subject viewed (singular; for_you's code is interests).\nfollowed_owner: 'New from someone you follow'. from_followed strategy, and a rule with preference followed_owners; reason.owner names the followed owner.\nending_soon: 'Ending soon'. ending_soon strategy: the item's availableUntil is within 72 hours.\nupcoming: 'Opens soon'. upcoming and upcoming_for_you strategies: the item's availableFrom is still ahead.\nmore_from_owner: 'More from the same seller'. more_from_owner strategy; reason.owner names the seller.\nexploration: 'New to discover'. The item was placed by an exploration slot of the answer.\nsponsored: 'Sponsored'. The item was placed by request.sponsored (RC-69); the answer item also carries sponsored: true. Always show the label wherever you render the item yourself.\nbundle_with: 'More from this seller'. bundle_with strategy: another item of the seller the bundle is built from.\ngood_price: '{label} under the usual price'. A rule boosting priceVsReference matched: the item is priced under its usual price; the text names how far.\nvisually_similar: 'Looks like {item}'. visually_similar strategy; itemId is the anchor. Variant photo ('Matches your photo') when the request itself carried the vector or phrase."
       },
       "RecommendReasonAnchor": {
         "type": "object",
@@ -48077,11 +48087,13 @@
               "from_followed",
               "ending_soon",
               "more_from_owner",
+              "bundle_with",
               "upcoming",
               "upcoming_for_you",
+              "visually_similar",
               "for_query"
             ],
-            "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed. from_followed lists new items (last 30 days) from the owners in the subject's followed_owners, newest first; it needs the recommendations purpose and a followed owner, else the fallbacks answer. ending_soon lists items whose availableUntil is within the next 72 hours (filters.endsWithinHours, 1-720, changes the window), the soonest end first (reason ending_soon); it reads the catalog only, so it needs no consent and a person's taste only orders items that end at the same time. upcoming lists items whose availableFrom is still ahead, within filters.startsWithinHours (default 168), the soonest opening first (reason upcoming); upcoming_for_you does the same ordered by the person's taste and followed owners. An upcoming item is returned by these two strategies only; every other strategy holds it back until it opens."
+            "description": "Kebab and long forms are accepted too (for-you, similar-to-item). lookalike ranks what visitors like this one went on to buy and works from context alone. newest ranks by listedAt (most recently listed); recently_updated ranks by updatedAt (most recently changed), which is what newest did before listedAt existed. from_followed lists new items (last 30 days) from the owners in the subject's followed_owners, newest first; it needs the recommendations purpose and a followed owner, else the fallbacks answer. ending_soon lists items whose availableUntil is within the next 72 hours (filters.endsWithinHours, 1-720, changes the window), the soonest end first (reason ending_soon); it reads the catalog only, so it needs no consent and a person's taste only orders items that end at the same time. upcoming lists items whose availableFrom is still ahead, within filters.startsWithinHours (default 168), the soonest opening first (reason upcoming); upcoming_for_you does the same ordered by the person's taste and followed owners. An upcoming item is returned by these two strategies only; every other strategy holds it back until it opens. visually_similar (reason visually_similar) ranks the items whose vector is closest to the anchor's (itemId, else seenIds) in one of the catalog's declared vector spaces, or to request.vector: a vector of the space, or a phrase for a computed space (search by photo, search by words); it is not personal and needs no consent. A catalog that does not declare the space, or an anchor without a vector, answers as similar with fallback no_vector."
           },
           "context": {
             "$ref": "#/components/schemas/LookalikeContext",
@@ -48284,6 +48296,16 @@
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1
+              },
+              "vectors": {
+                "type": "object",
+                "maxProperties": 4,
+                "additionalProperties": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "description": "Per declared vector space, 0 to 1: how much similar adds that space's cosine to the anchor to its score (score += weight x cosine; default 0 = off). The first space the customer sends is the one weights.vector governs; name the others here. A space the catalog does not declare is a 400."
               }
             }
           },
@@ -48443,6 +48465,31 @@
           "similarity": {
             "$ref": "#/components/schemas/RecommendSimilarity",
             "description": "Weights, required matches and price scale for the similar strategy (see RecommendSimilarity)."
+          },
+          "vector": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What visually_similar ranks against, instead of an item's stored vector: search by photo or by words. values is a vector of the space (exactly its dimension; the vector of an uploaded photo from the model that made the catalog's own), text is a phrase embedded in a computed space. Send values or text, not both. Without it the anchor (itemId, else seenIds) is the query.",
+            "properties": {
+              "space": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                "description": "The catalog's vector space to search in; default image when declared, else the first one."
+              },
+              "values": {
+                "type": "array",
+                "maxItems": 1024,
+                "items": {
+                  "type": "number"
+                },
+                "description": "A vector in the space. A length other than the space's dimension is a 400 naming vector.values."
+              },
+              "text": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "A phrase, embedded with hash-ngram-v1; only for a computed space (a 400 naming vector.text otherwise)."
+              }
+            }
           },
           "sponsored": {
             "$ref": "#/components/schemas/RecommendSponsored",
@@ -48619,7 +48666,8 @@
               "insufficient_support",
               "index_building",
               "not_configured",
-              "below_min"
+              "below_min",
+              "no_vector"
             ],
             "description": "Why the requested strategy did not produce the list: no_subject, no_consent, cold_start, unknown_item, engine_unavailable, empty_catalog; vector_unavailable (the catalog's item vectors could not be used, the catalog-only score ranked the items and strategy is unchanged); for lookalike also insufficient_support (too few similar visitors), index_building and not_configured."
           },
@@ -49482,6 +49530,12 @@
                 "description": "Share of the list, 0 to 0.5. 0 turns it off."
               }
             }
+          },
+          "vectorBlend": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "for_you and new_for_you: how much the person's recent items lift the items that look like them, per declared vector space other than the first one the customer sends (default 0.3; 0 = off). score += vectorBlend x cosine to the recency-weighted mean (0.8 per step back) of the vectors of their 10 latest items; needs consent, and sensitive items are left out."
           },
           "affinity": {
             "type": "object",
