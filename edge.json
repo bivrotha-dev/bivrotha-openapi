@@ -18067,6 +18067,332 @@
         }
       }
     },
+    "/v1/identity/relations": {
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "putIdentityRelation",
+        "summary": "Relate two people so their profiles never merge",
+        "description": "Server credentials only. Stores a relation between two people (the same relation `PUT /api/v1/identity/relations` stores) and keeps their profiles apart: an alias, a rekey, a login or a manual merge that would join them is refused with the conflict reason `related_never_merge`. The kinds in the identity rules' `neverMergeKinds` (by default `same_household`, `same_payment`, `same_device`, `same_address`) stop a merge; any other kind is recorded and counted by the `related` audience leaf. The relation is symmetric; a repeat answers `created: false` and refreshes `source` and `expiresAt`. 409 `same_profile` when both ids are already one profile (a person and themselves included), 409 `relation_limit` when either person holds 500 live relations. The engine applies the relation within one audience sync (about a minute). A relation is personal data: erased with either person. With `test` nothing is stored.",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "a",
+                  "b",
+                  "kind"
+                ],
+                "properties": {
+                  "a": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "description": "An account id (`account:<id>` or bare), an anonymous id (`anon:<id>`) or an `ext:<namespace>:<id>` id. Never an email address or phone number. `subjectA` is accepted for it."
+                  },
+                  "b": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "description": "The other person, in the same forms. `subjectB` is accepted for it."
+                  },
+                  "kind": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9_]{0,31}$",
+                    "description": "Lower-case letters, digits and _, starting with a letter (32 at most)."
+                  },
+                  "source": {
+                    "type": "string",
+                    "maxLength": 128,
+                    "description": "The flow that recorded the relation, for example `checkout`."
+                  },
+                  "expiresAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the relation ends; it must be in the future. Without it the relation never ends."
+                  }
+                }
+              },
+              "example": {
+                "a": "account:x",
+                "b": "account:y",
+                "kind": "same_payment",
+                "source": "checkout"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Stored (or already stored)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/IdentityRelation"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TestWrite"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error",
+            "description": "same_profile: both ids are already one profile. relation_limit: a person holds 500 relations."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-sdk-name": "identity.relations.put",
+        "x-since": "2026-12-20"
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "deleteIdentityRelation",
+        "summary": "Remove a relation, so the two people may merge again",
+        "description": "Server credentials only. Removes the relation of a pair: of one `kind`, or of every kind without it. 404 `not_found` when there is none. Nothing merges by itself afterwards. With `test` nothing is removed.",
+        "parameters": [
+          {
+            "name": "a",
+            "in": "query",
+            "required": true,
+            "description": "The first person (`subjectA` is accepted).",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "b",
+            "in": "query",
+            "required": true,
+            "description": "The other person (`subjectB` is accepted).",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Only this kind; every kind of the pair without it.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,31}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Removed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "a",
+                        "b",
+                        "deleted"
+                      ],
+                      "properties": {
+                        "a": {
+                          "type": "string"
+                        },
+                        "b": {
+                          "type": "string"
+                        },
+                        "subjectA": {
+                          "type": "string"
+                        },
+                        "subjectB": {
+                          "type": "string"
+                        },
+                        "deleted": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    {
+                      "$ref": "#/components/schemas/TestWrite"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error",
+            "description": "not_found: the pair has no such relation."
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "none",
+        "x-sdk-name": "identity.relations.delete",
+        "x-since": "2026-12-20"
+      }
+    },
     "/v1/import": {
       "post": {
         "tags": [
@@ -20797,6 +21123,18 @@
             }
           },
           {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "description": "`security` returns the security kinds (`risk_flag_changed`, `new_device_for_account`) and only them. Without it those kinds are never returned.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "security"
+              ]
+            }
+          },
+          {
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
@@ -20810,7 +21148,7 @@
           "burst": 400,
           "counter": "live"
         },
-        "description": "Changes after the cursor `after`, oldest first. `kinds` keeps only those kinds (rows of other kinds are skipped and `next` moves past them). A person's consent changes arrive as `consent_changed` rows: `GET /v1/profiles/changes?subject=acct-9&kinds=consent_changed` lists what was granted and withdrawn, when, and from where. Rows are kept 7 days; read the people who hold a consent now with `GET /api/v1/consent/subjects` on the management host. Kinds written for every profile: `trait_changed` (detail {key, from, to, method, eventId}: a trait took a new value or was removed), `state_changed` (detail {field: intent|lifecycle, from, to, since}: for example `intent` from `research` to `purchase_ready`), `computed_crossed` (detail {trait, value, previous, op, threshold, direction: up|down}: a computed trait passed a threshold its `notify` list names), `profile_created` (detail {profileId}) and `consent_changed`, `identity_merged` and the other kinds above. `kinds=state_changed,computed_crossed` keeps only those; a name that is not a change kind is a 400 naming `kinds`. A kind the organization switched off in the change settings is never written. Rows are kept 7 days. A cursor older than the rows kept answers `410 cursor_expired`: the changes after it that were removed cannot be read any more, and the body says where to continue (`resyncFrom.after`, with `resyncFrom.at` the time of the oldest row still kept). Read the state of the people you follow again (`POST /v1/profiles/lookup`, or the `profiles` export), then continue from `resyncFrom.after`. `after=0` (or no `after`) is an explicit start from the oldest row kept and never answers 410. Every page carries `oldestAvailable`, the oldest row still kept, so a consumer can see how far it lags. To keep the feed beyond 7 days, export it: the warehouse export dataset `profile_changes` resumes from its own cursor.",
+        "description": "Changes after the cursor `after`, oldest first. `kinds` keeps only those kinds (rows of other kinds are skipped and `next` moves past them). A person's consent changes arrive as `consent_changed` rows: `GET /v1/profiles/changes?subject=acct-9&kinds=consent_changed` lists what was granted and withdrawn, when, and from where. Rows are kept 7 days; read the people who hold a consent now with `GET /api/v1/consent/subjects` on the management host. MK-102, MK-109: `risk_flag_changed` (detail {key, state: observed|corroborated|cleared}) and `new_device_for_account` (detail {accountId, deviceHash, firstSeenAt, deviceClass, browserFamily, country}: the first time a device is seen with an account that had one; a hash, never the device id) are security rows. They are returned only with `purpose=security` (server credentials, as on every call of this feed) and then only they are; naming one in `kinds` without it is a 400 on `purpose`. A webhook endpoint receives them only when it lists the type in `eventTypes`. Kinds written for every profile: `trait_changed` (detail {key, from, to, method, eventId}: a trait took a new value or was removed), `state_changed` (detail {field: intent|lifecycle, from, to, since}: for example `intent` from `research` to `purchase_ready`), `computed_crossed` (detail {trait, value, previous, op, threshold, direction: up|down}: a computed trait passed a threshold its `notify` list names), `profile_created` (detail {profileId}) and `consent_changed`, `identity_merged` and the other kinds above. `kinds=state_changed,computed_crossed` keeps only those; a name that is not a change kind is a 400 naming `kinds`. A kind the organization switched off in the change settings is never written. Rows are kept 7 days. A cursor older than the rows kept answers `410 cursor_expired`: the changes after it that were removed cannot be read any more, and the body says where to continue (`resyncFrom.after`, with `resyncFrom.at` the time of the oldest row still kept). Read the state of the people you follow again (`POST /v1/profiles/lookup`, or the `profiles` export), then continue from `resyncFrom.after`. `after=0` (or no `after`) is an explicit start from the oldest row kept and never answers 410. Every page carries `oldestAvailable`, the oldest row still kept, so a consumer can see how far it lags. To keep the feed beyond 7 days, export it: the warehouse export dataset `profile_changes` resumes from its own cursor.",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -20990,6 +21328,18 @@
             "description": "Comma-separated kinds to stream, such as `consent_changed`; every kind when absent.",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "purpose",
+            "in": "query",
+            "required": false,
+            "description": "`security` streams the security kinds (`risk_flag_changed`, `new_device_for_account`) and only them, as on `GET /v1/profiles/changes`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "security"
+              ]
             }
           },
           {
@@ -23171,6 +23521,160 @@
             }
           }
         }
+      }
+    },
+    "/v1/profiles/{subject}/flags/{key}": {
+      "put": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "putRiskFlag",
+        "summary": "Move a risk flag of a person",
+        "description": "Server credentials only. Moves the risk flag `key` of one person to `state` by queueing the vocabulary event of the state under the purpose `security` (`observed` is `risk_flag_set`, `corroborated` is `risk_flag_corroborated`, `cleared` is `risk_flag_cleared`), so a backend that holds only a property secret needs no event envelope. The answer is the receipt of that event, as for `POST /v1/events`. A key the organization never listed is inert: its observed entries are not read by audiences until it is corroborated. `{subject}` is an account id (`account:<id>` or bare) or an anonymous id (`anon:<id>`). Read the flags with `GET /v1/profiles/{subject}?include=risk_flags&purpose=security`. With `test` nothing is stored.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "description": "The flag key, `^[a-z][a-z0-9_]{0,63}$`.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,63}$"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/dryRun"
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/idempotencyKey"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "state"
+                ],
+                "properties": {
+                  "state": {
+                    "type": "string",
+                    "enum": [
+                      "observed",
+                      "corroborated",
+                      "cleared"
+                    ]
+                  },
+                  "corroboratedByEventId": {
+                    "type": "string",
+                    "description": "With `corroborated`: the id of the event that confirmed the flag."
+                  },
+                  "reason": {
+                    "type": "string",
+                    "description": "An enum value or an internal reference; never free text about the person."
+                  },
+                  "all": {
+                    "type": "boolean",
+                    "description": "With `corroborated`: confirm every observed entry of the key, not only the newest."
+                  }
+                }
+              },
+              "example": {
+                "state": "corroborated",
+                "corroboratedByEventId": "0194f0e0-0000-7000-8000-000000000001"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "$ref": "#/components/responses/Receipts"
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error",
+            "description": "Too many requests (`rate_limited`), or the plan's event quota is used up (`quota_exceeded`)."
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request",
+            "schema_rejected"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-meter": "accepted_events",
+        "x-sdk-name": "profiles.setRiskFlag",
+        "x-since": "2026-12-20",
+        "x-meter-units": "per_event"
       }
     },
     "/v1/profiles/{subject}/messages": {
@@ -42123,6 +42627,56 @@
         ],
         "description": "The built-in identifier kinds. A kind the organization declared (OrgIdentifierKind) is accepted too; a kind that is neither is a 400 naming subject.identifiers[i].kind (rule unknown_identifier_kind). email and phone are normalised and tokenised, and also set the traits reach.email and reach.sms (only that an address is on file, never the value); an email or phone with an empty value clears the flag. push_token is never tokenised or linked: it sets the trait reach.push, which the audience leaf `reachable` reads, the token itself is not kept (at most 4096 bytes), and an empty value clears the flag. device is a device id of your own, kept as a property-scoped key. The uid2, euid, rampid, id5 and panorama kinds are partner ids and are kept only with the advertising purpose. postal_address (the customer's address as one line of text; the engine lower-cases, trims and collapses whitespace; at most 512 characters) and payment_instrument (an opaque processor fingerprint of a payment method: at most 128 characters of letters, digits and _ - . :, never a card number, so 12 to 19 digits is a 400) are for group proposals. They are for server credentials only like every identifier, tokenised for your organization alone (never shared with the network), never an identity key (no profiles merge because two people share one), and kept only when your organization turned `groupProposals.household.enabled` on and the person's consent allows personalization. The value itself is not stored."
       },
+      "IdentityRelation": {
+        "type": "object",
+        "required": [
+          "a",
+          "b",
+          "kind",
+          "source",
+          "createdAt",
+          "created"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "description": "The first subject of the pair, bare id (the smaller of the two)."
+          },
+          "b": {
+            "type": "string",
+            "description": "The second subject of the pair, bare id."
+          },
+          "subjectA": {
+            "type": "string",
+            "description": "The same as `a` (the name the first release used)."
+          },
+          "subjectB": {
+            "type": "string",
+            "description": "The same as `b`."
+          },
+          "kind": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "created": {
+            "type": "boolean",
+            "description": "false when the relation already existed; `source` and `expiresAt` are refreshed."
+          }
+        }
+      },
       "ImportBacklogRefusal": {
         "type": "object",
         "description": "The extra fields of the `429 rate_limited` that `POST /v1/import` answers while too many imported events wait for the engine. `Retry-After` is 30.",
@@ -46327,6 +46881,80 @@
               "all"
             ],
             "description": "Present when the read asked for an interest context other than buy."
+          },
+          "risk_flags": {
+            "type": "array",
+            "description": "Only with `include=risk_flags`, and holding values only for a read with purpose=security (server credentials); an empty list otherwise, and absent from a browser read. One entry per occurrence of a risk flag, oldest first: its key, its state (observed, corroborated or cleared) and when it reached each.",
+            "items": {
+              "type": "object",
+              "required": [
+                "key",
+                "state",
+                "observedAt"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "observed",
+                    "corroborated",
+                    "cleared"
+                  ]
+                },
+                "observedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "corroboratedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "corroboratedByEventId": {
+                  "type": "string"
+                },
+                "clearedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
+          },
+          "relations": {
+            "type": "array",
+            "description": "Only with `include=relations`, and holding values only for a read with purpose=security (server credentials); an empty list otherwise, and absent from a browser read. The people this one is related to and never merged with, newest first, at most 500. A relation past its `expiresAt` is left out.",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "subject",
+                "source",
+                "createdAt"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "source": {
+                  "type": "string",
+                  "description": "The flow that recorded the relation (128 characters at most); empty when none was given."
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "When the relation ends; absent when it never does."
+                }
+              }
+            }
           },
           "fallback": {
             "type": "string",
