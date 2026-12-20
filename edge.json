@@ -1982,6 +1982,18 @@
           },
           {
             "$ref": "#/components/parameters/apiVersion"
+          },
+          {
+            "name": "dryRun",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "description": "`1`: judge every row and store nothing. The answer is 200 with the same `rows` and `dryRun: true`."
           }
         ],
         "requestBody": {
@@ -2042,6 +2054,79 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "With `?dryRun=1`: every row judged, nothing stored. The same answer as 202, plus `dryRun: true`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/ConsentBatchResult"
+                    },
+                    {
+                      "$ref": "#/components/schemas/TestWrite"
+                    }
+                  ]
+                },
+                "example": {
+                  "accepted": 2,
+                  "rejected": 1,
+                  "rows": [
+                    {
+                      "index": 0,
+                      "subject": "imp1",
+                      "status": "accepted",
+                      "changeId": "imp-4f0b8a1c9d2e7f63a5b1c8d9e0f12345a6b7c8d9e0f1a2b3c4d5e6f708192a3b"
+                    },
+                    {
+                      "index": 1,
+                      "subject": "imp2",
+                      "status": "accepted",
+                      "changeId": "imp-9a8b7c6d5e4f30211a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+                    },
+                    {
+                      "index": 2,
+                      "subject": "imp3",
+                      "status": "rejected",
+                      "code": "invalid_request",
+                      "fields": [
+                        {
+                          "path": "purposes.bogus",
+                          "rule": "known_purpose",
+                          "message": "unknown purpose bogus"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "Bivrotha-Test": {
+                "$ref": "#/components/headers/BivrothaTest"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
           "202": {
             "description": "Accepted. One answer for the whole request; `rows` lists every row's verdict by `index` (the array position, or the line number from 1 of an NDJSON body). A rejected row names the `fields` that broke.",
             "content": {
@@ -34484,21 +34569,45 @@
               "batchMaxRows": {
                 "type": "integer",
                 "default": 1000,
-                "description": "The most rows of POST /v1/consent/batch."
+                "description": "The most rows of POST /v1/consent/batch.",
+                "x-limit": {
+                  "order": 900,
+                  "label": "Rows in one POST /v1/consent/batch",
+                  "unit": "rows",
+                  "past": "400 bad_batch"
+                }
               },
               "lookupMaxSubjects": {
                 "type": "integer",
                 "default": 1000,
-                "description": "The most subjects of POST /v1/consent/lookup."
+                "description": "The most subjects of POST /v1/consent/lookup.",
+                "x-limit": {
+                  "order": 901,
+                  "label": "Subjects in one POST /v1/consent/lookup",
+                  "unit": "subjects",
+                  "past": "400 bad_batch"
+                }
               },
               "batchBodyMaxBytes": {
                 "type": "integer",
                 "default": 2097152,
-                "description": "The largest body of POST /v1/consent/batch, after inflating."
+                "description": "The largest body of POST /v1/consent/batch, after inflating.",
+                "x-limit": {
+                  "order": 902,
+                  "label": "Body of POST /v1/consent/batch (after inflating)",
+                  "past": "413 too_large"
+                }
               },
               "importRowsPerSecond": {
                 "type": "integer",
-                "description": "The rate a consent import job (POST /api/v1/imports with kind consent) sends rows at."
+                "description": "The rate a consent import job (POST /api/v1/imports with kind consent) sends rows at.",
+                "default": 500,
+                "x-limit": {
+                  "order": 903,
+                  "label": "Rows a second of a consent import job",
+                  "unit": "rows a second",
+                  "past": "The job waits; it never drops a row"
+                }
               }
             }
           },
