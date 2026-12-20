@@ -38608,6 +38608,11 @@
                 "meaning": "POST /v1/recommend with `links` on an edge where recommendation links are not enabled (the operator has not set the link signing secret). Leave links out, or ask the operator to enable them."
               },
               {
+                "code": "reserved_event_name",
+                "status": 422,
+                "meaning": "The event name is one the platform sends itself (`item_price_dropped`, `item_back_in_stock`, `item_sold`, `new_item_from_followed_owner`, `item_matched` and its alias `saved_search_match`: the catalog triggers). A client, a server or a batch cannot send them; `fields[0].path` is `eventName`. Nothing was stored. In a batch the event gets a rejected receipt with this reason and the others go on. A seller's own stock event is `inventory_sold`, not `item_sold`."
+              },
+              {
                 "code": "unknown_seed",
                 "status": 404,
                 "meaning": "`POST /v1/lookalike/score` named a seed the org does not have. List the seeds with `GET /api/v1/lookalike/seeds`."
