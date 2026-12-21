@@ -30330,6 +30330,16 @@
             }
           },
           {
+            "name": "part",
+            "in": "query",
+            "required": false,
+            "description": "A large domain is served in parts of about 60,000 characters; `parts` says how many and `next` links the following one. Default 1; a part past the last answers 404.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
             "name": "API-Version",
             "in": "header",
             "required": false,
@@ -30379,6 +30389,9 @@
                   "domain": "shop.example.com",
                   "version": 1,
                   "scope": "ingest",
+                  "part": 1,
+                  "parts": 1,
+                  "next": "Next",
                   "aspects": [
                     {
                       "key": "checkout_v2",
@@ -40629,7 +40642,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "x-sdk-name": "audiences.listVersions",
+        "x-sdk-name": "audiences.versions",
         "x-sdk-aliases": [
           "getAudiencesByIdVersions"
         ],
@@ -40647,7 +40660,7 @@
           {
             "lang": "TypeScript",
             "label": "Node",
-            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: getAudiencesByIdVersions\nconst result = await admin.api.audiences.listVersions({ path: { id: \"<id>\" } });"
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: getAudiencesByIdVersions\nconst result = await admin.api.audiences.versions({ path: { id: \"<id>\" } });"
           }
         ]
       }
@@ -174794,7 +174807,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "x-sdk-name": "serviceAccounts.updateById",
+        "x-sdk-name": "serviceAccounts.update",
         "x-sdk-aliases": [
           "patchServiceAccountsById"
         ],
@@ -174812,7 +174825,7 @@
           {
             "lang": "TypeScript",
             "label": "Node",
-            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: patchServiceAccountsById\nconst result = await admin.api.serviceAccounts.updateById({ path: { id: \"<id>\" }, body: {\"role\":\"admin\",\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"environment\":\"dev\",\"collaborationId\":\"3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f\",\"purposes\":[\"personalization\"],\"propertyGroupId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\"} });"
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: patchServiceAccountsById\nconst result = await admin.api.serviceAccounts.update({ path: { id: \"<id>\" }, body: {\"role\":\"admin\",\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"environment\":\"dev\",\"collaborationId\":\"3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f\",\"purposes\":[\"personalization\"],\"propertyGroupId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\"} });"
           }
         ]
       }
@@ -386995,6 +387008,15 @@
           "scope": {
             "type": "string"
           },
+          "part": {
+            "type": "integer"
+          },
+          "parts": {
+            "type": "integer"
+          },
+          "next": {
+            "type": "string"
+          },
           "aspects": {
             "type": "array",
             "items": {
@@ -387095,6 +387117,8 @@
           "domain",
           "version",
           "scope",
+          "part",
+          "parts",
           "aspects"
         ],
         "additionalProperties": false
