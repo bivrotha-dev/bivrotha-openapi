@@ -1022,7 +1022,7 @@
             "source": "curl -s \"https://edge.bivrotha.com/v1/audiences/<id>/members/<subject>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "activation_calls",
         "x-meter-units": 1,
         "x-error-bodies": {
@@ -1257,7 +1257,7 @@
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/audiences/<id>/members:check\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subjects\":[\"account:u_1\",\"anon:anon_42\"]}'"
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "activation_calls",
         "x-meter-units": "per_100_subjects",
         "x-error-bodies": {
@@ -2113,7 +2113,7 @@
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -2329,7 +2329,7 @@
             "$ref": "#/components/parameters/apiVersion"
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -3695,7 +3695,7 @@
             "resolver"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "x-sdk-name": "connectors.panel",
         "x-sdk-aliases": [
@@ -8127,7 +8127,7 @@
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/destinations/<id>/aggregate\" \\\n  -H \"Authorization: Bearer $BV_CONTROL_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"id\":\"audience_sources:aud_1:2026-W51\",\"name\":\"audience_sources\",\"attributes\":{\"audience\":\"aud_1\",\"members\":1240}}'"
           }
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none"
       }
     },
@@ -8578,7 +8578,7 @@
           "scope": "none"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -8748,7 +8748,7 @@
           "scope": "none"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -12500,7 +12500,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -12898,7 +12898,7 @@
           "counter": "retract"
         },
         "x-sdk-name": "events.retractMany",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none",
         "x-error-codes": {
           "400": [
@@ -13114,7 +13114,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -14958,7 +14958,7 @@
             "store_unavailable"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none"
       }
     },
@@ -15465,7 +15465,7 @@
             "store_unavailable"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none"
       }
     },
@@ -18341,7 +18341,7 @@
             "store_unavailable"
           ]
         },
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "none"
       }
     },
@@ -19252,7 +19252,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "identity.relations.put",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -19446,7 +19446,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "identity.relations.delete",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -24324,7 +24324,7 @@
         "x-sdk-aliases": [
           "getProfileContext"
         ],
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter": "activation_calls",
         "x-meter-units": 1,
         "x-codeSamples": [
@@ -24778,7 +24778,7 @@
         },
         "x-meter": "accepted_events",
         "x-sdk-name": "profiles.setRiskFlag",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-meter-units": "per_event",
         "x-codeSamples": [
           {
@@ -25590,10 +25590,10 @@
             "$ref": "#/components/responses/Error"
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "$ref": "#/components/responses/Error"
           },
           "404": {
-            "$ref": "#/components/responses/NotFound"
+            "$ref": "#/components/responses/Error"
           },
           "429": {
             "$ref": "#/components/responses/Error",
@@ -27148,7 +27148,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.relations.put",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -27316,7 +27316,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.listStandingQueries",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "description": "List the subject's saved searches (standing queries): the searches that alert them to new and back-in-stock items.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
@@ -27501,7 +27501,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.getStandingQuery",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "description": "One standing query of the subject.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `not_found`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
@@ -27686,7 +27686,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.putStandingQuery",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "requestBody": {
           "required": true,
           "content": {
@@ -27876,7 +27876,7 @@
         },
         "x-meter": "none",
         "x-sdk-name": "profiles.deleteStandingQuery",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "description": "Remove a standing query and the matches it had not yet sent.\n\nSide effects: Changes data of the property; the summary says what.\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `not_found`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
@@ -30146,7 +30146,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -30301,7 +30301,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -30449,7 +30449,7 @@
           "counter": "live"
         },
         "x-meter": "none",
-        "x-since": "2026-12-20",
+        "x-since": "2026-12-19",
         "x-error-codes": {
           "400": [
             "invalid_request"
@@ -40990,63 +40990,54 @@
                   "stale_receipt",
                   "unknown_kid",
                   "model_not_found",
-                  "unknown_seed",
                   "app_not_registered",
                   "app_token_invalid",
                   "app_token_required",
                   "attestation_invalid",
                   "audience_unknown",
-                  "chunk_conflict",
-                  "cursor_expired",
-                  "embed_scope",
-                  "embed_token_invalid",
                   "event_not_allowed",
-                  "fixture_limit",
-                  "fixture_not_found",
-                  "fixtures_non_production",
-                  "group_kind_mismatch",
-                  "group_mismatch",
-                  "group_required",
-                  "group_token_route",
-                  "group_tokens_disabled",
                   "handoff_scope",
                   "idempotency_in_progress",
                   "idempotency_key_reused",
-                  "identity_frozen",
-                  "import_not_running",
+                  "reserved_subject_prefix",
+                  "source_paused",
+                  "url_too_long",
+                  "visitor_token_revoked",
+                  "wait_too_many",
+                  "unknown_change",
                   "invalid_preferences",
-                  "invalid_profile_fixture",
-                  "invalid_state",
-                  "links_not_configured",
-                  "links_server_only",
-                  "not_parameterised",
                   "not_same_org",
-                  "oauth_client_missing",
+                  "invalid_state",
                   "oauth_exchange_failed",
                   "oauth_no_refresh_token",
+                  "oauth_client_missing",
                   "oauth_not_supported",
-                  "offset_gap",
-                  "proposal_decided",
                   "proposal_not_found",
+                  "proposal_decided",
                   "proposal_stale",
-                  "reserved_subject_prefix",
+                  "group_kind_mismatch",
+                  "slot_surface",
                   "server_only_scope",
                   "signature_mismatch",
                   "signature_missing",
                   "simulate_not_allowed",
-                  "slot_surface",
-                  "source_paused",
-                  "target_exists",
                   "timestamp_skew",
-                  "unknown_change",
-                  "url_too_long",
-                  "visitor_token_revoked",
-                  "wait_too_many",
+                  "unknown_seed",
+                  "group_token_route",
+                  "group_mismatch",
+                  "group_tokens_disabled",
+                  "embed_token_invalid",
+                  "embed_scope",
+                  "links_server_only",
+                  "links_not_configured",
                   "audience_not_found",
                   "parameterised_unsupported",
                   "group_not_found",
                   "group_exists",
                   "too_many_members",
+                  "import_not_running",
+                  "offset_gap",
+                  "chunk_conflict",
                   "import_not_found",
                   "past_retention",
                   "corrections_unavailable",
@@ -41056,7 +41047,16 @@
                   "identity_token_invalid",
                   "identity_mismatch",
                   "identity_token_required",
+                  "group_required",
+                  "not_parameterised",
+                  "target_exists",
+                  "identity_frozen",
                   "event_pending",
+                  "fixtures_non_production",
+                  "fixture_limit",
+                  "fixture_not_found",
+                  "invalid_profile_fixture",
+                  "cursor_expired",
                   "reserved_event_name",
                   "invalid_standing_query",
                   "standing_query_limit"
@@ -46575,7 +46575,9 @@
               "upcoming",
               "upcoming_for_you",
               "visually_similar",
-              "saved_search_matches"
+              "complements",
+              "saved_search_matches",
+              "next_best"
             ],
             "type": "string"
           },

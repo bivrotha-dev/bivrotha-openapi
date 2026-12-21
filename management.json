@@ -34943,18 +34943,24 @@
                       ],
                       "stock": 1,
                       "status": "active",
+<<<<<<< HEAD
                       "soldAt": "2026-12-17T09:30:00Z",
+=======
+>>>>>>> cx/fix8/ts-tests-b
                       "availableFrom": "2026-12-17T09:30:00Z",
                       "availableUntil": "2026-12-17T09:30:00Z",
                       "kind": "fixed",
                       "authenticity": "verified",
                       "riskScore": 0.82,
+<<<<<<< HEAD
                       "visibleTo": [
                         "Visible to"
                       ],
                       "visibleFrom": {
                         "visibleFrom": "2026-12-17T09:30:00Z"
                       },
+=======
+>>>>>>> cx/fix8/ts-tests-b
                       "owner": "Owner",
                       "locale": "en-GB",
                       "listedAt": "2026-12-17T09:30:00Z",
@@ -40645,7 +40651,11 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
+<<<<<<< HEAD
         "x-sdk-name": "audiences.versions",
+=======
+        "x-sdk-name": "audiences.listVersions",
+>>>>>>> cx/fix8/ts-tests-b
         "x-sdk-aliases": [
           "getAudiencesByIdVersions"
         ],
@@ -40663,7 +40673,11 @@
           {
             "lang": "TypeScript",
             "label": "Node",
+<<<<<<< HEAD
             "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: getAudiencesByIdVersions\nconst result = await admin.api.audiences.versions({ path: { id: \"<id>\" } });"
+=======
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: getAudiencesByIdVersions\nconst result = await admin.api.audiences.listVersions({ path: { id: \"<id>\" } });"
+>>>>>>> cx/fix8/ts-tests-b
           }
         ]
       }
@@ -84947,9 +84961,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^-?(userId|email|role|propertyId|environment|collaborationId|purposes|lastActiveAt|authMethod)(,-?(userId|email|role|propertyId|environment|collaborationId|purposes|lastActiveAt|authMethod))*$"
+              "pattern": "^-?(userId|email|role|propertyId|environment|collaborationId|purposes|propertyGroupId|includeChildOrgs|lastActiveAt|authMethod)(,-?(userId|email|role|propertyId|environment|collaborationId|purposes|propertyGroupId|includeChildOrgs|lastActiveAt|authMethod))*$"
             },
-            "description": "Comma-separated, - for descending; one of userId, email, role, propertyId, environment, collaborationId, purposes, lastActiveAt, authMethod. Default order: newest first."
+            "description": "Comma-separated, - for descending; one of userId, email, role, propertyId, environment, collaborationId, purposes, propertyGroupId, includeChildOrgs, lastActiveAt, authMethod. Default order: newest first."
           },
           {
             "name": "search",
@@ -84967,7 +84981,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "filter[<field>]=a,b keeps rows whose field is any of the values; field one of userId, email, role, propertyId, environment, collaborationId, purposes, lastActiveAt, authMethod."
+            "description": "filter[<field>]=a,b keeps rows whose field is any of the values; field one of userId, email, role, propertyId, environment, collaborationId, purposes, propertyGroupId, includeChildOrgs, lastActiveAt, authMethod."
           },
           {
             "name": "API-Version",
@@ -115753,9 +115767,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^-?(id|propertyId|flagKey|name|primaryMetric|controlVariant|status|autoRollback|createdAt|startedAt|stoppedAt|resultAt)(,-?(id|propertyId|flagKey|name|primaryMetric|controlVariant|status|autoRollback|createdAt|startedAt|stoppedAt|resultAt))*$"
+              "pattern": "^-?(id|propertyId|flagKey|name|primaryMetric|controlVariant|status|autoRollback|createdAt|startedAt|stoppedAt|resultAt|endAt|stopReason|archivedAt|archived)(,-?(id|propertyId|flagKey|name|primaryMetric|controlVariant|status|autoRollback|createdAt|startedAt|stoppedAt|resultAt|endAt|stopReason|archivedAt|archived))*$"
             },
-            "description": "Comma-separated, - for descending; one of id, propertyId, flagKey, name, primaryMetric, controlVariant, status, autoRollback, createdAt, startedAt, stoppedAt, resultAt. Default order: newest first."
+            "description": "Comma-separated, - for descending; one of id, propertyId, flagKey, name, primaryMetric, controlVariant, status, autoRollback, createdAt, startedAt, stoppedAt, resultAt, endAt, stopReason, archivedAt, archived. Default order: newest first."
           },
           {
             "name": "search",
@@ -115773,7 +115787,16 @@
             "schema": {
               "type": "string"
             },
-            "description": "filter[<field>]=a,b keeps rows whose field is any of the values; field one of id, propertyId, flagKey, name, primaryMetric, controlVariant, status, autoRollback, createdAt, startedAt, stoppedAt, resultAt."
+            "description": "filter[<field>]=a,b keeps rows whose field is any of the values; field one of id, propertyId, flagKey, name, primaryMetric, controlVariant, status, autoRollback, createdAt, startedAt, stoppedAt, resultAt, endAt, stopReason, archivedAt, archived."
+          },
+          {
+            "name": "archived",
+            "in": "query",
+            "required": false,
+            "description": "true lists the archived experiments too; without it they are left out. `filter[archived]=true` lists only them.",
+            "schema": {
+              "type": "boolean"
+            }
           },
           {
             "name": "archived",
@@ -173786,9 +173809,9 @@
             "required": false,
             "schema": {
               "type": "string",
-              "pattern": "^-?(id|name|role|propertyId|environment|collaborationId|purposes|createdAt)(,-?(id|name|role|propertyId|environment|collaborationId|purposes|createdAt))*$"
+              "pattern": "^-?(id|name|role|propertyId|environment|collaborationId|purposes|propertyGroupId|createdAt)(,-?(id|name|role|propertyId|environment|collaborationId|purposes|propertyGroupId|createdAt))*$"
             },
-            "description": "Comma-separated, - for descending; one of id, name, role, propertyId, environment, collaborationId, purposes, createdAt. Default order: newest first."
+            "description": "Comma-separated, - for descending; one of id, name, role, propertyId, environment, collaborationId, purposes, propertyGroupId, createdAt. Default order: newest first."
           },
           {
             "name": "search",
@@ -173806,7 +173829,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "filter[<field>]=a,b keeps rows whose field is any of the values; field one of id, name, role, propertyId, environment, collaborationId, purposes, createdAt."
+            "description": "filter[<field>]=a,b keeps rows whose field is any of the values; field one of id, name, role, propertyId, environment, collaborationId, purposes, propertyGroupId, createdAt."
           },
           {
             "name": "API-Version",
@@ -174810,7 +174833,7 @@
             "$ref": "#/components/responses/Unavailable"
           }
         },
-        "x-sdk-name": "serviceAccounts.update",
+        "x-sdk-name": "serviceAccounts.updateById",
         "x-sdk-aliases": [
           "patchServiceAccountsById"
         ],
@@ -174828,7 +174851,11 @@
           {
             "lang": "TypeScript",
             "label": "Node",
+<<<<<<< HEAD
             "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: patchServiceAccountsById\nconst result = await admin.api.serviceAccounts.update({ path: { id: \"<id>\" }, body: {\"role\":\"admin\",\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"environment\":\"dev\",\"collaborationId\":\"3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f\",\"purposes\":[\"personalization\"],\"propertyGroupId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\"} });"
+=======
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: patchServiceAccountsById\nconst result = await admin.api.serviceAccounts.updateById({ path: { id: \"<id>\" }, body: {\"role\":\"admin\",\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"environment\":\"dev\",\"collaborationId\":\"3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f\",\"purposes\":[\"personalization\"],\"propertyGroupId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\"} });"
+>>>>>>> cx/fix8/ts-tests-b
           }
         ]
       }
@@ -194456,7 +194483,11 @@
         "x-permission": "data.read",
         "x-plan-feature": "segments",
         "x-meter": "none",
+<<<<<<< HEAD
         "x-since": "2026-12-20",
+=======
+        "x-since": "2026-12-19",
+>>>>>>> cx/fix8/ts-tests-b
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -240743,18 +240774,24 @@
                           ],
                           "stock": 1,
                           "status": "active",
+<<<<<<< HEAD
                           "soldAt": "2026-12-17T09:30:00Z",
+=======
+>>>>>>> cx/fix8/ts-tests-b
                           "availableFrom": "2026-12-17T09:30:00Z",
                           "availableUntil": "2026-12-17T09:30:00Z",
                           "kind": "fixed",
                           "authenticity": "verified",
                           "riskScore": 0.82,
+<<<<<<< HEAD
                           "visibleTo": [
                             "Visible to"
                           ],
                           "visibleFrom": {
                             "visibleFrom": "2026-12-17T09:30:00Z"
                           },
+=======
+>>>>>>> cx/fix8/ts-tests-b
                           "owner": "Owner",
                           "locale": "en-GB",
                           "listedAt": "2026-12-17T09:30:00Z",
@@ -242198,6 +242235,13 @@
                   "id": "Id"
                 },
                 "locale": "en-GB",
+<<<<<<< HEAD
+=======
+                "entitlements": [
+                  "Entitlement"
+                ],
+                "segmentGroup": "Segment group",
+>>>>>>> cx/fix8/ts-tests-b
                 "cartItemIds": [
                   "item_8421"
                 ],
@@ -242420,18 +242464,24 @@
                       ],
                       "stock": 1,
                       "status": "active",
+<<<<<<< HEAD
                       "soldAt": "2026-12-17T09:30:00Z",
+=======
+>>>>>>> cx/fix8/ts-tests-b
                       "availableFrom": "2026-12-17T09:30:00Z",
                       "availableUntil": "2026-12-17T09:30:00Z",
                       "kind": "fixed",
                       "authenticity": "verified",
                       "riskScore": 0.82,
+<<<<<<< HEAD
                       "visibleTo": [
                         "Visible to"
                       ],
                       "visibleFrom": {
                         "visibleFrom": "2026-12-17T09:30:00Z"
                       },
+=======
+>>>>>>> cx/fix8/ts-tests-b
                       "owner": "Owner",
                       "locale": "en-GB",
                       "listedAt": "2026-12-17T09:30:00Z",
@@ -242510,6 +242560,11 @@
                         "available": true,
                         "listedAt": "2026-12-17T09:30:00Z"
                       },
+<<<<<<< HEAD
+=======
+                      "ownerStatus": "active",
+                      "ownerRating": 0.5,
+>>>>>>> cx/fix8/ts-tests-b
                       "preferences": [
                         "Preference"
                       ],
@@ -242540,6 +242595,13 @@
                       "imageUrl": "https://example.com/hooks/bivrotha"
                     }
                   ],
+<<<<<<< HEAD
+=======
+                  "reason": "spend_cap",
+                  "model": {
+                    "level": "item"
+                  },
+>>>>>>> cx/fix8/ts-tests-b
                   "bundle": {
                     "owner": "Owner",
                     "anchorCount": 42,
@@ -242658,17 +242720,29 @@
           {
             "lang": "Shell",
             "label": "curl",
+<<<<<<< HEAD
             "source": "curl -s -X POST \"$BV_API/recommend\" \\\n  -H \"Authorization: Bearer $BV_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"user_8421\",\"slot\":\"Slot\",\"catalog\":\"Catalog\",\"strategy\":\"for_you\",\"itemId\":\"item_8421\",\"segmentId\":\"item_8421\",\"candidateIds\":[\"item_8421\"],\"candidates\":[{\"id\":\"Id\",\"brand\":\"Brand\",\"size\":\"Size\",\"category\":\"apparel\",\"price\":49.9,\"currency\":\"USD\",\"score\":0.82,\"vector\":[0.5]}],\"seenIds\":[\"item_8421\"],\"context\":{},\"consent\":{\"purposes\":[\"Purpos\"]},\"filters\":{\"minItems\":1,\"priceMin\":0.5,\"priceMax\":0.5,\"priceVsReferenceMin\":0.5,\"priceVsReferenceMax\":0.5,\"currency\":\"USD\",\"displayCurrency\":\"AAA\",\"minDropPercent\":0.5,\"withinDays\":30,\"categories\":[\"apparel\"],\"brands\":[\"Brand\"],\"owners\":[\"Owner\"],\"locale\":\"en-GB\",\"attributes\":{\"plan\":\"pro\",\"country\":\"DE\"},\"excludeAttributes\":{\"excludeAttribute\":\"Exclude attributes\"},\"excludeOwners\":[\"Exclude owner\"],\"kinds\":[\"fixed\"],\"endsWithinHours\":1,\"startsWithinHours\":1,\"includeFlagged\":true,\"excludeBrands\":[\"Exclude brand\"],\"excludeCategories\":[\"apparel\"],\"createdSince\":\"2026-12-17T09:30:00Z\",\"hasImage\":true,\"conditions\":[\"new\"],\"sizes\":[\"Size\"],\"sizeSystem\":\"Size system\",\"colors\":[\"Color\"],\"materials\":[\"Material\"],\"departments\":[\"Department\"],\"genders\":[\"women\"],\"inStock\":true,\"channels\":[\"email\"],\"excludeSeen\":true,\"excludeAnchors\":true,\"excludePurchased\":true,\"excludeIds\":[\"item_8421\"],\"interactedOnly\":[\"viewed\"],\"seenWithinDays\":30,\"purchasedWithinDays\":30,\"knownOnly\":true,\"strict\":true},\"rules\":{\"pin\":[\"Pin\"],\"boost\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"bury\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"diversity\":{\"field\":\"id\",\"max\":1,\"minGap\":1},\"countOwnerInteractions\":true,\"perSubjectDailyCap\":1,\"collapse\":\"groupId\",\"explore\":{\"share\":0.5},\"fatigue\":{\"after\":1,\"withinDays\":30,\"weight\":0.8,\"exclude\":false},\"affinity\":{\"price\":0.5,\"condition\":0.5},\"statedPreference\":{\"weight\":0.82,\"perField\":true},\"networkInterests\":true,\"vectorBlend\":0.5,\"sessionBlend\":0.5,\"complements\":{\"weights\":{\"price\":0.5,\"style\":0.5,\"owner\":0.5,\"coBuy\":0.5}}},\"weights\":{\"vector\":0.5,\"vectors\":{\"vector\":0.5}},\"vector\":{\"space\":\"a\",\"values\":[49.9],\"text\":\"Your order has shipped.\"},\"personalWeight\":0.82,\"query\":\"Query\",\"simulate\":{\"interests\":{\"interest\":0.5},\"preferences\":{\"brand\":[\"Brand\"],\"size\":[\"Size\"],\"hidden_brands\":[\"Hidden brand\"],\"not_interested\":[\"Not interested\"]},\"viewed\":[\"Viewed\"],\"purchased\":[\"Purchased\"]},\"searchId\":\"item_8421\",\"offset\":1,\"limit\":50,\"purpose\":\"analytics\",\"fields\":[\"title\"],\"timeoutMs\":120,\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"actor\":{\"kind\":\"person\",\"id\":\"Id\"},\"locale\":\"en-GB\",\"cartItemIds\":[\"item_8421\"],\"surface\":\"a\",\"scope\":{\"owner\":\"Owner\"},\"preferences\":{\"preference\":{\"mode\":\"off\",\"weight\":0.5}},\"session\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"sizes\":[\"Size\"],\"priceMin\":0.5,\"priceMax\":0.5,\"currency\":\"USD\",\"avoid\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"ids\":[\"Id\"]},\"anchors\":[\"Anchor\"],\"persist\":false,\"actor\":\"Actor\",\"confidence\":0.6},\"fallbacks\":[\"trending\"],\"minItems\":120,\"topUp\":false,\"paging\":false,\"cursor\":\"eyJpZCI6MTAwfQ\",\"mix\":[{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"},{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"}],\"itemIds\":[\"item_8421\"],\"since\":\"2026-12-17T09:30:00Z\",\"savedSearchIds\":[\"item_8421\"],\"explain\":false,\"whyNot\":[\"Why not\"],\"interestContext\":\"buy\",\"wearer\":\"a\",\"similarity\":{\"weights\":{\"weight\":0.5},\"mustMatch\":[\"Must match\"],\"priceScale\":2},\"sponsored\":{\"candidates\":[{\"id\":\"Id\",\"bid\":0}],\"positions\":[1],\"minRelevance\":0.3,\"max\":1},\"links\":true}'"
+=======
+            "source": "curl -s -X POST \"$BV_API/recommend\" \\\n  -H \"Authorization: Bearer $BV_TOKEN\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"user_8421\",\"slot\":\"Slot\",\"catalog\":\"Catalog\",\"strategy\":\"for_you\",\"itemId\":\"item_8421\",\"segmentId\":\"item_8421\",\"candidateIds\":[\"item_8421\"],\"candidates\":[{\"id\":\"Id\",\"brand\":\"Brand\",\"size\":\"Size\",\"category\":\"apparel\",\"price\":49.9,\"currency\":\"USD\",\"score\":0.82,\"vector\":[0.5]}],\"seenIds\":[\"item_8421\"],\"context\":{},\"consent\":{\"purposes\":[\"Purpos\"]},\"filters\":{\"minItems\":1,\"priceMin\":0.5,\"priceMax\":0.5,\"priceVsReferenceMin\":0.5,\"priceVsReferenceMax\":0.5,\"currency\":\"USD\",\"displayCurrency\":\"AAA\",\"minDropPercent\":0.5,\"withinDays\":30,\"categories\":[\"apparel\"],\"brands\":[\"Brand\"],\"owners\":[\"Owner\"],\"locale\":\"en-GB\",\"attributes\":{\"plan\":\"pro\",\"country\":\"DE\"},\"excludeAttributes\":{\"excludeAttribute\":\"Exclude attributes\"},\"excludeOwners\":[\"Exclude owner\"],\"kinds\":[\"fixed\"],\"endsWithinHours\":1,\"startsWithinHours\":1,\"includeFlagged\":true,\"excludeBrands\":[\"Exclude brand\"],\"excludeCategories\":[\"apparel\"],\"createdSince\":\"2026-12-17T09:30:00Z\",\"hasImage\":true,\"conditions\":[\"new\"],\"sizes\":[\"Size\"],\"sizeSystem\":\"Size system\",\"colors\":[\"Color\"],\"materials\":[\"Material\"],\"departments\":[\"Department\"],\"genders\":[\"women\"],\"inStock\":true,\"channels\":[\"email\"],\"excludeSeen\":true,\"excludeAnchors\":true,\"excludePurchased\":true,\"excludeIds\":[\"item_8421\"],\"interactedOnly\":[\"viewed\"],\"seenWithinDays\":30,\"purchasedWithinDays\":30,\"knownOnly\":true,\"strict\":true},\"rules\":{\"pin\":[\"Pin\"],\"boost\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"bury\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"diversity\":{\"field\":\"id\",\"max\":1,\"minGap\":1},\"countOwnerInteractions\":true,\"perSubjectDailyCap\":1,\"collapse\":\"groupId\",\"explore\":{\"share\":0.5},\"fatigue\":{\"after\":1,\"withinDays\":30,\"weight\":0.8,\"exclude\":false},\"affinity\":{\"price\":0.5,\"condition\":0.5},\"statedPreference\":{\"weight\":0.82,\"perField\":true},\"networkInterests\":true,\"vectorBlend\":0.5,\"sessionBlend\":0.5,\"complements\":{\"weights\":{\"price\":0.5,\"style\":0.5,\"owner\":0.5,\"coBuy\":0.5}}},\"weights\":{\"vector\":0.5,\"vectors\":{\"vector\":0.5}},\"vector\":{\"space\":\"a\",\"values\":[49.9],\"text\":\"Your order has shipped.\"},\"personalWeight\":0.82,\"query\":\"Query\",\"simulate\":{\"interests\":{\"interest\":0.5},\"preferences\":{\"brand\":[\"Brand\"],\"size\":[\"Size\"],\"hidden_brands\":[\"Hidden brand\"],\"not_interested\":[\"Not interested\"]},\"viewed\":[\"Viewed\"],\"purchased\":[\"Purchased\"]},\"searchId\":\"item_8421\",\"offset\":1,\"limit\":50,\"purpose\":\"analytics\",\"fields\":[\"title\"],\"timeoutMs\":120,\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"actor\":{\"kind\":\"person\",\"id\":\"Id\"},\"locale\":\"en-GB\",\"entitlements\":[\"Entitlement\"],\"segmentGroup\":\"Segment group\",\"cartItemIds\":[\"item_8421\"],\"surface\":\"a\",\"scope\":{\"owner\":\"Owner\"},\"preferences\":{\"preference\":{\"mode\":\"off\",\"weight\":0.5}},\"session\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"sizes\":[\"Size\"],\"priceMin\":0.5,\"priceMax\":0.5,\"currency\":\"USD\",\"avoid\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"ids\":[\"Id\"]},\"anchors\":[\"Anchor\"],\"persist\":false,\"actor\":\"Actor\",\"confidence\":0.6},\"fallbacks\":[\"trending\"],\"minItems\":120,\"topUp\":false,\"paging\":false,\"cursor\":\"eyJpZCI6MTAwfQ\",\"mix\":[{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"},{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"}],\"itemIds\":[\"item_8421\"],\"since\":\"2026-12-17T09:30:00Z\",\"savedSearchIds\":[\"item_8421\"],\"explain\":false,\"whyNot\":[\"Why not\"],\"interestContext\":\"buy\",\"wearer\":\"a\",\"similarity\":{\"weights\":{\"weight\":0.5},\"mustMatch\":[\"Must match\"],\"priceScale\":2},\"sponsored\":{\"candidates\":[{\"id\":\"Id\",\"bid\":0}],\"positions\":[1],\"minRelevance\":0.3,\"max\":1},\"links\":true}'"
+>>>>>>> cx/fix8/ts-tests-b
           },
           {
             "lang": "Shell",
             "label": "CLI",
+<<<<<<< HEAD
             "source": "bivrotha api POST /recommend --data '{\"subject\":\"user_8421\",\"slot\":\"Slot\",\"catalog\":\"Catalog\",\"strategy\":\"for_you\",\"itemId\":\"item_8421\",\"segmentId\":\"item_8421\",\"candidateIds\":[\"item_8421\"],\"candidates\":[{\"id\":\"Id\",\"brand\":\"Brand\",\"size\":\"Size\",\"category\":\"apparel\",\"price\":49.9,\"currency\":\"USD\",\"score\":0.82,\"vector\":[0.5]}],\"seenIds\":[\"item_8421\"],\"context\":{},\"consent\":{\"purposes\":[\"Purpos\"]},\"filters\":{\"minItems\":1,\"priceMin\":0.5,\"priceMax\":0.5,\"priceVsReferenceMin\":0.5,\"priceVsReferenceMax\":0.5,\"currency\":\"USD\",\"displayCurrency\":\"AAA\",\"minDropPercent\":0.5,\"withinDays\":30,\"categories\":[\"apparel\"],\"brands\":[\"Brand\"],\"owners\":[\"Owner\"],\"locale\":\"en-GB\",\"attributes\":{\"plan\":\"pro\",\"country\":\"DE\"},\"excludeAttributes\":{\"excludeAttribute\":\"Exclude attributes\"},\"excludeOwners\":[\"Exclude owner\"],\"kinds\":[\"fixed\"],\"endsWithinHours\":1,\"startsWithinHours\":1,\"includeFlagged\":true,\"excludeBrands\":[\"Exclude brand\"],\"excludeCategories\":[\"apparel\"],\"createdSince\":\"2026-12-17T09:30:00Z\",\"hasImage\":true,\"conditions\":[\"new\"],\"sizes\":[\"Size\"],\"sizeSystem\":\"Size system\",\"colors\":[\"Color\"],\"materials\":[\"Material\"],\"departments\":[\"Department\"],\"genders\":[\"women\"],\"inStock\":true,\"channels\":[\"email\"],\"excludeSeen\":true,\"excludeAnchors\":true,\"excludePurchased\":true,\"excludeIds\":[\"item_8421\"],\"interactedOnly\":[\"viewed\"],\"seenWithinDays\":30,\"purchasedWithinDays\":30,\"knownOnly\":true,\"strict\":true},\"rules\":{\"pin\":[\"Pin\"],\"boost\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"bury\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"diversity\":{\"field\":\"id\",\"max\":1,\"minGap\":1},\"countOwnerInteractions\":true,\"perSubjectDailyCap\":1,\"collapse\":\"groupId\",\"explore\":{\"share\":0.5},\"fatigue\":{\"after\":1,\"withinDays\":30,\"weight\":0.8,\"exclude\":false},\"affinity\":{\"price\":0.5,\"condition\":0.5},\"statedPreference\":{\"weight\":0.82,\"perField\":true},\"networkInterests\":true,\"vectorBlend\":0.5,\"sessionBlend\":0.5,\"complements\":{\"weights\":{\"price\":0.5,\"style\":0.5,\"owner\":0.5,\"coBuy\":0.5}}},\"weights\":{\"vector\":0.5,\"vectors\":{\"vector\":0.5}},\"vector\":{\"space\":\"a\",\"values\":[49.9],\"text\":\"Your order has shipped.\"},\"personalWeight\":0.82,\"query\":\"Query\",\"simulate\":{\"interests\":{\"interest\":0.5},\"preferences\":{\"brand\":[\"Brand\"],\"size\":[\"Size\"],\"hidden_brands\":[\"Hidden brand\"],\"not_interested\":[\"Not interested\"]},\"viewed\":[\"Viewed\"],\"purchased\":[\"Purchased\"]},\"searchId\":\"item_8421\",\"offset\":1,\"limit\":50,\"purpose\":\"analytics\",\"fields\":[\"title\"],\"timeoutMs\":120,\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"actor\":{\"kind\":\"person\",\"id\":\"Id\"},\"locale\":\"en-GB\",\"cartItemIds\":[\"item_8421\"],\"surface\":\"a\",\"scope\":{\"owner\":\"Owner\"},\"preferences\":{\"preference\":{\"mode\":\"off\",\"weight\":0.5}},\"session\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"sizes\":[\"Size\"],\"priceMin\":0.5,\"priceMax\":0.5,\"currency\":\"USD\",\"avoid\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"ids\":[\"Id\"]},\"anchors\":[\"Anchor\"],\"persist\":false,\"actor\":\"Actor\",\"confidence\":0.6},\"fallbacks\":[\"trending\"],\"minItems\":120,\"topUp\":false,\"paging\":false,\"cursor\":\"eyJpZCI6MTAwfQ\",\"mix\":[{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"},{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"}],\"itemIds\":[\"item_8421\"],\"since\":\"2026-12-17T09:30:00Z\",\"savedSearchIds\":[\"item_8421\"],\"explain\":false,\"whyNot\":[\"Why not\"],\"interestContext\":\"buy\",\"wearer\":\"a\",\"similarity\":{\"weights\":{\"weight\":0.5},\"mustMatch\":[\"Must match\"],\"priceScale\":2},\"sponsored\":{\"candidates\":[{\"id\":\"Id\",\"bid\":0}],\"positions\":[1],\"minRelevance\":0.3,\"max\":1},\"links\":true}'"
+=======
+            "source": "bivrotha api POST /recommend --data '{\"subject\":\"user_8421\",\"slot\":\"Slot\",\"catalog\":\"Catalog\",\"strategy\":\"for_you\",\"itemId\":\"item_8421\",\"segmentId\":\"item_8421\",\"candidateIds\":[\"item_8421\"],\"candidates\":[{\"id\":\"Id\",\"brand\":\"Brand\",\"size\":\"Size\",\"category\":\"apparel\",\"price\":49.9,\"currency\":\"USD\",\"score\":0.82,\"vector\":[0.5]}],\"seenIds\":[\"item_8421\"],\"context\":{},\"consent\":{\"purposes\":[\"Purpos\"]},\"filters\":{\"minItems\":1,\"priceMin\":0.5,\"priceMax\":0.5,\"priceVsReferenceMin\":0.5,\"priceVsReferenceMax\":0.5,\"currency\":\"USD\",\"displayCurrency\":\"AAA\",\"minDropPercent\":0.5,\"withinDays\":30,\"categories\":[\"apparel\"],\"brands\":[\"Brand\"],\"owners\":[\"Owner\"],\"locale\":\"en-GB\",\"attributes\":{\"plan\":\"pro\",\"country\":\"DE\"},\"excludeAttributes\":{\"excludeAttribute\":\"Exclude attributes\"},\"excludeOwners\":[\"Exclude owner\"],\"kinds\":[\"fixed\"],\"endsWithinHours\":1,\"startsWithinHours\":1,\"includeFlagged\":true,\"excludeBrands\":[\"Exclude brand\"],\"excludeCategories\":[\"apparel\"],\"createdSince\":\"2026-12-17T09:30:00Z\",\"hasImage\":true,\"conditions\":[\"new\"],\"sizes\":[\"Size\"],\"sizeSystem\":\"Size system\",\"colors\":[\"Color\"],\"materials\":[\"Material\"],\"departments\":[\"Department\"],\"genders\":[\"women\"],\"inStock\":true,\"channels\":[\"email\"],\"excludeSeen\":true,\"excludeAnchors\":true,\"excludePurchased\":true,\"excludeIds\":[\"item_8421\"],\"interactedOnly\":[\"viewed\"],\"seenWithinDays\":30,\"purchasedWithinDays\":30,\"knownOnly\":true,\"strict\":true},\"rules\":{\"pin\":[\"Pin\"],\"boost\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"bury\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"diversity\":{\"field\":\"id\",\"max\":1,\"minGap\":1},\"countOwnerInteractions\":true,\"perSubjectDailyCap\":1,\"collapse\":\"groupId\",\"explore\":{\"share\":0.5},\"fatigue\":{\"after\":1,\"withinDays\":30,\"weight\":0.8,\"exclude\":false},\"affinity\":{\"price\":0.5,\"condition\":0.5},\"statedPreference\":{\"weight\":0.82,\"perField\":true},\"networkInterests\":true,\"vectorBlend\":0.5,\"sessionBlend\":0.5,\"complements\":{\"weights\":{\"price\":0.5,\"style\":0.5,\"owner\":0.5,\"coBuy\":0.5}}},\"weights\":{\"vector\":0.5,\"vectors\":{\"vector\":0.5}},\"vector\":{\"space\":\"a\",\"values\":[49.9],\"text\":\"Your order has shipped.\"},\"personalWeight\":0.82,\"query\":\"Query\",\"simulate\":{\"interests\":{\"interest\":0.5},\"preferences\":{\"brand\":[\"Brand\"],\"size\":[\"Size\"],\"hidden_brands\":[\"Hidden brand\"],\"not_interested\":[\"Not interested\"]},\"viewed\":[\"Viewed\"],\"purchased\":[\"Purchased\"]},\"searchId\":\"item_8421\",\"offset\":1,\"limit\":50,\"purpose\":\"analytics\",\"fields\":[\"title\"],\"timeoutMs\":120,\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"actor\":{\"kind\":\"person\",\"id\":\"Id\"},\"locale\":\"en-GB\",\"entitlements\":[\"Entitlement\"],\"segmentGroup\":\"Segment group\",\"cartItemIds\":[\"item_8421\"],\"surface\":\"a\",\"scope\":{\"owner\":\"Owner\"},\"preferences\":{\"preference\":{\"mode\":\"off\",\"weight\":0.5}},\"session\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"sizes\":[\"Size\"],\"priceMin\":0.5,\"priceMax\":0.5,\"currency\":\"USD\",\"avoid\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"ids\":[\"Id\"]},\"anchors\":[\"Anchor\"],\"persist\":false,\"actor\":\"Actor\",\"confidence\":0.6},\"fallbacks\":[\"trending\"],\"minItems\":120,\"topUp\":false,\"paging\":false,\"cursor\":\"eyJpZCI6MTAwfQ\",\"mix\":[{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"},{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"}],\"itemIds\":[\"item_8421\"],\"since\":\"2026-12-17T09:30:00Z\",\"savedSearchIds\":[\"item_8421\"],\"explain\":false,\"whyNot\":[\"Why not\"],\"interestContext\":\"buy\",\"wearer\":\"a\",\"similarity\":{\"weights\":{\"weight\":0.5},\"mustMatch\":[\"Must match\"],\"priceScale\":2},\"sponsored\":{\"candidates\":[{\"id\":\"Id\",\"bid\":0}],\"positions\":[1],\"minRelevance\":0.3,\"max\":1},\"links\":true}'"
+>>>>>>> cx/fix8/ts-tests-b
           },
           {
             "lang": "TypeScript",
             "label": "Node",
+<<<<<<< HEAD
             "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: postRecommend\nconst result = await admin.api.recommend.create({ body: {\"subject\":\"user_8421\",\"slot\":\"Slot\",\"catalog\":\"Catalog\",\"strategy\":\"for_you\",\"itemId\":\"item_8421\",\"segmentId\":\"item_8421\",\"candidateIds\":[\"item_8421\"],\"candidates\":[{\"id\":\"Id\",\"brand\":\"Brand\",\"size\":\"Size\",\"category\":\"apparel\",\"price\":49.9,\"currency\":\"USD\",\"score\":0.82,\"vector\":[0.5]}],\"seenIds\":[\"item_8421\"],\"context\":{},\"consent\":{\"purposes\":[\"Purpos\"]},\"filters\":{\"minItems\":1,\"priceMin\":0.5,\"priceMax\":0.5,\"priceVsReferenceMin\":0.5,\"priceVsReferenceMax\":0.5,\"currency\":\"USD\",\"displayCurrency\":\"AAA\",\"minDropPercent\":0.5,\"withinDays\":30,\"categories\":[\"apparel\"],\"brands\":[\"Brand\"],\"owners\":[\"Owner\"],\"locale\":\"en-GB\",\"attributes\":{\"plan\":\"pro\",\"country\":\"DE\"},\"excludeAttributes\":{\"excludeAttribute\":\"Exclude attributes\"},\"excludeOwners\":[\"Exclude owner\"],\"kinds\":[\"fixed\"],\"endsWithinHours\":1,\"startsWithinHours\":1,\"includeFlagged\":true,\"excludeBrands\":[\"Exclude brand\"],\"excludeCategories\":[\"apparel\"],\"createdSince\":\"2026-12-17T09:30:00Z\",\"hasImage\":true,\"conditions\":[\"new\"],\"sizes\":[\"Size\"],\"sizeSystem\":\"Size system\",\"colors\":[\"Color\"],\"materials\":[\"Material\"],\"departments\":[\"Department\"],\"genders\":[\"women\"],\"inStock\":true,\"channels\":[\"email\"],\"excludeSeen\":true,\"excludeAnchors\":true,\"excludePurchased\":true,\"excludeIds\":[\"item_8421\"],\"interactedOnly\":[\"viewed\"],\"seenWithinDays\":30,\"purchasedWithinDays\":30,\"knownOnly\":true,\"strict\":true},\"rules\":{\"pin\":[\"Pin\"],\"boost\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"bury\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"diversity\":{\"field\":\"id\",\"max\":1,\"minGap\":1},\"countOwnerInteractions\":true,\"perSubjectDailyCap\":1,\"collapse\":\"groupId\",\"explore\":{\"share\":0.5},\"fatigue\":{\"after\":1,\"withinDays\":30,\"weight\":0.8,\"exclude\":false},\"affinity\":{\"price\":0.5,\"condition\":0.5},\"statedPreference\":{\"weight\":0.82,\"perField\":true},\"networkInterests\":true,\"vectorBlend\":0.5,\"sessionBlend\":0.5,\"complements\":{\"weights\":{\"price\":0.5,\"style\":0.5,\"owner\":0.5,\"coBuy\":0.5}}},\"weights\":{\"vector\":0.5,\"vectors\":{\"vector\":0.5}},\"vector\":{\"space\":\"a\",\"values\":[49.9],\"text\":\"Your order has shipped.\"},\"personalWeight\":0.82,\"query\":\"Query\",\"simulate\":{\"interests\":{\"interest\":0.5},\"preferences\":{\"brand\":[\"Brand\"],\"size\":[\"Size\"],\"hidden_brands\":[\"Hidden brand\"],\"not_interested\":[\"Not interested\"]},\"viewed\":[\"Viewed\"],\"purchased\":[\"Purchased\"]},\"searchId\":\"item_8421\",\"offset\":1,\"limit\":50,\"purpose\":\"analytics\",\"fields\":[\"title\"],\"timeoutMs\":120,\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"actor\":{\"kind\":\"person\",\"id\":\"Id\"},\"locale\":\"en-GB\",\"cartItemIds\":[\"item_8421\"],\"surface\":\"a\",\"scope\":{\"owner\":\"Owner\"},\"preferences\":{\"preference\":{\"mode\":\"off\",\"weight\":0.5}},\"session\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"sizes\":[\"Size\"],\"priceMin\":0.5,\"priceMax\":0.5,\"currency\":\"USD\",\"avoid\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"ids\":[\"Id\"]},\"anchors\":[\"Anchor\"],\"persist\":false,\"actor\":\"Actor\",\"confidence\":0.6},\"fallbacks\":[\"trending\"],\"minItems\":120,\"topUp\":false,\"paging\":false,\"cursor\":\"eyJpZCI6MTAwfQ\",\"mix\":[{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"},{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"}],\"itemIds\":[\"item_8421\"],\"since\":\"2026-12-17T09:30:00Z\",\"savedSearchIds\":[\"item_8421\"],\"explain\":false,\"whyNot\":[\"Why not\"],\"interestContext\":\"buy\",\"wearer\":\"a\",\"similarity\":{\"weights\":{\"weight\":0.5},\"mustMatch\":[\"Must match\"],\"priceScale\":2},\"sponsored\":{\"candidates\":[{\"id\":\"Id\",\"bid\":0}],\"positions\":[1],\"minRelevance\":0.3,\"max\":1},\"links\":true} });"
+=======
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: postRecommend\nconst result = await admin.api.recommend.create({ body: {\"subject\":\"user_8421\",\"slot\":\"Slot\",\"catalog\":\"Catalog\",\"strategy\":\"for_you\",\"itemId\":\"item_8421\",\"segmentId\":\"item_8421\",\"candidateIds\":[\"item_8421\"],\"candidates\":[{\"id\":\"Id\",\"brand\":\"Brand\",\"size\":\"Size\",\"category\":\"apparel\",\"price\":49.9,\"currency\":\"USD\",\"score\":0.82,\"vector\":[0.5]}],\"seenIds\":[\"item_8421\"],\"context\":{},\"consent\":{\"purposes\":[\"Purpos\"]},\"filters\":{\"minItems\":1,\"priceMin\":0.5,\"priceMax\":0.5,\"priceVsReferenceMin\":0.5,\"priceVsReferenceMax\":0.5,\"currency\":\"USD\",\"displayCurrency\":\"AAA\",\"minDropPercent\":0.5,\"withinDays\":30,\"categories\":[\"apparel\"],\"brands\":[\"Brand\"],\"owners\":[\"Owner\"],\"locale\":\"en-GB\",\"attributes\":{\"plan\":\"pro\",\"country\":\"DE\"},\"excludeAttributes\":{\"excludeAttribute\":\"Exclude attributes\"},\"excludeOwners\":[\"Exclude owner\"],\"kinds\":[\"fixed\"],\"endsWithinHours\":1,\"startsWithinHours\":1,\"includeFlagged\":true,\"excludeBrands\":[\"Exclude brand\"],\"excludeCategories\":[\"apparel\"],\"createdSince\":\"2026-12-17T09:30:00Z\",\"hasImage\":true,\"conditions\":[\"new\"],\"sizes\":[\"Size\"],\"sizeSystem\":\"Size system\",\"colors\":[\"Color\"],\"materials\":[\"Material\"],\"departments\":[\"Department\"],\"genders\":[\"women\"],\"inStock\":true,\"channels\":[\"email\"],\"excludeSeen\":true,\"excludeAnchors\":true,\"excludePurchased\":true,\"excludeIds\":[\"item_8421\"],\"interactedOnly\":[\"viewed\"],\"seenWithinDays\":30,\"purchasedWithinDays\":30,\"knownOnly\":true,\"strict\":true},\"rules\":{\"pin\":[\"Pin\"],\"boost\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"bury\":[{\"field\":\"id\",\"op\":\"eq\",\"values\":[\"Value\"],\"range\":{\"gte\":0.5,\"gt\":0.5,\"lte\":0.5,\"lt\":0.5},\"decay\":\"1h\",\"currency\":\"USD\",\"value\":\"Value\",\"preference\":\"Preference\",\"weight\":0.82}],\"diversity\":{\"field\":\"id\",\"max\":1,\"minGap\":1},\"countOwnerInteractions\":true,\"perSubjectDailyCap\":1,\"collapse\":\"groupId\",\"explore\":{\"share\":0.5},\"fatigue\":{\"after\":1,\"withinDays\":30,\"weight\":0.8,\"exclude\":false},\"affinity\":{\"price\":0.5,\"condition\":0.5},\"statedPreference\":{\"weight\":0.82,\"perField\":true},\"networkInterests\":true,\"vectorBlend\":0.5,\"sessionBlend\":0.5,\"complements\":{\"weights\":{\"price\":0.5,\"style\":0.5,\"owner\":0.5,\"coBuy\":0.5}}},\"weights\":{\"vector\":0.5,\"vectors\":{\"vector\":0.5}},\"vector\":{\"space\":\"a\",\"values\":[49.9],\"text\":\"Your order has shipped.\"},\"personalWeight\":0.82,\"query\":\"Query\",\"simulate\":{\"interests\":{\"interest\":0.5},\"preferences\":{\"brand\":[\"Brand\"],\"size\":[\"Size\"],\"hidden_brands\":[\"Hidden brand\"],\"not_interested\":[\"Not interested\"]},\"viewed\":[\"Viewed\"],\"purchased\":[\"Purchased\"]},\"searchId\":\"item_8421\",\"offset\":1,\"limit\":50,\"purpose\":\"analytics\",\"fields\":[\"title\"],\"timeoutMs\":120,\"propertyId\":\"8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37\",\"actor\":{\"kind\":\"person\",\"id\":\"Id\"},\"locale\":\"en-GB\",\"entitlements\":[\"Entitlement\"],\"segmentGroup\":\"Segment group\",\"cartItemIds\":[\"item_8421\"],\"surface\":\"a\",\"scope\":{\"owner\":\"Owner\"},\"preferences\":{\"preference\":{\"mode\":\"off\",\"weight\":0.5}},\"session\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"sizes\":[\"Size\"],\"priceMin\":0.5,\"priceMax\":0.5,\"currency\":\"USD\",\"avoid\":{\"brands\":[\"Brand\"],\"categories\":[\"apparel\"],\"ids\":[\"Id\"]},\"anchors\":[\"Anchor\"],\"persist\":false,\"actor\":\"Actor\",\"confidence\":0.6},\"fallbacks\":[\"trending\"],\"minItems\":120,\"topUp\":false,\"paging\":false,\"cursor\":\"eyJpZCI6MTAwfQ\",\"mix\":[{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"},{\"strategy\":\"for_you\",\"share\":0.82,\"itemId\":\"item_8421\",\"itemIds\":[\"item_8421\"],\"segmentId\":\"item_8421\"}],\"itemIds\":[\"item_8421\"],\"since\":\"2026-12-17T09:30:00Z\",\"savedSearchIds\":[\"item_8421\"],\"explain\":false,\"whyNot\":[\"Why not\"],\"interestContext\":\"buy\",\"wearer\":\"a\",\"similarity\":{\"weights\":{\"weight\":0.5},\"mustMatch\":[\"Must match\"],\"priceScale\":2},\"sponsored\":{\"candidates\":[{\"id\":\"Id\",\"bid\":0}],\"positions\":[1],\"minRelevance\":0.3,\"max\":1},\"links\":true} });"
+>>>>>>> cx/fix8/ts-tests-b
           }
         ]
       }
@@ -363638,7 +363712,11 @@
               {
                 "code": "region_not_live",
                 "status": 409,
+<<<<<<< HEAD
                 "meaning": "The target region has no running cell yet. The body lists `liveRegions`; `GET /status` shows `regions[].live`."
+=======
+                "meaning": "The target region has no running cell. The body lists `liveRegions`; `GET /status` shows `regions[].live`."
+>>>>>>> cx/fix8/ts-tests-b
               },
               {
                 "code": "wrong_region",
@@ -391707,12 +391785,15 @@
                     "ended"
                   ]
                 },
+<<<<<<< HEAD
                 "soldAt": {
                   "description": "When the item sold; only with status sold. Defaults to the time the status became sold and is kept while it stays sold.",
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                 },
+=======
+>>>>>>> cx/fix8/ts-tests-b
                 "availableFrom": {
                   "description": "The item is recommended from this instant on; before it, recommend skips it (a drop). null removes the start. Must be before availableUntil.",
                   "anyOf": [
@@ -391765,6 +391846,7 @@
                   "minimum": 0,
                   "maximum": 1
                 },
+<<<<<<< HEAD
                 "visibleTo": {
                   "description": "Audience ids the item is shown to: only members of at least one of them (stored audience membership, or entitlements sent by a server caller) are recommended it. At most 20. Unknown ids are a 422 unknown_audience.",
                   "maxItems": 20,
@@ -391789,6 +391871,8 @@
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                   }
                 },
+=======
+>>>>>>> cx/fix8/ts-tests-b
                 "owner": {
                   "type": "string",
                   "maxLength": 256
@@ -577722,10 +577806,13 @@
       },
       "PutJourneysSettingsRequest": {
         "type": "object",
+<<<<<<< HEAD
         "required": [
           "orgId",
           "frequencyCap"
         ],
+=======
+>>>>>>> cx/fix8/ts-tests-b
         "properties": {
           "orgId": {
             "type": "string",
@@ -651036,12 +651123,15 @@
                               "ended"
                             ]
                           },
+<<<<<<< HEAD
                           "soldAt": {
                             "description": "When the item sold; only with status sold. Defaults to the time the status became sold and is kept while it stays sold.",
                             "type": "string",
                             "format": "date-time",
                             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                           },
+=======
+>>>>>>> cx/fix8/ts-tests-b
                           "availableFrom": {
                             "description": "The item is recommended from this instant on; before it, recommend skips it (a drop). null removes the start. Must be before availableUntil.",
                             "anyOf": [
@@ -651094,6 +651184,7 @@
                             "minimum": 0,
                             "maximum": 1
                           },
+<<<<<<< HEAD
                           "visibleTo": {
                             "description": "Audience ids the item is shown to: only members of at least one of them (stored audience membership, or entitlements sent by a server caller) are recommended it. At most 20. Unknown ids are a 422 unknown_audience.",
                             "maxItems": 20,
@@ -651118,6 +651209,8 @@
                               "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                             }
                           },
+=======
+>>>>>>> cx/fix8/ts-tests-b
                           "owner": {
                             "type": "string",
                             "maxLength": 256
@@ -653584,6 +653677,24 @@
             "description": "Words `reason.text` in this language (a BCP 47 tag; shipped: en, es, fr, de, it, pt, nl, ja; other tags fall back to their language, then en), from the same templates as explain=display, with the org's own texts on top (PUT /explain-templates). Without it the default English texts are returned.",
             "x-since": "2026-12-19"
           },
+<<<<<<< HEAD
+=======
+          "entitlements": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "description": "Server credentials only (403 server_only otherwise): audience ids the person is known to belong to, for example from your own entitlement system. They count as membership for an item's visibleTo and visibleFrom, in addition to the audiences the person is in."
+          },
+          "segmentGroup": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "The group of an audience that is evaluated per group (`parameter: group`); needs segmentId. Required for such an audience (422 `group_required`), refused for an ordinary one (400 `not_parameterised`)."
+          },
+>>>>>>> cx/fix8/ts-tests-b
           "cartItemIds": {
             "type": "array",
             "maxItems": 100,
@@ -654501,12 +654612,15 @@
                     "ended"
                   ]
                 },
+<<<<<<< HEAD
                 "soldAt": {
                   "description": "When the item sold; only with status sold. Defaults to the time the status became sold and is kept while it stays sold.",
                   "type": "string",
                   "format": "date-time",
                   "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                 },
+=======
+>>>>>>> cx/fix8/ts-tests-b
                 "availableFrom": {
                   "description": "The item is recommended from this instant on; before it, recommend skips it (a drop). null removes the start. Must be before availableUntil.",
                   "anyOf": [
@@ -654559,6 +654673,7 @@
                   "minimum": 0,
                   "maximum": 1
                 },
+<<<<<<< HEAD
                 "visibleTo": {
                   "description": "Audience ids the item is shown to: only members of at least one of them (stored audience membership, or entitlements sent by a server caller) are recommended it. At most 20. Unknown ids are a 422 unknown_audience.",
                   "maxItems": 20,
@@ -654583,6 +654698,8 @@
                     "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
                   }
                 },
+=======
+>>>>>>> cx/fix8/ts-tests-b
                 "owner": {
                   "type": "string",
                   "maxLength": 256
@@ -654970,6 +655087,24 @@
                     }
                   }
                 },
+<<<<<<< HEAD
+=======
+                "ownerStatus": {
+                  "type": "string",
+                  "enum": [
+                    "active",
+                    "paused",
+                    "suspended"
+                  ],
+                  "description": "The status of the item's owner record when the owner has one; an item of a paused or suspended owner is never returned."
+                },
+                "ownerRating": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 5,
+                  "description": "The owner's rating from the owner record, 0 to 5."
+                },
+>>>>>>> cx/fix8/ts-tests-b
                 "preferences": {
                   "type": "array",
                   "items": {
@@ -655093,6 +655228,33 @@
               "additionalProperties": false
             }
           },
+<<<<<<< HEAD
+=======
+          "reason": {
+            "type": "string",
+            "enum": [
+              "spend_cap"
+            ],
+            "description": "Present, with `personalized` false, when the organization's spend cap is reached and its `onCap` is `non_personal`: the call read no profile and answers the empty or non-personal shape. Absent otherwise."
+          },
+          "model": {
+            "type": "object",
+            "required": [
+              "level"
+            ],
+            "description": "With strategy lookalike: which level answered.",
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "item",
+                  "attributes"
+                ],
+                "description": "item: the first item is one the similar visitors bought. attributes: no item matched, so the items are ranked by the attributes they bought (reason.code lookalike_attributes)."
+              }
+            }
+          },
+>>>>>>> cx/fix8/ts-tests-b
           "bundle": {
             "type": "object",
             "description": "bundle_with: the owner the answer was built from and how full the bundle is.",
