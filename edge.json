@@ -17466,8 +17466,7 @@
                   "$ref": "#/components/schemas/GroupSubjectsResult"
                 },
                 "example": {
-                  "groupId": "store-1",
-                  "subjects": [
+                  "results": [
                     {
                       "groupId": "store-1",
                       "subjectId": "user-42",
@@ -43625,6 +43624,14 @@
           "subjectId": {
             "type": "string"
           },
+          "subject": {
+            "type": "string",
+            "description": "The subject as asked for (the same as subjectId)."
+          },
+          "purpose": {
+            "type": "string",
+            "description": "The purpose the relationship was read for."
+          },
           "known": {
             "type": "boolean",
             "description": "false when the subject has no events at the group"
@@ -43714,16 +43721,13 @@
       "GroupSubjectsResult": {
         "type": "object",
         "required": [
-          "groupId",
-          "subjects"
+          "results"
         ],
         "properties": {
-          "groupId": {
-            "type": "string"
-          },
-          "subjects": {
+          "results": {
             "type": "array",
             "maxItems": 100,
+            "description": "One document per subject, in request order. A subject that failed answers {subject, error, message} in its place.",
             "items": {
               "$ref": "#/components/schemas/GroupSubject"
             }
