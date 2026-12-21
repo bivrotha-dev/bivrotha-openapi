@@ -211089,6 +211089,25 @@
                   "subject": "user_8421",
                   "known": true,
                   "profileId": "item_8421",
+                  "kind": "person",
+                  "scope": "merged",
+                  "interestContext": "sell",
+                  "maturity": {
+                    "level": "cold",
+                    "events": 42,
+                    "days": 30,
+                    "basis": [
+                      "network"
+                    ]
+                  },
+                  "sizes": {
+                    "size": {
+                      "value": null,
+                      "source": "observed",
+                      "count": 1,
+                      "of": 1
+                    }
+                  },
                   "purpose": "analytics",
                   "access": {
                     "allowed": true,
@@ -211350,15 +211369,6 @@
                       "reasonKind": "standard"
                     }
                   },
-                  "maturity": {
-                    "level": "cold",
-                    "events": 42,
-                    "days": 30,
-                    "basis": [
-                      "network"
-                    ]
-                  },
-                  "scope": "merged",
                   "property": "8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37",
                   "behavior": {
                     "intent": "browse",
@@ -211379,8 +211389,6 @@
                       "message": "Your order has shipped."
                     }
                   ],
-                  "kind": "person",
-                  "interestContext": "sell",
                   "suppressedInterests": [
                     {
                       "node": "fashion",
@@ -212105,6 +212113,25 @@
                       "subject": "user_8421",
                       "known": true,
                       "profileId": "item_8421",
+                      "kind": "person",
+                      "scope": "merged",
+                      "interestContext": "sell",
+                      "maturity": {
+                        "level": "cold",
+                        "events": 42,
+                        "days": 30,
+                        "basis": [
+                          "network"
+                        ]
+                      },
+                      "sizes": {
+                        "size": {
+                          "value": null,
+                          "source": "observed",
+                          "count": 1,
+                          "of": 1
+                        }
+                      },
                       "purpose": "analytics",
                       "access": {
                         "allowed": true,
@@ -212690,6 +212717,25 @@
                       "subject": "user_8421",
                       "known": true,
                       "profileId": "3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f",
+                      "kind": "person",
+                      "scope": "merged",
+                      "interestContext": "sell",
+                      "maturity": {
+                        "level": "cold",
+                        "events": 42,
+                        "days": 30,
+                        "basis": [
+                          "network"
+                        ]
+                      },
+                      "sizes": {
+                        "size": {
+                          "value": null,
+                          "source": "observed",
+                          "count": 1,
+                          "of": 1
+                        }
+                      },
                       "purpose": "analytics",
                       "access": {
                         "allowed": true,
@@ -212866,7 +212912,6 @@
                         "identities": 1,
                         "groups": 1
                       },
-                      "scope": "merged",
                       "property": "8d1f4a62-7b3e-4c95-a0d8-5e2b9c6f1a37",
                       "behavior": {
                         "intent": "browse",
@@ -669430,6 +669475,103 @@
               "null"
             ]
           },
+          "kind": {
+            "description": "server credentials only: `external` for a profile that stands for an outside party, `person` otherwise `external` for a person known only by an id of another system (an `ext:` subject): kept for analytics, measurement and security, never shared, left out of lookalikes, recommendations and predictions. Otherwise `person`. Absent on a browser profile.",
+            "type": "string",
+            "enum": [
+              "person",
+              "external"
+            ]
+          },
+          "scope": {
+            "description": "which view this document is: merged, or the credential's property only (`scope=property`) Which view this document is: merged, or one property only (scope=property).",
+            "type": "string",
+            "enum": [
+              "merged",
+              "property"
+            ]
+          },
+          "interestContext": {
+            "description": "present when the read asked for an interest context other than buy Present when the read asked for an interest context other than buy.",
+            "type": "string",
+            "enum": [
+              "sell",
+              "source",
+              "all"
+            ]
+          },
+          "maturity": {
+            "description": "how much first-party evidence is behind the document; a denied purpose returns level cold with no events How much this org has seen of the person. Always present. warming from 5 events, established from 30 events on at least 3 days (GET /limits: profileMaturity).",
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "string",
+                "enum": [
+                  "cold",
+                  "warming",
+                  "established"
+                ]
+              },
+              "events": {
+                "type": "integer",
+                "description": "this tenant's own events for the person in the last 366 days This org's own events for the person."
+              },
+              "days": {
+                "type": "integer",
+                "description": "distinct UTC days with at least one of those events Distinct days among them."
+              },
+              "basis": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "network",
+                    "context",
+                    "first_party"
+                  ]
+                },
+                "description": "What the profile can lean on, strongest last."
+              }
+            },
+            "required": [
+              "level",
+              "events",
+              "days",
+              "basis"
+            ],
+            "additionalProperties": false
+          },
+          "sizes": {
+            "description": "present with section `traits`: per size aspect (`footwear.size_us`, ...) the value and where it comes from",
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {},
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "observed",
+                    "stated"
+                  ]
+                },
+                "count": {
+                  "type": "integer"
+                },
+                "of": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "value",
+                "source"
+              ],
+              "additionalProperties": false
+            }
+          },
           "purpose": {
             "type": "string"
           },
@@ -670748,54 +670890,6 @@
               }
             }
           },
-          "maturity": {
-            "type": "object",
-            "required": [
-              "level",
-              "events",
-              "days",
-              "basis"
-            ],
-            "description": "How much this org has seen of the person. Always present. warming from 5 events, established from 30 events on at least 3 days (GET /limits: profileMaturity).",
-            "properties": {
-              "level": {
-                "type": "string",
-                "enum": [
-                  "cold",
-                  "warming",
-                  "established"
-                ]
-              },
-              "events": {
-                "type": "integer",
-                "description": "This org's own events for the person."
-              },
-              "days": {
-                "type": "integer",
-                "description": "Distinct days among them."
-              },
-              "basis": {
-                "type": "array",
-                "items": {
-                  "type": "string",
-                  "enum": [
-                    "network",
-                    "context",
-                    "first_party"
-                  ]
-                },
-                "description": "What the profile can lean on, strongest last."
-              }
-            }
-          },
-          "scope": {
-            "type": "string",
-            "enum": [
-              "merged",
-              "property"
-            ],
-            "description": "Which view this document is: merged, or one property only (scope=property)."
-          },
           "property": {
             "type": "string",
             "format": "uuid",
@@ -670886,23 +670980,6 @@
                 }
               }
             }
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "person",
-              "external"
-            ],
-            "description": "`external` for a person known only by an id of another system (an `ext:` subject): kept for analytics, measurement and security, never shared, left out of lookalikes, recommendations and predictions. Otherwise `person`. Absent on a browser profile."
-          },
-          "interestContext": {
-            "type": "string",
-            "enum": [
-              "sell",
-              "source",
-              "all"
-            ],
-            "description": "Present when the read asked for an interest context other than buy."
           },
           "suppressedInterests": {
             "type": "array",
@@ -671801,6 +671878,102 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "kind": {
+                      "description": "server credentials only: `external` for a profile that stands for an outside party, `person` otherwise",
+                      "type": "string",
+                      "enum": [
+                        "person",
+                        "external"
+                      ]
+                    },
+                    "scope": {
+                      "description": "which view this document is: merged, or the credential's property only (`scope=property`)",
+                      "type": "string",
+                      "enum": [
+                        "merged",
+                        "property"
+                      ]
+                    },
+                    "interestContext": {
+                      "description": "present when the read asked for an interest context other than buy",
+                      "type": "string",
+                      "enum": [
+                        "sell",
+                        "source",
+                        "all"
+                      ]
+                    },
+                    "maturity": {
+                      "description": "how much first-party evidence is behind the document; a denied purpose returns level cold with no events",
+                      "type": "object",
+                      "properties": {
+                        "level": {
+                          "type": "string",
+                          "enum": [
+                            "cold",
+                            "warming",
+                            "established"
+                          ]
+                        },
+                        "events": {
+                          "type": "integer",
+                          "description": "this tenant's own events for the person in the last 366 days"
+                        },
+                        "days": {
+                          "type": "integer",
+                          "description": "distinct UTC days with at least one of those events"
+                        },
+                        "basis": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "network",
+                              "context",
+                              "first_party"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "level",
+                        "events",
+                        "days",
+                        "basis"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "sizes": {
+                      "description": "present with section `traits`: per size aspect (`footwear.size_us`, ...) the value and where it comes from",
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string"
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "value": {},
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "observed",
+                              "stated"
+                            ]
+                          },
+                          "count": {
+                            "type": "integer"
+                          },
+                          "of": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "value",
+                          "source"
+                        ],
+                        "additionalProperties": false
+                      }
                     },
                     "purpose": {
                       "type": "string"
@@ -673008,6 +673181,102 @@
                   "format": "uuid",
                   "description": "Erased profiles only."
                 },
+                "kind": {
+                  "description": "server credentials only: `external` for a profile that stands for an outside party, `person` otherwise",
+                  "type": "string",
+                  "enum": [
+                    "person",
+                    "external"
+                  ]
+                },
+                "scope": {
+                  "description": "which view this document is: merged, or the credential's property only (`scope=property`) Which view this document is: merged, or one property only (scope=property).",
+                  "type": "string",
+                  "enum": [
+                    "merged",
+                    "property"
+                  ]
+                },
+                "interestContext": {
+                  "description": "present when the read asked for an interest context other than buy",
+                  "type": "string",
+                  "enum": [
+                    "sell",
+                    "source",
+                    "all"
+                  ]
+                },
+                "maturity": {
+                  "description": "how much first-party evidence is behind the document; a denied purpose returns level cold with no events",
+                  "type": "object",
+                  "properties": {
+                    "level": {
+                      "type": "string",
+                      "enum": [
+                        "cold",
+                        "warming",
+                        "established"
+                      ]
+                    },
+                    "events": {
+                      "type": "integer",
+                      "description": "this tenant's own events for the person in the last 366 days"
+                    },
+                    "days": {
+                      "type": "integer",
+                      "description": "distinct UTC days with at least one of those events"
+                    },
+                    "basis": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "network",
+                          "context",
+                          "first_party"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "level",
+                    "events",
+                    "days",
+                    "basis"
+                  ],
+                  "additionalProperties": false
+                },
+                "sizes": {
+                  "description": "present with section `traits`: per size aspect (`footwear.size_us`, ...) the value and where it comes from",
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "value": {},
+                      "source": {
+                        "type": "string",
+                        "enum": [
+                          "observed",
+                          "stated"
+                        ]
+                      },
+                      "count": {
+                        "type": "integer"
+                      },
+                      "of": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "value",
+                      "source"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
                 "purpose": {
                   "type": "string"
                 },
@@ -673927,14 +674196,6 @@
                     }
                   },
                   "additionalProperties": false
-                },
-                "scope": {
-                  "type": "string",
-                  "enum": [
-                    "merged",
-                    "property"
-                  ],
-                  "description": "Which view this document is: merged, or one property only (scope=property)."
                 },
                 "property": {
                   "type": "string",
