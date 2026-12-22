@@ -291,6 +291,9 @@
       "name": "service-accounts"
     },
     {
+      "name": "signup"
+    },
+    {
       "name": "sources"
     },
     {
@@ -265970,6 +265973,635 @@
         ]
       }
     },
+    "/signup/challenge": {
+      "get": {
+        "operationId": "getSignupChallenge",
+        "summary": "The proof of work and fill-time clock for one sign-up form (public)",
+        "description": "Answers `challenge`, `bits` and `algorithm: sha256`. Find a decimal `counter` so that sha256(`<challenge>.<counter>`) starts with `bits` zero bits, and send both as `proof` in `POST /signup`. A form is accepted no sooner than 3 seconds and no later than 30 minutes after its challenge, and a challenge solves one form once. 503 `signup_disabled` or `mail_not_configured` when the deployment cannot sign people up.\n\nSide effects: None (read only).\n\nPermission: public (no credential).\n\nPlan feature: none.\n\nErrors worth handling: `signup_disabled`, `mail_not_configured`.",
+        "tags": [
+          "signup"
+        ],
+        "x-meter": "none",
+        "x-since": "2026-12-22",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "422": [
+            "unprocessable"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ],
+          "503": [
+            "unavailable",
+            "signup_disabled",
+            "mail_not_configured"
+          ]
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "description": "The contract date (YYYY-MM-DD) the client was built against. Responses are always the current contract; the header only asserts a minimum. 400 invalid_request with rule `invalid_format:date` when malformed, `unknown_version` when later than the current contract, `version_retired` when older than the oldest kept one. An accepted pin is echoed in `API-Version-Requested`."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "X-RateLimit-Cost": {
+                "$ref": "#/components/headers/RateLimitCost"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/ApiVersion"
+              },
+              "API-Version-Requested": {
+                "$ref": "#/components/headers/ApiVersionRequested"
+              },
+              "ETag": {
+                "$ref": "#/components/headers/ETag"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSignupChallengeResponse"
+                },
+                "example": {
+                  "challenge": "Challenge",
+                  "bits": 1,
+                  "algorithm": "sha256"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "x-sdk-name": "signup.challenge",
+        "x-sdk-aliases": [
+          "getSignupChallenge"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"$BV_API/signup/challenge\""
+          },
+          {
+            "lang": "Shell",
+            "label": "CLI",
+            "source": "bivrotha api GET /signup/challenge"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "Node",
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: getSignupChallenge\nconst result = await admin.api.signup.challenge();"
+          }
+        ]
+      }
+    },
+    "/signup": {
+      "post": {
+        "operationId": "postSignup",
+        "summary": "Create an account (public; the email is verified before anything works)",
+        "description": "Sends a verification link to `email`. The answer is 202 whether the address is new, has a pending sign-up or already has an account (the last is mailed that fact instead), so it cannot probe addresses. With `inviteToken` the invitation verifies the address: no organization is made, the person joins the inviting one, and the answer is 201 with a session cookie. Needs the CSRF cookie and header like the sign-in route. Limited per client address and per email address. `SIGNUP_DISABLED` closes it (503 `signup_disabled`); `SIGNUP_ALLOWED_DOMAINS` limits the email domains (403 `signup_domain_not_allowed`).\n\nSide effects: Creates an unverified account and mails a single-use link that works for 24 hours; the organization is created when the link is used.\n\nPermission: public (no credential).\n\nPlan feature: none.\n\nErrors worth handling: `signup_proof_invalid`, `signup_domain_not_allowed`, `invitation_email_mismatch`, `invitation_not_found`, `region_not_live`, `account_exists`, `invitation_expired`, `invitation_accepted`, `invitation_revoked`, `signup_disabled`, `mail_not_configured`.",
+        "tags": [
+          "signup"
+        ],
+        "x-meter": "none",
+        "x-since": "2026-12-22",
+        "x-error-codes": {
+          "400": [
+            "invalid_request",
+            "invalid_json",
+            "invalid_idempotency_key",
+            "signup_proof_invalid"
+          ],
+          "403": [
+            "signup_domain_not_allowed",
+            "invitation_email_mismatch"
+          ],
+          "404": [
+            "not_found",
+            "invitation_not_found"
+          ],
+          "409": [
+            "conflict",
+            "idempotency_in_progress",
+            "region_not_live",
+            "account_exists",
+            "invitation_expired",
+            "invitation_accepted",
+            "invitation_revoked"
+          ],
+          "422": [
+            "unprocessable",
+            "idempotency_key_reused"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ],
+          "503": [
+            "unavailable",
+            "signup_disabled",
+            "mail_not_configured"
+          ]
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "description": "Retry-safe POST: the same key and body within 24h replays the first response."
+          },
+          {
+            "name": "API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "description": "The contract date (YYYY-MM-DD) the client was built against. Responses are always the current contract; the header only asserts a minimum. 400 invalid_request with rule `invalid_format:date` when malformed, `unknown_version` when later than the current contract, `version_retired` when older than the oldest kept one. An accepted pin is echoed in `API-Version-Requested`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostSignupRequest"
+              },
+              "example": {
+                "email": "ana@example.com",
+                "password": "Password",
+                "displayName": "Acme Retail",
+                "legalName": "Acme Retail GmbH",
+                "region": "us",
+                "termsVersion": "2026-12-17",
+                "proof": {
+                  "challenge": "Challenge",
+                  "counter": "Counter"
+                },
+                "website": "Website",
+                "inviteToken": "Invite token"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "X-RateLimit-Cost": {
+                "$ref": "#/components/headers/RateLimitCost"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/ApiVersion"
+              },
+              "API-Version-Requested": {
+                "$ref": "#/components/headers/ApiVersionRequested"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostSignupResponse"
+                },
+                "example": {
+                  "status": "verification_sent"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "x-sdk-name": "signup.create",
+        "x-sdk-aliases": [
+          "postSignup"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"$BV_API/signup\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"email\":\"ana@example.com\",\"password\":\"Password\",\"displayName\":\"Acme Retail\",\"legalName\":\"Acme Retail GmbH\",\"region\":\"us\",\"termsVersion\":\"2026-12-17\",\"proof\":{\"challenge\":\"Challenge\",\"counter\":\"Counter\"},\"website\":\"Website\",\"inviteToken\":\"Invite token\"}'"
+          },
+          {
+            "lang": "Shell",
+            "label": "CLI",
+            "source": "bivrotha api POST /signup --data '{\"email\":\"ana@example.com\",\"password\":\"Password\",\"displayName\":\"Acme Retail\",\"legalName\":\"Acme Retail GmbH\",\"region\":\"us\",\"termsVersion\":\"2026-12-17\",\"proof\":{\"challenge\":\"Challenge\",\"counter\":\"Counter\"},\"website\":\"Website\",\"inviteToken\":\"Invite token\"}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "Node",
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: postSignup\nconst result = await admin.api.signup.create({ body: {\"email\":\"ana@example.com\",\"password\":\"Password\",\"displayName\":\"Acme Retail\",\"legalName\":\"Acme Retail GmbH\",\"region\":\"us\",\"termsVersion\":\"2026-12-17\",\"proof\":{\"challenge\":\"Challenge\",\"counter\":\"Counter\"},\"website\":\"Website\",\"inviteToken\":\"Invite token\"} });"
+          }
+        ]
+      }
+    },
+    "/signup/verify": {
+      "post": {
+        "operationId": "postSignupVerify",
+        "summary": "Spend the emailed link: verify the address, create the organization, sign in (public)",
+        "description": "Side effects: Verifies the address, creates the organization with the person as its owner on the Free plan, writes the audit entries `org.create`, `user.signup` and `user.verified` and sets the session cookie.\n\nPermission: public (no credential).\n\nPlan feature: none.\n\nErrors worth handling: `verification_invalid`, `verification_expired`.",
+        "tags": [
+          "signup"
+        ],
+        "x-meter": "none",
+        "x-since": "2026-12-22",
+        "x-error-codes": {
+          "400": [
+            "invalid_request",
+            "invalid_json",
+            "invalid_idempotency_key",
+            "verification_invalid"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "409": [
+            "conflict",
+            "idempotency_in_progress"
+          ],
+          "410": [
+            "verification_expired"
+          ],
+          "422": [
+            "unprocessable",
+            "idempotency_key_reused"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ],
+          "503": [
+            "unavailable"
+          ]
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "description": "Retry-safe POST: the same key and body within 24h replays the first response."
+          },
+          {
+            "name": "API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "description": "The contract date (YYYY-MM-DD) the client was built against. Responses are always the current contract; the header only asserts a minimum. 400 invalid_request with rule `invalid_format:date` when malformed, `unknown_version` when later than the current contract, `version_retired` when older than the oldest kept one. An accepted pin is echoed in `API-Version-Requested`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostSignupVerifyRequest"
+              },
+              "example": {
+                "token": "bvpat_3f2b8c1e5d4a"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "X-RateLimit-Cost": {
+                "$ref": "#/components/headers/RateLimitCost"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/ApiVersion"
+              },
+              "API-Version-Requested": {
+                "$ref": "#/components/headers/ApiVersionRequested"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostSignupVerifyResponse"
+                },
+                "example": {
+                  "status": "verified",
+                  "next": "Next"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "x-sdk-name": "signup.verify",
+        "x-sdk-aliases": [
+          "postSignupVerify"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"$BV_API/signup/verify\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"token\":\"bvpat_3f2b8c1e5d4a\"}'"
+          },
+          {
+            "lang": "Shell",
+            "label": "CLI",
+            "source": "bivrotha api POST /signup/verify --data '{\"token\":\"bvpat_3f2b8c1e5d4a\"}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "Node",
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: postSignupVerify\nconst result = await admin.api.signup.verify({ body: {\"token\":\"bvpat_3f2b8c1e5d4a\"} });"
+          }
+        ]
+      }
+    },
+    "/signup/resend": {
+      "post": {
+        "operationId": "postSignupResend",
+        "summary": "A new verification link for an unverified sign-up (public; always 202)",
+        "description": "Side effects: Replaces the pending link and mails the new one when the address has a pending sign-up.\n\nPermission: public (no credential).\n\nPlan feature: none.\n\nErrors worth handling: `signup_disabled`, `mail_not_configured`.",
+        "tags": [
+          "signup"
+        ],
+        "x-meter": "none",
+        "x-since": "2026-12-22",
+        "x-error-codes": {
+          "400": [
+            "invalid_request",
+            "invalid_json",
+            "invalid_idempotency_key"
+          ],
+          "404": [
+            "not_found"
+          ],
+          "409": [
+            "conflict",
+            "idempotency_in_progress"
+          ],
+          "422": [
+            "unprocessable",
+            "idempotency_key_reused"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ],
+          "503": [
+            "unavailable",
+            "signup_disabled",
+            "mail_not_configured"
+          ]
+        },
+        "security": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 255
+            },
+            "description": "Retry-safe POST: the same key and body within 24h replays the first response."
+          },
+          {
+            "name": "API-Version",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "description": "The contract date (YYYY-MM-DD) the client was built against. Responses are always the current contract; the header only asserts a minimum. 400 invalid_request with rule `invalid_format:date` when malformed, `unknown_version` when later than the current contract, `version_retired` when older than the oldest kept one. An accepted pin is echoed in `API-Version-Requested`."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostSignupResendRequest"
+              },
+              "example": {
+                "email": "ana@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "OK",
+            "headers": {
+              "x-request-id": {
+                "$ref": "#/components/headers/RequestId"
+              },
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimitLimit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimitRemaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimitReset"
+              },
+              "X-RateLimit-Cost": {
+                "$ref": "#/components/headers/RateLimitCost"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/ApiVersion"
+              },
+              "API-Version-Requested": {
+                "$ref": "#/components/headers/ApiVersionRequested"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostSignupResendResponse"
+                },
+                "example": {
+                  "status": "verification_sent"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "422": {
+            "$ref": "#/components/responses/Unprocessable"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/Internal"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        },
+        "x-sdk-name": "signup.resend",
+        "x-sdk-aliases": [
+          "postSignupResend"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"$BV_API/signup/resend\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"email\":\"ana@example.com\"}'"
+          },
+          {
+            "lang": "Shell",
+            "label": "CLI",
+            "source": "bivrotha api POST /signup/resend --data '{\"email\":\"ana@example.com\"}'"
+          },
+          {
+            "lang": "TypeScript",
+            "label": "Node",
+            "source": "import { Admin } from \"@bivrotha/node/admin\";\n\nconst admin = new Admin({ token: process.env.BIVROTHA_TOKEN, orgId: process.env.BIVROTHA_ORG });\n// operationId: postSignupResend\nconst result = await admin.api.signup.resend({ body: {\"email\":\"ana@example.com\"} });"
+          }
+        ]
+      }
+    },
     "/sources/{id}/rotate": {
       "post": {
         "operationId": "postSourcesByIdRotate",
@@ -399128,6 +399760,308 @@
         }
       }
     },
+    "user.signup": {
+      "post": {
+        "operationId": "onUserSignup",
+        "summary": "A person signed up and joined the org.",
+        "description": "Sent when the audit log records `user.signup`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "user.signup"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "user.signup",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "user.signup"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "user.signup",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
+    "user.verified": {
+      "post": {
+        "operationId": "onUserVerified",
+        "summary": "A member's email address was verified.",
+        "description": "Sent when the audit log records `user.verified`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "user.verified"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "user.verified",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "user.verified"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "user.verified",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
     "vault_key.check_failed": {
       "post": {
         "operationId": "onVaultKeyCheckFailed",
@@ -402033,6 +402967,13 @@
                   "invitation_expired",
                   "invitation_not_found",
                   "invitation_revoked",
+                  "account_exists",
+                  "email_unverified",
+                  "signup_disabled",
+                  "signup_domain_not_allowed",
+                  "signup_proof_invalid",
+                  "verification_expired",
+                  "verification_invalid",
                   "journey_limit_exceeded",
                   "name_immutable",
                   "kind_immutable",
@@ -402572,6 +403513,13 @@
               "invitation_expired",
               "invitation_not_found",
               "invitation_revoked",
+              "account_exists",
+              "email_unverified",
+              "signup_disabled",
+              "signup_domain_not_allowed",
+              "signup_proof_invalid",
+              "verification_expired",
+              "verification_invalid",
               "journey_limit_exceeded",
               "name_immutable",
               "kind_immutable",
@@ -404185,6 +405133,41 @@
                 "code": "invitation_revoked",
                 "status": 409,
                 "meaning": "The invitation was revoked."
+              },
+              {
+                "code": "account_exists",
+                "status": 409,
+                "meaning": "This address already has an account; sign in instead."
+              },
+              {
+                "code": "email_unverified",
+                "status": 403,
+                "meaning": "Verify your email address first: open the link in the email we sent you."
+              },
+              {
+                "code": "signup_disabled",
+                "status": 503,
+                "meaning": "Self-serve sign-up is closed on this deployment."
+              },
+              {
+                "code": "signup_domain_not_allowed",
+                "status": 403,
+                "meaning": "Sign-up is limited to certain email domains on this deployment."
+              },
+              {
+                "code": "signup_proof_invalid",
+                "status": 400,
+                "meaning": "The sign-up form was sent too fast, twice, or after it expired; reload it and try again."
+              },
+              {
+                "code": "verification_expired",
+                "status": 410,
+                "meaning": "The verification link has expired; ask for a new one."
+              },
+              {
+                "code": "verification_invalid",
+                "status": 400,
+                "meaning": "The verification link is not valid or was already used."
               },
               {
                 "code": "journey_limit_exceeded",
@@ -638366,6 +639349,8 @@
               "sender-domains:write",
               "service-accounts:read",
               "service-accounts:write",
+              "signup:read",
+              "signup:write",
               "sources:read",
               "sources:write",
               "sso:read",
@@ -730948,6 +731933,7 @@
                   "dashboard_share_token",
                   "bound_share_token",
                   "invitation_token",
+                  "email_verification_token",
                   "visitor_token",
                   "public_key"
                 ]
@@ -731426,6 +732412,173 @@
           "readOnly",
           "token",
           "previous"
+        ],
+        "additionalProperties": false
+      },
+      "GetSignupChallengeResponse": {
+        "type": "object",
+        "properties": {
+          "challenge": {
+            "type": "string"
+          },
+          "bits": {
+            "type": "integer"
+          },
+          "algorithm": {
+            "type": "string",
+            "const": "sha256"
+          }
+        },
+        "required": [
+          "challenge",
+          "bits",
+          "algorithm"
+        ],
+        "additionalProperties": false
+      },
+      "PostSignupRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "legalName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200
+          },
+          "region": {
+            "default": "us",
+            "type": "string",
+            "enum": [
+              "us",
+              "eu",
+              "uk",
+              "apac"
+            ]
+          },
+          "termsVersion": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "proof": {
+            "type": "object",
+            "properties": {
+              "challenge": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "counter": {
+                "type": "string",
+                "maxLength": 20
+              }
+            },
+            "required": [
+              "challenge",
+              "counter"
+            ]
+          },
+          "website": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "inviteToken": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "email",
+          "password",
+          "displayName",
+          "proof"
+        ]
+      },
+      "PostSignupResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "verification_sent",
+              "verified"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "PostSignupVerifyRequest": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "token"
+        ]
+      },
+      "PostSignupVerifyResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "verified"
+          },
+          "next": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "next"
+        ],
+        "additionalProperties": false
+      },
+      "PostSignupResendRequest": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email",
+            "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "PostSignupResendResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "verification_sent",
+              "verified"
+            ]
+          }
+        },
+        "required": [
+          "status"
         ],
         "additionalProperties": false
       },
@@ -774849,6 +776002,138 @@
               "type": {
                 "type": "string",
                 "const": "trash.clear"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "user.signup",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "user.signup"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "user.verified",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "user.verified"
               },
               "orgId": {
                 "type": "string",
