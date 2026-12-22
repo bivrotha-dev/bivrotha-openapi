@@ -2,19 +2,34 @@
   "name": "@bivrotha/openapi",
   "version": "2026.12.20",
   "description": "The Bivrotha OpenAPI documents (management API, edge API and both merged) of one dated contract",
-  "repository": { "type": "git", "url": "git+https://github.com/bivrotha-dev/bivrotha-openapi.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bivrotha-dev/bivrotha-openapi.git"
+  },
   "license": "Apache-2.0",
   "type": "module",
   "sideEffects": false,
-  "engines": { "node": ">=20.10" },
+  "engines": {
+    "node": ">=20.10"
+  },
   "main": "./index.js",
   "types": "./index.d.ts",
   "exports": {
-    ".": { "types": "./index.d.ts", "default": "./index.js" },
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
     "./management.json": "./management.json",
     "./edge.json": "./edge.json",
     "./merged.json": "./merged.json",
     "./package.json": "./package.json"
   },
-  "files": ["index.js", "index.d.ts", "management.json", "edge.json", "merged.json", "CHANGELOG.md"]
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "management.json",
+    "edge.json",
+    "merged.json",
+    "CHANGELOG.md"
+  ]
 }
