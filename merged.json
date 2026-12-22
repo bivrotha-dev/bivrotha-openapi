@@ -402002,6 +402002,8 @@
                   "incident_write_failed",
                   "invalid_connection",
                   "invalid_cursor",
+                  "audience_has_members",
+                  "outside_identity_space",
                   "invalid_definition",
                   "purpose_mismatch",
                   "invalid_domain",
@@ -402539,6 +402541,8 @@
               "incident_write_failed",
               "invalid_connection",
               "invalid_cursor",
+              "audience_has_members",
+              "outside_identity_space",
               "invalid_definition",
               "purpose_mismatch",
               "invalid_domain",
@@ -404020,6 +404024,16 @@
                 "code": "invalid_cursor",
                 "status": 400,
                 "meaning": "The paging cursor is not valid; start again without `cursor`."
+              },
+              {
+                "code": "audience_has_members",
+                "status": 409,
+                "meaning": "The audience already has members, and its property group decides who may be in it: change the group with PUT /audiences/{id}, which re-evaluates the audience."
+              },
+              {
+                "code": "outside_identity_space",
+                "status": 422,
+                "meaning": "A subject is not in the audience's property group (identity space); `fields` lists them."
               },
               {
                 "code": "invalid_definition",
