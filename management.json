@@ -81942,6 +81942,7 @@
                         "id": "3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f"
                       }
                     ],
+                    "fxRatesDay": "2026-12-17",
                     "demo": true,
                     "cellMove": "migrate",
                     "reportingCurrency": "Reporting currency"
@@ -81993,6 +81994,7 @@
                           "id": "3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f"
                         }
                       ],
+                      "fxRatesDay": "2026-12-17",
                       "demo": true,
                       "cellMove": "migrate",
                       "reportingCurrency": "Reporting currency"
@@ -82229,6 +82231,7 @@
                       "id": "3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f"
                     }
                   ],
+                  "fxRatesDay": "2026-12-17",
                   "demo": true,
                   "cellMove": "migrate",
                   "reportingCurrency": "Reporting currency"
@@ -167669,6 +167672,7 @@
                       "id": "3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f"
                     }
                   ],
+                  "fxRatesDay": "2026-12-17",
                   "demo": true,
                   "cellMove": "migrate",
                   "reportingCurrency": "Reporting currency",
@@ -167936,6 +167940,7 @@
                       "id": "3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f"
                     }
                   ],
+                  "fxRatesDay": "2026-12-17",
                   "demo": true,
                   "cellMove": "migrate",
                   "reportingCurrency": "Reporting currency",
@@ -204416,6 +204421,7 @@
                       "id": "3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f"
                     }
                   ],
+                  "fxRatesDay": "2026-12-17",
                   "demo": true,
                   "cellMove": "migrate",
                   "reportingCurrency": "Reporting currency"
@@ -238671,6 +238677,7 @@
                       "id": "3f2b8c1e-5d4a-4b7e-9c61-0a1b2c3d4e5f"
                     }
                   ],
+                  "fxRatesDay": "2026-12-17",
                   "demo": true,
                   "cellMove": "migrate",
                   "reportingCurrency": "Reporting currency"
@@ -490310,6 +490317,19 @@
                 "additionalProperties": false
               }
             },
+            "fxRatesDay": {
+              "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "demo": {
               "type": "boolean"
             },
@@ -490498,6 +490518,19 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "fxRatesDay": {
+                      "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     },
                     "demo": {
                       "type": "boolean"
@@ -490714,6 +490747,19 @@
               ],
               "additionalProperties": false
             }
+          },
+          "fxRatesDay": {
+            "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "demo": {
             "type": "boolean"
@@ -594988,6 +595034,19 @@
               "additionalProperties": false
             }
           },
+          "fxRatesDay": {
+            "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "demo": {
             "type": "boolean"
           },
@@ -595297,6 +595356,19 @@
               ],
               "additionalProperties": false
             }
+          },
+          "fxRatesDay": {
+            "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "demo": {
             "type": "boolean"
@@ -621843,6 +621915,19 @@
               ],
               "additionalProperties": false
             }
+          },
+          "fxRatesDay": {
+            "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "demo": {
             "type": "boolean"
@@ -649693,6 +649778,19 @@
               ],
               "additionalProperties": false
             }
+          },
+          "fxRatesDay": {
+            "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "demo": {
             "type": "boolean"

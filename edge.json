@@ -1,5 +1,8 @@
 {
   "openapi": "3.1.0",
+  "x-limits": {
+    "maxBatch": 100
+  },
   "info": {
     "title": "Bivrotha Edge API",
     "version": "2026-12-20",
@@ -41968,6 +41971,7 @@
               "bot:empty_user_agent",
               "bot:short_user_agent",
               "bot:browser_ua_without_browser_headers",
+              "policy:over_budget",
               "policy:schema",
               "schema:invalid_envelope",
               "order_cancelled",
@@ -42189,6 +42193,7 @@
               "valid_signature_and_audience",
               "tcf_consent",
               "known_key_and_origin",
+              "trait_stale",
               "past_retention",
               "notice_version_changed",
               "consent_expired",
@@ -51151,6 +51156,7 @@
               "bot:empty_user_agent",
               "bot:short_user_agent",
               "bot:browser_ua_without_browser_headers",
+              "policy:over_budget",
               "policy:schema",
               "invalid_envelope",
               "schema_rejected",
@@ -55093,6 +55099,8 @@
               "bot:empty_user_agent",
               "bot:short_user_agent",
               "bot:browser_ua_without_browser_headers",
+              "policy:over_budget",
+              "trait_stale",
               "policy:schema",
               "invalid_envelope",
               "schema_rejected",
