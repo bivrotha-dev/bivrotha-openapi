@@ -59405,7 +59405,7 @@
       "post": {
         "operationId": "postTransformations",
         "summary": "Append a version of a transformation and activate it",
-        "description": "Side effects: Appends a version and makes it the active one: events are transformed with it from now on. Preview it with `?dryRun=1`.\n\nPermission: `schemas.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `version_not_found`, `property_not_found`, `secret_not_found`.",
+        "description": "Side effects: Appends a version and makes it the active one: events are transformed with it from now on. Preview it with `?dryRun=1`.\n\nPermission: `schemas.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `version_not_found`, `property_not_found`, `secret_not_found`, `js_unavailable`.",
         "tags": [
           "transformations"
         ],
@@ -59414,6 +59414,7 @@
         "x-since": "2026-12-19",
         "x-errors": [
           "version_not_found",
+          "js_unavailable",
           "property_not_found",
           "secret_not_found"
         ],
@@ -59444,7 +59445,8 @@
           ],
           "422": [
             "unprocessable",
-            "idempotency_key_reused"
+            "idempotency_key_reused",
+            "js_unavailable"
           ],
           "429": [
             "rate_limited"
@@ -59656,7 +59658,7 @@
       "put": {
         "operationId": "putTransformationsById",
         "summary": "Append a new version (id is the name)",
-        "description": "Side effects: Appends a version and makes it the active one; earlier versions are kept. Preview it with `?dryRun=1`.\n\nPermission: `schemas.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `name_mismatch`, `property_not_found`, `secret_not_found`.",
+        "description": "Side effects: Appends a version and makes it the active one; earlier versions are kept. Preview it with `?dryRun=1`.\n\nPermission: `schemas.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `name_mismatch`, `property_not_found`, `secret_not_found`, `js_unavailable`.",
         "tags": [
           "transformations"
         ],
@@ -59665,6 +59667,7 @@
         "x-since": "2026-12-19",
         "x-errors": [
           "name_mismatch",
+          "js_unavailable",
           "property_not_found",
           "secret_not_found"
         ],
@@ -59693,7 +59696,8 @@
             "conflict"
           ],
           "422": [
-            "unprocessable"
+            "unprocessable",
+            "js_unavailable"
           ],
           "429": [
             "rate_limited"
@@ -131876,6 +131880,15 @@
                   "consent": {
                     "purpose": "analytics",
                     "receiptId": "item_8421"
+                  },
+                  "request": {
+                    "method": "email_code",
+                    "url": "https://example.com/hooks/bivrotha",
+                    "headers": {
+                      "content-type": "application/json"
+                    },
+                    "body": "Your order has shipped.",
+                    "truncated": true
                   }
                 }
               }
@@ -133085,7 +133098,8 @@
           "422": [
             "unprocessable",
             "idempotency_key_reused",
-            "connection_test_failed"
+            "connection_test_failed",
+            "check_failed"
           ],
           "429": [
             "rate_limited"
@@ -133093,13 +133107,8 @@
           "500": [
             "internal"
           ],
-          "502": [
-            "check_failed"
-          ],
           "503": [
-            "unavailable"
-          ],
-          "504": [
+            "unavailable",
             "connection_test_pending"
           ]
         },
@@ -135467,13 +135476,16 @@
       "post": {
         "operationId": "postTransformationsByIdVersionsByVersionActivate",
         "summary": "Roll back or forward: make this version the active one",
-        "description": "Side effects: Makes that version the active one: events are transformed with it from now on. Preview it with `?dryRun=1`.\n\nPermission: `schemas.manage`.\n\nPlan feature: none.\n\nErrors worth handling: none beyond the standard set.",
+        "description": "Side effects: Makes that version the active one: events are transformed with it from now on. Preview it with `?dryRun=1`.\n\nPermission: `schemas.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `js_unavailable`.",
         "tags": [
           "transformations"
         ],
         "x-permission": "schemas.manage",
         "x-meter": "none",
         "x-since": "2026-12-19",
+        "x-errors": [
+          "js_unavailable"
+        ],
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -135498,7 +135510,8 @@
           ],
           "422": [
             "unprocessable",
-            "idempotency_key_reused"
+            "idempotency_key_reused",
+            "js_unavailable"
           ],
           "429": [
             "rate_limited"
@@ -142494,16 +142507,14 @@
           ],
           "422": [
             "unprocessable",
-            "idempotency_key_reused"
+            "idempotency_key_reused",
+            "check_failed"
           ],
           "429": [
             "rate_limited"
           ],
           "500": [
             "internal"
-          ],
-          "502": [
-            "check_failed"
           ],
           "503": [
             "unavailable"
@@ -142732,16 +142743,14 @@
           ],
           "422": [
             "unprocessable",
-            "idempotency_key_reused"
+            "idempotency_key_reused",
+            "check_failed"
           ],
           "429": [
             "rate_limited"
           ],
           "500": [
             "internal"
-          ],
-          "502": [
-            "check_failed"
           ],
           "503": [
             "unavailable"
@@ -142931,7 +142940,7 @@
       "post": {
         "operationId": "postWarehouseModelsPreview",
         "summary": "Preview a model: columns, up to 20 sample rows each with the event a sync would send, the rows it would reject with the reason, and the size of the result. Nothing is staged, sent or recorded as a run",
-        "description": "Send a saved model (`modelId`) or an unsaved model definition, plus `limit` (default 20, at most 100). A mapping column the query does not return answers 422 `unknown_column` naming the column. Needs the permission that creates a model; 5 previews a minute per organization. Sample rows are kept for at most an hour.\n\nSide effects: None (read only): runs the query for sample rows; nothing is synced. Preview it with `?dryRun=1`.\n\nPermission: `destinations.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `unknown_column`, `check_failed`.",
+        "description": "Send a saved model (`modelId`) or an unsaved model definition, plus `limit` (default 20, at most 100). A mapping column the query does not return answers 422 `unknown_column` naming the column. Needs the permission that creates a model; 5 previews a minute per organization. Sample rows are kept for at most an hour.\n\nSide effects: None (read only): runs the query for sample rows; nothing is synced. Preview it with `?dryRun=1`.\n\nPermission: `destinations.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `check_failed`, `unknown_column`.",
         "tags": [
           "warehouse"
         ],
@@ -142968,6 +142977,7 @@
           "422": [
             "unprocessable",
             "idempotency_key_reused",
+            "check_failed",
             "unknown_column"
           ],
           "429": [
@@ -142975,9 +142985,6 @@
           ],
           "500": [
             "internal"
-          ],
-          "502": [
-            "check_failed"
           ],
           "503": [
             "unavailable"
@@ -402835,6 +402842,7 @@
                   "check_failed",
                   "connection_test_failed",
                   "connection_test_pending",
+                  "js_unavailable",
                   "default_scope_is_org_wide",
                   "evaluation_running",
                   "export_bucket_unavailable",
@@ -403381,6 +403389,7 @@
               "check_failed",
               "connection_test_failed",
               "connection_test_pending",
+              "js_unavailable",
               "default_scope_is_org_wide",
               "evaluation_running",
               "export_bucket_unavailable",
@@ -404208,6 +404217,11 @@
                 "meaning": "The transformation does not exist in this organization."
               },
               {
+                "code": "js_unavailable",
+                "status": 422,
+                "meaning": "This deployment's engine runs no JavaScript, so a `js` transformation cannot be activated here."
+              },
+              {
                 "code": "cursor_expired",
                 "status": 410,
                 "meaning": "The cursor is too old to continue; start again without it."
@@ -404395,7 +404409,7 @@
               },
               {
                 "code": "check_failed",
-                "status": 502,
+                "status": 422,
                 "meaning": "The check could not be answered by the worker or the source; the body's `detail` says why. Retry later."
               },
               {
@@ -404405,7 +404419,7 @@
               },
               {
                 "code": "connection_test_pending",
-                "status": 504,
+                "status": 503,
                 "meaning": "The connection test has not answered yet; ask again shortly."
               },
               {
@@ -589493,6 +589507,40 @@
                   "receiptId"
                 ],
                 "additionalProperties": false
+              },
+              "request": {
+                "description": "the request sent, credentials removed; absent for a driver with a native protocol",
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "truncated": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "method",
+                  "url",
+                  "headers",
+                  "body"
+                ],
+                "additionalProperties": false
               }
             },
             "required": [
@@ -589556,6 +589604,40 @@
                 "required": [
                   "purpose",
                   "receiptId"
+                ],
+                "additionalProperties": false
+              },
+              "request": {
+                "description": "the request sent, credentials removed; absent for a driver with a native protocol",
+                "type": "object",
+                "properties": {
+                  "method": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "body": {
+                    "type": "string"
+                  },
+                  "truncated": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "method",
+                  "url",
+                  "headers",
+                  "body"
                 ],
                 "additionalProperties": false
               }
