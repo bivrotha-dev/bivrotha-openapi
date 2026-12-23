@@ -4992,7 +4992,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Server credentials: property secret, or the 15-minute bearer token from POST /api/v1/oauth/token. Key scopes: `consent:write` (`ingest` and `full` cover it) without erase; with erase true the key must hold the `erase` scope itself, which no other scope implies. Erasures are capped per key and clock hour (the key's `eraseLimitPerHour`, default 60): over the cap the answer is 429 erase_rate_limited with Retry-After. A missing scope answers 403 insufficient_scope naming it.",
+        "description": "Server credentials: property secret, or the 15-minute bearer token from POST /api/v1/oauth/token. Key scopes: `consent:write` (`full` covers it; `ingest` does not) without erase; with erase true the key must hold the `erase` scope itself, which no other scope implies. Erasures are capped per key and clock hour (the key's `eraseLimitPerHour`, default 60): over the cap the answer is 429 erase_rate_limited with Retry-After. A missing scope answers 403 insufficient_scope naming it.",
         "x-credentials": [
           "secret"
         ],
@@ -6329,7 +6329,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Server credentials: property secret, or the 15-minute bearer token from POST /api/v1/oauth/token. Key scope: `consent:write` (`ingest` and `full` cover it); a missing scope answers 403 insufficient_scope. Setting consent never erases.",
+        "description": "Server credentials: property secret, or the 15-minute bearer token from POST /api/v1/oauth/token. Key scope: `consent:write` (`full` covers it; `ingest` does not); a missing scope answers 403 insufficient_scope. Setting consent never erases.",
         "x-credentials": [
           "secret"
         ],
@@ -6713,7 +6713,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "Server credentials: property secret, or the 15-minute bearer token from POST /api/v1/oauth/token. Key scopes: `consent:write` (`ingest` and `full` cover it) without erase; with erase true the key must hold the `erase` scope itself, which no other scope implies. Erasures are capped per key and clock hour (the key's `eraseLimitPerHour`, default 60): over the cap the answer is 429 erase_rate_limited with Retry-After. A missing scope answers 403 insufficient_scope naming it.",
+        "description": "Server credentials: property secret, or the 15-minute bearer token from POST /api/v1/oauth/token. Key scopes: `consent:write` (`full` covers it; `ingest` does not) without erase; with erase true the key must hold the `erase` scope itself, which no other scope implies. Erasures are capped per key and clock hour (the key's `eraseLimitPerHour`, default 60): over the cap the answer is 429 erase_rate_limited with Retry-After. A missing scope answers 403 insufficient_scope naming it.",
         "x-credentials": [
           "secret"
         ],

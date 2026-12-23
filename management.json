@@ -492582,7 +492582,7 @@
             "items": {
               "$ref": "#/components/schemas/KeyScope"
             },
-            "description": "Permission scopes (at least one) and source:/tag: labels. full: every edge route except erasure. ingest: every edge write, and it covers consent:write, consent:read and identity:write. read: every read:* scope, consent:read and profiles:lookup. Narrow scopes: read:features, read:recommend, read:segments, consent:write, consent:read, identity:write, profiles:lookup. erase (revoke with erase true) is never implied by another scope, full included, and is refused on source write keys."
+            "description": "Permission scopes (at least one) and source:/tag: labels. full: every edge route except erasure. ingest: every data write, and it covers consent:read and identity:write (not consent:write). read: every read:* scope, consent:read and profiles:lookup. Narrow scopes: read:features, read:recommend, read:segments, consent:write, consent:read, identity:write, profiles:lookup. erase (revoke with erase true) is never implied by another scope, full included, and is refused on source write keys."
           },
           "allowedIps": {
             "default": [],
@@ -597467,7 +597467,7 @@
             "items": {
               "$ref": "#/components/schemas/KeyScope"
             },
-            "description": "Permission scopes (at least one) and source:/tag: labels. full: every edge route except erasure. ingest: every edge write, and it covers consent:write, consent:read and identity:write. read: every read:* scope, consent:read and profiles:lookup. Narrow scopes: read:features, read:recommend, read:segments, consent:write, consent:read, identity:write, profiles:lookup. erase (revoke with erase true) is never implied by another scope, full included, and is refused on source write keys."
+            "description": "Permission scopes (at least one) and source:/tag: labels. full: every edge route except erasure. ingest: every data write, and it covers consent:read and identity:write (not consent:write). read: every read:* scope, consent:read and profiles:lookup. Narrow scopes: read:features, read:recommend, read:segments, consent:write, consent:read, identity:write, profiles:lookup. erase (revoke with erase true) is never implied by another scope, full included, and is refused on source write keys."
           },
           "allowedIps": {
             "maxItems": 50,
