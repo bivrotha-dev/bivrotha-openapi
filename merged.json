@@ -531985,7 +531985,7 @@
               }
             },
             "fxRatesDay": {
-              "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+              "description": "The reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
               "anyOf": [
                 {
                   "type": "string",
@@ -532187,7 +532187,7 @@
                       }
                     },
                     "fxRatesDay": {
-                      "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+                      "description": "The reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
                       "anyOf": [
                         {
                           "type": "string",
@@ -532416,7 +532416,7 @@
             }
           },
           "fxRatesDay": {
-            "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+            "description": "The reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
             "anyOf": [
               {
                 "type": "string",
@@ -636702,7 +636702,7 @@
             }
           },
           "fxRatesDay": {
-            "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+            "description": "The reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
             "anyOf": [
               {
                 "type": "string",
@@ -637025,7 +637025,7 @@
             }
           },
           "fxRatesDay": {
-            "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+            "description": "The reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
             "anyOf": [
               {
                 "type": "string",
@@ -663584,7 +663584,7 @@
             }
           },
           "fxRatesDay": {
-            "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+            "description": "The reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
             "anyOf": [
               {
                 "type": "string",
@@ -691447,7 +691447,7 @@
             }
           },
           "fxRatesDay": {
-            "description": "EV-52: the reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
+            "description": "The reference day of the newest fetched exchange rates; null before the first fetch. Money is converted with the rate of the event's own day, or the newest earlier one.",
             "anyOf": [
               {
                 "type": "string",
