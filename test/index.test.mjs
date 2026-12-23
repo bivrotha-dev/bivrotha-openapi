@@ -1,4 +1,4 @@
-// node --test test/   (run by the mirror's CI; the monorepo checks the same in app/src/server/openapi/sdk-openapi.test.ts)
+// node --test test/*.test.mjs   (run by the mirror's CI; the monorepo checks the same in app/src/server/openapi/sdk-openapi.test.ts)
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
