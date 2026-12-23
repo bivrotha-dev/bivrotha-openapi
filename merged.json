@@ -49725,13 +49725,16 @@
       "put": {
         "operationId": "putCatalogsOwners",
         "summary": "Upsert 1-1000 owner (seller) records: status, rating and attributes; a paused or suspended owner's items leave every recommend answer",
-        "description": "An owner record is optional: an owner with none is active. A field left out is kept; `rating: null` clears the rating; `attributes` merge by key and a key sent as null is removed. Items are not touched, so setting an owner back to `active` serves them again at once. recommend leaves out the items of a `paused` or `suspended` owner (a re-rank lists them in `removed` with reason `owner_inactive`), and rules and filters read the record as `owner.status`, `ownerRating` and `owner.<attribute>`. Audited as `catalog.owners.put`.\n\nSide effects: Creates or updates the owner records and writes an audit entry; recommend answers change from the next call. Preview it with `?dryRun=1`.\n\nPermission: `catalog.manage`.\n\nPlan feature: none.\n\nErrors worth handling: none beyond the standard set.",
+        "description": "An owner record is optional: an owner with none is active. A field left out is kept; `rating: null` clears the rating; `attributes` merge by key and a key sent as null is removed. Items are not touched, so setting an owner back to `active` serves them again at once. recommend leaves out the items of a `paused` or `suspended` owner (a re-rank lists them in `removed` with reason `owner_inactive`), and rules and filters read the record as `owner.status`, `ownerRating` and `owner.<attribute>`. Audited as `catalog.owners.put`.\n\nSide effects: Creates or updates the owner records and writes an audit entry; recommend answers change from the next call. Preview it with `?dryRun=1`.\n\nPermission: `catalog.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `parameter_conflict`.",
         "tags": [
           "catalogs"
         ],
         "x-permission": "catalog.manage",
         "x-meter": "none",
         "x-since": "2026-12-19",
+        "x-errors": [
+          "parameter_conflict"
+        ],
         "x-error-codes": {
           "400": [
             "invalid_request",
@@ -49753,7 +49756,8 @@
             "conflict"
           ],
           "422": [
-            "unprocessable"
+            "unprocessable",
+            "parameter_conflict"
           ],
           "429": [
             "rate_limited"
