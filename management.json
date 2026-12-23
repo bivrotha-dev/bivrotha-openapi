@@ -15755,7 +15755,7 @@
       "get": {
         "operationId": "getAnalyticsJobsByIdResult",
         "summary": "Download the file of a finished job (signed link, gzip)",
-        "description": "Public: the `orgId`, `exp` and `sig` query parameters of the job's `resultUrl` are the credential, so a script can fetch the file with no token. The body is the CSV or NDJSON file with `content-encoding: gzip`; a client that decodes gzip gets the plain file. 403 analytics_link_invalid for a changed link, 403 link_expired after `expiresAt`, 404 when the file is gone.\n\nSide effects: None (read only).\n\nPermission: public (no credential).\n\nPlan feature: none.\n\nErrors worth handling: `analytics_link_invalid`, `link_expired`.",
+        "description": "Public: the `orgId`, `exp` and `sig` query parameters of the job's `resultUrl` are the credential, so a script can fetch the file with no token. The body is the CSV or NDJSON file, sent with `content-encoding: gzip` when the request accepts gzip. 403 analytics_link_invalid for a changed link, 403 link_expired after `expiresAt`, 404 when the file is gone.\n\nSide effects: None (read only).\n\nPermission: public (no credential).\n\nPlan feature: none.\n\nErrors worth handling: `analytics_link_invalid`, `link_expired`.",
         "tags": [
           "analytics"
         ],
