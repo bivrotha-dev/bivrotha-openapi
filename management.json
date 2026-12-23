@@ -199220,7 +199220,7 @@
       "post": {
         "operationId": "postChangelogPublish",
         "summary": "Operator only (bearer STATUS_ADMIN_TOKEN): record the release of this build's entries",
-        "description": "The last step of a deploy. Every changelog entry of the running build that has no release time yet gets one (the time of this call), `changelog.published` is sent to the status subscriptions that asked for it (one delivery per new entry), and entries of kind breaking, gating, pricing, limits or deprecated are mailed to the technical notice contacts of every org (the owners when it has none). Calling it again records and sends nothing: `published` is empty. The first call on an empty table records every entry already in the build as released on its date and sends nothing (`seeded` true).\n\nSide effects: Sets the release time of the running build's unreleased changelog entries and notifies the status subscriptions that asked for it.\n\nPermission: public (no credential).\n\nPlan feature: none.\n\nErrors worth handling: none beyond the standard set.",
+        "description": "The app does this itself when a build starts; this is the same by hand. Every changelog entry of the running build that has no release time yet gets one (the time of this call), `changelog.published` is sent to the status subscriptions that asked for it (one delivery per new entry), and entries of kind breaking, gating, pricing, limits or deprecated are mailed to the technical notice contacts of every org (the owners when it has none). Calling it again records and sends nothing: `published` is empty. The first call on an empty table records every entry already in the build as released on its date and sends nothing (`seeded` true).\n\nSide effects: Sets the release time of the running build's unreleased changelog entries and notifies the status subscriptions that asked for it.\n\nPermission: public (no credential).\n\nPlan feature: none.\n\nErrors worth handling: none beyond the standard set.",
         "tags": [
           "changelog"
         ],
@@ -438829,7 +438829,11 @@
           },
           "total": {
             "type": "integer",
-            "description": "The meter over the whole range. For profiles this counts a profile once, so it can be less than the sum of rows."
+            "description": "The meter over the whole range, counted where the rows are (`source`). For profiles this counts a profile once, so it can be less than the sum of rows."
+          },
+          "billedTotal": {
+            "description": "Only for `accepted_events` by key, route or environment: the billed events, which `total` (what the edge received) can exceed",
+            "type": "integer"
           },
           "source": {
             "type": "string",
