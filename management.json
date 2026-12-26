@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Bivrotha Management API",
-    "version": "2026-12-20",
+    "version": "2026-12-25",
     "description": "Configure orgs, properties, keys, schemas, audiences, destinations and more. Conventions: one error shape (`Error`), `x-request-id` on every response, `orgId` inferred for single-org tokens (alias `org`), paging with `limit`/`cursor`/`sort`/`search`/`filter[field]`, `Idempotency-Key` on POST, `ETag`/`If-Match`, `RateLimit-*` headers, dated `API-Version`. Changelog: GET /api/v1/changelog. Reference: GET /api/v1/reference.md. This document is the management API only. The data plane (edge) has its own document at https://edge.bivrotha.com/v1/openapi.json; GET /api/v1/openapi.json?include=edge merges both (edge operations are the /v1/... paths tagged edge-*, each naming the edge server), and include=internal adds the operator routes. One dated version covers both hosts; GET /api/v1/openapi/{date}.json serves the document of an earlier day.",
     "x-changelog": "https://app.bivrotha.com/api/v1/changelog"
   },
@@ -51034,11 +51034,11 @@
       "put": {
         "operationId": "putConsentCmp",
         "summary": "Connect a property to its site on the consent platform and read it",
-        "description": "Stores the keys sealed (they are never returned), then reads the site's region policy, notice version and text hash, and category map. `syncSecret` turns on cross-device sync.\n\nSide effects: Stores the connection, replaces the property's platform region rows, records the notice and audits. Preview it with `?dryRun=1`.\n\nPermission: `property.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `property_not_found`, `cmp_not_connected`, `unknown_cmp_provider`, `cmp_unavailable`, `connector_keys_not_configured`.",
+        "description": "Stores the keys sealed (they are never returned), then reads the site's region policy, notice version and text hash, and category map. `syncSecret` turns on cross-device sync.\n\nSide effects: Stores the connection, replaces the property's platform region rows, records the notice and audits. Preview it with `?dryRun=1`.\n\nPermission: `consent.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `property_not_found`, `cmp_not_connected`, `unknown_cmp_provider`, `cmp_unavailable`, `connector_keys_not_configured`.",
         "tags": [
           "consent"
         ],
-        "x-permission": "property.manage",
+        "x-permission": "consent.manage",
         "x-meter": "none",
         "x-since": "2026-12-25",
         "x-error-codes": {
@@ -51255,11 +51255,11 @@
       "delete": {
         "operationId": "deleteConsentCmp",
         "summary": "Disconnect the consent platform and drop the region rows read from it",
-        "description": "Side effects: Deletes the connection and its region rows, and audits. Preview it with `?dryRun=1`.\n\nPermission: `property.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `property_not_found`.",
+        "description": "Side effects: Deletes the connection and its region rows, and audits. Preview it with `?dryRun=1`.\n\nPermission: `consent.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `property_not_found`.",
         "tags": [
           "consent"
         ],
-        "x-permission": "property.manage",
+        "x-permission": "consent.manage",
         "x-meter": "none",
         "x-since": "2026-12-25",
         "x-error-codes": {
@@ -51462,11 +51462,11 @@
       "post": {
         "operationId": "postConsentCmpSync",
         "summary": "Read the consent platform's site again",
-        "description": "Call it after publishing a change there.\n\nSide effects: Updates the region rows, the notice and the category map. Preview it with `?dryRun=1`.\n\nPermission: `property.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `property_not_found`, `cmp_not_connected`, `unknown_cmp_provider`, `cmp_unavailable`.",
+        "description": "Call it after publishing a change there.\n\nSide effects: Updates the region rows, the notice and the category map. Preview it with `?dryRun=1`.\n\nPermission: `consent.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `property_not_found`, `cmp_not_connected`, `unknown_cmp_provider`, `cmp_unavailable`.",
         "tags": [
           "consent"
         ],
-        "x-permission": "property.manage",
+        "x-permission": "consent.manage",
         "x-meter": "none",
         "x-since": "2026-12-25",
         "x-error-codes": {
@@ -51692,11 +51692,11 @@
       "post": {
         "operationId": "postConsentCmpCategories",
         "summary": "Add the network categories and their notice text to the banner",
-        "description": "`scopes` takes the `missing` list of GET /consent/coverage; without it all three categories. `dryRun` answers the change without making it. An existing category is never changed.\n\nSide effects: Changes the site's configuration on the consent platform, then reads it again, and audits. Preview it with `?dryRun=1`.\n\nPermission: `property.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `property_not_found`, `cmp_not_connected`, `unknown_cmp_provider`, `cmp_unavailable`.",
+        "description": "`scopes` takes the `missing` list of GET /consent/coverage; without it all three categories. `dryRun` answers the change without making it. An existing category is never changed.\n\nSide effects: Changes the site's configuration on the consent platform, then reads it again, and audits. Preview it with `?dryRun=1`.\n\nPermission: `consent.manage`.\n\nPlan feature: none.\n\nErrors worth handling: `property_not_found`, `cmp_not_connected`, `unknown_cmp_provider`, `cmp_unavailable`.",
         "tags": [
           "consent"
         ],
-        "x-permission": "property.manage",
+        "x-permission": "consent.manage",
         "x-meter": "none",
         "x-since": "2026-12-25",
         "x-error-codes": {
@@ -95756,7 +95756,12 @@
                 "schema": {
                   "$ref": "#/components/schemas/PostIdentityResolveResponse"
                 },
-                "example": {}
+                "example": {
+                  "profileId": "item_8421",
+                  "results": [
+                    {}
+                  ]
+                }
               }
             }
           },
@@ -151375,7 +151380,7 @@
       "put": {
         "operationId": "putNetworkPortability",
         "summary": "Turn portability of an existing region row on or off (null = by the row's mode). The EEA and the UK stay per site whatever is set. 404 when there is no such row",
-        "description": "Side effects: Replaces the stored `network portability` with the request body. Preview it with `?dryRun=1`.\n\nPermission: `property.manage`.\n\nPlan feature: network.\n\nErrors worth handling: `plan_upgrade_required`.",
+        "description": "Side effects: Changes whether a network consent may be carried between members for the region row; audited. Preview it with `?dryRun=1`.\n\nPermission: `property.manage`.\n\nPlan feature: network.\n\nErrors worth handling: `plan_upgrade_required`.",
         "tags": [
           "network"
         ],
@@ -151760,7 +151765,7 @@
       "post": {
         "operationId": "postNetworkMappingSuggestions",
         "summary": "Approve suggestions in one pass: all are checked, then merged into the value maps of their fields",
-        "description": "Side effects: Starts or creates what the summary names under `network mapping-suggestions`; the answer carries the result. Preview it with `?dryRun=1`.\n\nPermission: `property.manage`.\n\nPlan feature: network.\n\nErrors worth handling: `plan_upgrade_required`.",
+        "description": "Side effects: Merges the approved values into the value maps of their fields; audited. Preview it with `?dryRun=1`.\n\nPermission: `property.manage`.\n\nPlan feature: network.\n\nErrors worth handling: `plan_upgrade_required`.",
         "tags": [
           "network"
         ],
@@ -171319,7 +171324,18 @@
                 "schema": {
                   "$ref": "#/components/schemas/GetPreferencesModelResponse"
                 },
-                "example": {}
+                "example": {
+                  "version": 1,
+                  "scopes": [
+                    "ingest"
+                  ],
+                  "hierarchy": [
+                    "Hierarchy"
+                  ],
+                  "topics": [
+                    {}
+                  ]
+                }
               }
             }
           },
@@ -256696,6 +256712,459 @@
         }
       }
     },
+    "consent.cmp.categories": {
+      "post": {
+        "operationId": "onConsentCmpCategories",
+        "summary": "The network categories were added to the site on the consent platform.",
+        "description": "Sent when the audit log records `consent.cmp.categories`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "consent.cmp.categories"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "consent.cmp.categories",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "consent.cmp.categories"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "consent.cmp.categories",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
+    "consent.cmp.connect": {
+      "post": {
+        "operationId": "onConsentCmpConnect",
+        "summary": "A property was connected to its consent management platform.",
+        "description": "Sent when the audit log records `consent.cmp.connect`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "consent.cmp.connect"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "consent.cmp.connect",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "consent.cmp.connect"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "consent.cmp.connect",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
+    "consent.cmp.disconnect": {
+      "post": {
+        "operationId": "onConsentCmpDisconnect",
+        "summary": "A property was disconnected from its consent management platform.",
+        "description": "Sent when the audit log records `consent.cmp.disconnect`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "consent.cmp.disconnect"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "consent.cmp.disconnect",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "consent.cmp.disconnect"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "consent.cmp.disconnect",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
     "consent.cmp_keys.update": {
       "post": {
         "operationId": "onConsentCmpKeysUpdate",
@@ -256831,6 +257300,157 @@
               "example": {
                 "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
                 "type": "consent.cmp_keys.update",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
+    "consent.evidence_export": {
+      "post": {
+        "operationId": "onConsentEvidenceExport",
+        "summary": "Consent evidence was exported.",
+        "description": "Sent when the audit log records `consent.evidence_export`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "consent.evidence_export"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "consent.evidence_export",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "consent.evidence_export"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "consent.evidence_export",
                 "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
                 "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
                 "target": null,
@@ -268839,6 +269459,157 @@
         }
       }
     },
+    "identity.settings.put": {
+      "post": {
+        "operationId": "onIdentitySettingsPut",
+        "summary": "The organization's identity settings were changed.",
+        "description": "Sent when the audit log records `identity.settings.put`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "identity.settings.put"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "identity.settings.put",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "identity.settings.put"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "identity.settings.put",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
     "identity_conflict": {
       "post": {
         "operationId": "onIdentityConflict",
@@ -272446,6 +273217,157 @@
               "example": {
                 "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
                 "type": "integration.connect_code_exchanged",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
+    "integration.fields_set": {
+      "post": {
+        "operationId": "onIntegrationFieldsSet",
+        "summary": "The fields a connected product may read were set.",
+        "description": "Sent when the audit log records `integration.fields_set`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "integration.fields_set"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "integration.fields_set",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "integration.fields_set"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "integration.fields_set",
                 "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
                 "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
                 "target": null,
@@ -280639,6 +281561,157 @@
                   ],
                   "noticeDays": 44
                 },
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
+    "network.portability_set": {
+      "post": {
+        "operationId": "onNetworkPortabilitySet",
+        "summary": "Portability of a network consent for a region was changed.",
+        "description": "Sent when the audit log records `network.portability_set`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "network.portability_set"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "network.portability_set",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "network.portability_set"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "network.portability_set",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
                 "createdAt": "2026-12-19T12:00:00.000Z"
               }
             }
@@ -295620,6 +296693,157 @@
         }
       }
     },
+    "rights.bundle_download": {
+      "post": {
+        "operationId": "onRightsBundleDownload",
+        "summary": "The export bundle of a rights request was downloaded.",
+        "description": "Sent when the audit log records `rights.bundle_download`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "rights.bundle_download"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "rights.bundle_download",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "rights.bundle_download"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "rights.bundle_download",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
     "rights.case.decision": {
       "post": {
         "operationId": "onRightsCaseDecision",
@@ -296199,6 +297423,610 @@
                   "dueAt": "2027-01-18T10:00:00.000Z",
                   "status": "awaiting_controller"
                 },
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
+    "rights.product.delete": {
+      "post": {
+        "operationId": "onRightsProductDelete",
+        "summary": "A product was removed from the rights fan-out.",
+        "description": "Sent when the audit log records `rights.product.delete`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "rights.product.delete"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "rights.product.delete",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "rights.product.delete"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "rights.product.delete",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
+    "rights.product.update": {
+      "post": {
+        "operationId": "onRightsProductUpdate",
+        "summary": "A product of the rights fan-out was connected or changed.",
+        "description": "Sent when the audit log records `rights.product.update`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "rights.product.update"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "rights.product.update",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "rights.product.update"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "rights.product.update",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
+    "rights.retention.delete": {
+      "post": {
+        "operationId": "onRightsRetentionDelete",
+        "summary": "A retention rule sent to products was removed.",
+        "description": "Sent when the audit log records `rights.retention.delete`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "rights.retention.delete"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "rights.retention.delete",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "rights.retention.delete"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "rights.retention.delete",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
+                "createdAt": "2026-12-19T12:00:00.000Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "2XX": {
+            "description": "Received. Any 2xx ends the delivery; any other answer or a timeout is retried."
+          }
+        }
+      }
+    },
+    "rights.retention.update": {
+      "post": {
+        "operationId": "onRightsRetentionUpdate",
+        "summary": "A retention rule sent to products was created or changed.",
+        "description": "Sent when the audit log records `rights.retention.update`. `detail` is informational: its keys are not part of the contract.",
+        "tags": [
+          "webhooks"
+        ],
+        "x-family": "management",
+        "x-since": "2026-12-17",
+        "parameters": [
+          {
+            "name": "X-Bivrotha-Event",
+            "in": "header",
+            "required": true,
+            "description": "The event type.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "rights.retention.update"
+          },
+          {
+            "name": "X-Bivrotha-Delivery",
+            "in": "header",
+            "required": true,
+            "description": "Delivery id: the same on every attempt, redelivery and replay, so de-duplicate on it.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10"
+          },
+          {
+            "name": "X-Bivrotha-Attempt",
+            "in": "header",
+            "required": false,
+            "description": "1 for the first try, then 2, 3, ... on retries.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Payload-Version",
+            "in": "header",
+            "required": false,
+            "description": "Version of the body shape; 1 today. A later, incompatible body gets the next number.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "1"
+          },
+          {
+            "name": "X-Bivrotha-Signature",
+            "in": "header",
+            "required": true,
+            "description": "t=<unix seconds>,v1=<hex HMAC-SHA256 of \"<t>.<raw body>\"> keyed with the endpoint's secret. Verify against the raw body and reject timestamps more than 300 seconds off.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "t=1797681600,v1=5d41402abc4b2a76b9719d911017c592ae8f3c1e5d2a4a579a431c6f0e8d7b21"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "title": "rights.retention.update",
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                    "description": "event id; equal to the x-bivrotha-delivery header"
+                  },
+                  "type": {
+                    "type": "string",
+                    "const": "rights.retention.update"
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "actor": {
+                    "type": "string",
+                    "description": "user id, service-account id, or agent:<user>"
+                  },
+                  "target": {
+                    "description": "id or name of the resource the action touched",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "detail": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                  },
+                  "seq": {
+                    "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                    "type": "integer"
+                  },
+                  "hash": {
+                    "description": "hex chain hash of the audit entry",
+                    "type": "string"
+                  },
+                  "prevHash": {
+                    "description": "hex chain hash of the entry before it",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "id",
+                  "type",
+                  "orgId",
+                  "actor",
+                  "target",
+                  "detail",
+                  "createdAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "id": "5b0c6f0e-6f0a-4d43-9d55-0d7c2b8d1f10",
+                "type": "rights.retention.update",
+                "orgId": "0b9f3c1e-5d2a-4a57-9a43-1c6f0e8d7b21",
+                "actor": "c2a1d6f4-8e0b-4f3a-9b7c-6d5e4f3a2b1c",
+                "target": null,
+                "detail": {},
                 "createdAt": "2026-12-19T12:00:00.000Z"
               }
             }
@@ -308780,6 +310608,9 @@
                   "invalid_event_name",
                   "cmp_not_connected",
                   "cmp_unavailable",
+                  "rights_page_not_configured",
+                  "invalid_identity_token",
+                  "identity_keys_unavailable",
                   "unknown_cmp_provider",
                   "withdrawal_not_found",
                   "invalid_from",
@@ -309301,6 +311132,9 @@
               "invalid_event_name",
               "cmp_not_connected",
               "cmp_unavailable",
+              "rights_page_not_configured",
+              "invalid_identity_token",
+              "identity_keys_unavailable",
               "unknown_cmp_provider",
               "withdrawal_not_found",
               "invalid_from",
@@ -446177,7 +448011,24 @@
       },
       "PostIdentityResolveResponse": {
         "type": "object",
-        "properties": {},
+        "properties": {
+          "profileId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          }
+        },
         "additionalProperties": {}
       },
       "GetIdentityContactsResponse": {
@@ -510456,9 +512307,39 @@
       },
       "GetPreferencesModelResponse": {
         "type": "object",
-        "propertyNames": {
-          "type": "string"
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hierarchy": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "topics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            }
+          }
         },
+        "required": [
+          "version",
+          "scopes",
+          "hierarchy",
+          "topics"
+        ],
         "additionalProperties": {}
       },
       "PostPreferencesImportsRequest": {
@@ -586985,6 +588866,204 @@
             "additionalProperties": false
           },
           {
+            "title": "consent.cmp.categories",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "consent.cmp.categories"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "consent.cmp.connect",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "consent.cmp.connect"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "consent.cmp.disconnect",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "consent.cmp.disconnect"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
             "title": "consent.cmp_keys.update",
             "type": "object",
             "properties": {
@@ -586997,6 +589076,72 @@
               "type": {
                 "type": "string",
                 "const": "consent.cmp_keys.update"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "consent.evidence_export",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "consent.evidence_export"
               },
               "orgId": {
                 "type": "string",
@@ -592615,6 +594760,72 @@
             "additionalProperties": false
           },
           {
+            "title": "identity.settings.put",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "identity.settings.put"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
             "title": "identity_conflict",
             "type": "object",
             "properties": {
@@ -594409,6 +596620,72 @@
               "type": {
                 "type": "string",
                 "const": "integration.connect_code_exchanged"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "integration.fields_set",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "integration.fields_set"
               },
               "orgId": {
                 "type": "string",
@@ -598348,6 +600625,72 @@
                   "noticeDays"
                 ],
                 "additionalProperties": false
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "network.portability_set",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "network.portability_set"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
               },
               "createdAt": {
                 "type": "string",
@@ -605074,6 +607417,72 @@
             "additionalProperties": false
           },
           {
+            "title": "rights.bundle_download",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "rights.bundle_download"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
             "title": "rights.case.decision",
             "type": "object",
             "properties": {
@@ -605360,6 +607769,270 @@
                   "dueAt",
                   "status"
                 ],
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "rights.product.delete",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "rights.product.delete"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "rights.product.update",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "rights.product.update"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "rights.retention.delete",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "rights.retention.delete"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+              },
+              "seq": {
+                "description": "position of the audit entry in the org's chain (also in x-bivrotha-audit-seq): a gap in the sequence means a missed event; absent on webhook.test",
+                "type": "integer"
+              },
+              "hash": {
+                "description": "hex chain hash of the audit entry",
+                "type": "string"
+              },
+              "prevHash": {
+                "description": "hex chain hash of the entry before it",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "orgId",
+              "actor",
+              "target",
+              "detail",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "title": "rights.retention.update",
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+                "description": "event id; equal to the x-bivrotha-delivery header"
+              },
+              "type": {
+                "type": "string",
+                "const": "rights.retention.update"
+              },
+              "orgId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+              },
+              "actor": {
+                "type": "string",
+                "description": "user id, service-account id, or agent:<user>"
+              },
+              "target": {
+                "description": "id or name of the resource the action touched",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
                 "additionalProperties": {}
               },
               "createdAt": {

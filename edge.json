@@ -5,7 +5,7 @@
   },
   "info": {
     "title": "Bivrotha Edge API",
-    "version": "2026-12-20",
+    "version": "2026-12-25",
     "x-semver": "1.4.0",
     "description": "The data plane: ingest events, read profiles, recommend and consent revoke. Served by the edge itself at GET /v1/openapi.json. The management API is a separate document at https://app.bivrotha.com/api/v1/openapi.json. Guide: https://bivrotha.com/docs/edge-api Machine-readable contract: every operation carries x-credentials (which of secret, bearer and public it accepts; [] means none of the three) and x-rate-limit ({scope, perSecond, burst, counter}; scope key+ip is the shared live limit per property and per client IP (calls with a secret key or server token skip the client IP bucket), import is the separate import limit, property is a per-property limit of that route, none means the route has no request-rate limit). The numbers are the published defaults: 200 requests/s per property and per client IP with bursts of 2x, 10x that per organisation, imports at a fifth of the live rate on separate counters. Every response carries RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset and RateLimit-Policy for the tightest bucket, and a 429 names the bucket in `scope`. GET /v1/limits returns the values this edge enforces, bucket by bucket.",
     "x-bv-vocabulary": {
@@ -5742,7 +5742,6 @@
         },
         "x-credentials": [],
         "x-meter": "none",
-        "x-quota-exempt": true,
         "x-since": "2026-12-25",
         "x-sdk-name": "consent.sync.get",
         "x-sdk-aliases": [
@@ -42219,6 +42218,7 @@
               "pass_used",
               "pass_same_org",
               "pass_declined",
+              "product_not_permitted",
               "idempotency_in_progress",
               "idempotency_key_reused",
               "reserved_subject_prefix",
@@ -43115,6 +43115,7 @@
                   "pass_used",
                   "pass_same_org",
                   "pass_declined",
+                  "product_not_permitted",
                   "idempotency_in_progress",
                   "idempotency_key_reused",
                   "reserved_subject_prefix",
