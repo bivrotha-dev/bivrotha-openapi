@@ -241441,10 +241441,7 @@
           "bearer"
         ],
         "x-rate-limit": {
-          "scope": "key+ip",
-          "perSecond": 200,
-          "burst": 400,
-          "counter": "read"
+          "scope": "none"
         },
         "x-meter": "none",
         "x-quota-exempt": true,
@@ -241618,6 +241615,24 @@
                       }
                     }
                   }
+                },
+                "example": {
+                  "results": [
+                    {
+                      "subject": "u_1",
+                      "etag": "\"a1\"",
+                      "checks": [
+                        {
+                          "purpose": "marketing",
+                          "channel": "email",
+                          "product": "lucida",
+                          "allowed": true,
+                          "reason": "granted",
+                          "noticeVersion": "3"
+                        }
+                      ]
+                    }
+                  ]
                 }
               }
             },
@@ -241629,6 +241644,22 @@
           },
           "304": {
             "description": "One subject, unchanged since the ETag sent."
+          },
+          "400": {
+            "$ref": "#/components/responses/EdgeError"
+          },
+          "401": {
+            "$ref": "#/components/responses/EdgeError"
+          },
+          "403": {
+            "$ref": "#/components/responses/EdgeError"
+          },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
+          "503": {
+            "$ref": "#/components/responses/EdgeError"
           }
         },
         "x-error-codes": {
@@ -241640,6 +241671,9 @@
           ],
           "403": [
             "insufficient_scope"
+          ],
+          "429": [
+            "rate_limited"
           ],
           "503": [
             "store_unavailable"
@@ -243174,6 +243208,16 @@
                       "type": "integer"
                     }
                   }
+                },
+                "example": {
+                  "choices": {
+                    "preferences": true,
+                    "statistics": true,
+                    "marketing": false
+                  },
+                  "stamp": "s9",
+                  "version": 3,
+                  "utc": 1700000000000
                 }
               }
             },
@@ -243183,8 +243227,18 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/EdgeError"
+          },
           "404": {
             "description": "Nothing to pre-fill."
+          },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
+          "503": {
+            "$ref": "#/components/responses/EdgeError"
           }
         },
         "x-error-codes": {
@@ -243193,6 +243247,9 @@
           ],
           "404": [
             "unknown_property"
+          ],
+          "429": [
+            "rate_limited"
           ],
           "503": [
             "store_unavailable"
@@ -243259,7 +243316,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/consent/sync/<propertyId>\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/consent/sync/<propertyId>\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"choices\":{\"preferences\":true,\"statistics\":true,\"marketing\":false},\"stamp\":\"s9\",\"version\":3,\"utc\":1700000000000}'"
           }
         ],
         "parameters": [
@@ -243308,6 +243365,16 @@
                     "type": "integer"
                   }
                 }
+              },
+              "example": {
+                "choices": {
+                  "preferences": true,
+                  "statistics": true,
+                  "marketing": false
+                },
+                "stamp": "s9",
+                "version": 3,
+                "utc": 1700000000000
               }
             }
           }
@@ -243321,8 +243388,24 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/EdgeError"
+          },
+          "401": {
+            "$ref": "#/components/responses/EdgeError"
+          },
+          "404": {
+            "$ref": "#/components/responses/EdgeError"
+          },
           "409": {
             "description": "A newer answer is stored."
+          },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
+          "503": {
+            "$ref": "#/components/responses/EdgeError"
           }
         },
         "x-error-codes": {
@@ -243334,6 +243417,9 @@
           ],
           "404": [
             "unknown_property"
+          ],
+          "429": [
+            "rate_limited"
           ],
           "503": [
             "store_unavailable"
@@ -258693,7 +258779,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/pass\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/pass\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"u_1\"}'"
           }
         ],
         "requestBody": {
@@ -258711,6 +258797,9 @@
                 "required": [
                   "subject"
                 ]
+              },
+              "example": {
+                "subject": "u_1"
               }
             }
           }
@@ -258734,6 +258823,11 @@
                       "type": "string"
                     }
                   }
+                },
+                "example": {
+                  "pass": "np_example",
+                  "expires_at": "2026-12-25T12:05:00Z",
+                  "network_id": "net_example"
                 }
               }
             },
@@ -258889,7 +258983,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/present\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/present\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"anon_9\",\"pass\":\"np_example\"}'"
           }
         ],
         "requestBody": {
@@ -258912,6 +259006,10 @@
                   "subject",
                   "pass"
                 ]
+              },
+              "example": {
+                "subject": "anon_9",
+                "pass": "np_example"
               }
             }
           }
@@ -258934,6 +259032,12 @@
                       "type": "string"
                     }
                   }
+                },
+                "example": {
+                  "granted": [
+                    "network_linking"
+                  ],
+                  "network_id": "net_example"
                 }
               }
             },
@@ -259686,11 +259790,104 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "profileId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "links": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "method": {
+                            "type": "string"
+                          },
+                          "confidence": {
+                            "type": "number"
+                          },
+                          "product": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "sourceId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "eventId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "at": {
+                            "type": "string"
+                          },
+                          "rule": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mergeId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "profileId": "0198a2c4-7b21-7c3e-9d10-2f4b8a6c1e55",
+                  "links": [
+                    {
+                      "kind": "atlas_user",
+                      "id": "user_example",
+                      "method": "sdk_identify",
+                      "confidence": 1,
+                      "product": "atlas",
+                      "sourceId": null,
+                      "eventId": null,
+                      "at": "2026-12-18T10:00:00.000Z",
+                      "rule": null,
+                      "mergeId": null
+                    }
+                  ]
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -259702,11 +259899,47 @@
           "403": {
             "$ref": "#/components/responses/EdgeError"
           },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
           "503": {
-            "$ref": "#/components/responses/EdgeError"
+            "$ref": "#/components/responses/EdgeError",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff."
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable"
+          ]
+        },
         "x-sdk-name": "identity.links",
         "x-sdk-aliases": [
           "listIdentityLinks"
@@ -259805,11 +260038,58 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "mergeId": {
+                      "type": "string"
+                    },
+                    "kept": {
+                      "type": "string"
+                    },
+                    "restored": {
+                      "type": "string"
+                    },
+                    "eventsMoved": {
+                      "type": "integer"
+                    },
+                    "traitsMoved": {
+                      "type": "integer"
+                    },
+                    "signalsMoved": {
+                      "type": "integer"
+                    },
+                    "preferences": {
+                      "type": "object",
+                      "additionalProperties": true
+                    },
+                    "scoresCleared": {
+                      "type": "integer"
+                    }
+                  }
+                },
+                "example": {
+                  "mergeId": "m_example",
+                  "kept": "0198a2c4-7b21-7c3e-9d10-2f4b8a6c1e55",
+                  "restored": "0198a2c4-9e02-7c3e-9d10-2f4b8a6c1e55",
+                  "eventsMoved": 3,
+                  "traitsMoved": 0,
+                  "signalsMoved": 1
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -259830,11 +260110,50 @@
           "409": {
             "$ref": "#/components/responses/EdgeError"
           },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
           "503": {
-            "$ref": "#/components/responses/EdgeError"
+            "$ref": "#/components/responses/EdgeError",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff."
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable"
+          ]
+        },
         "x-sdk-name": "identity.deleteLinks",
         "x-sdk-aliases": [
           "undoIdentityLink"
@@ -262714,10 +263033,33 @@
                     "interests",
                     "rule"
                   ]
+                },
+                "example": {
+                  "interests": [
+                    {
+                      "node": "private/brand/nike",
+                      "score": 0.6,
+                      "source": "network",
+                      "exportable": false
+                    }
+                  ],
+                  "rule": "network_first_session"
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -264048,6 +264390,12 @@
                 "required": [
                   "subject"
                 ]
+              },
+              "example": {
+                "subject": "u_1",
+                "purpose": "unsubscribe",
+                "channel": "email",
+                "topic": "product_news"
               }
             }
           }
@@ -264114,10 +264462,31 @@
                     "url",
                     "expiresAt"
                   ]
+                },
+                "example": {
+                  "token": "pl_example",
+                  "linkId": "0198a2c4-7b21-7c3e-9d10-2f4b8a6c1e55",
+                  "kind": "unsubscribe",
+                  "channel": "email",
+                  "topic": "product_news",
+                  "expiresAt": "2027-01-18T00:00:00Z",
+                  "url": "https://app.bivrotha.com/preferences/pl_example"
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -264132,8 +264501,13 @@
           "403": {
             "$ref": "#/components/responses/EdgeError"
           },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
           "503": {
-            "$ref": "#/components/responses/EdgeError"
+            "$ref": "#/components/responses/EdgeError",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff."
           }
         },
         "security": [
@@ -264156,6 +264530,30 @@
           "counter": "live"
         },
         "x-meter": "none",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable"
+          ]
+        },
         "x-sdk-name": "preferences.links",
         "x-sdk-aliases": [
           "createPreferenceLink"
@@ -264164,7 +264562,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/links\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/links\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"u_1\",\"purpose\":\"unsubscribe\",\"channel\":\"email\",\"topic\":\"product_news\"}'"
           }
         ],
         "x-since": "2026-12-20",
@@ -264238,6 +264636,9 @@
                     "type": "string"
                   }
                 }
+              },
+              "example": {
+                "subject": "u_1"
               }
             }
           }
@@ -264257,10 +264658,25 @@
                   "required": [
                     "revoked"
                   ]
+                },
+                "example": {
+                  "revoked": 2
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -264275,8 +264691,13 @@
           "403": {
             "$ref": "#/components/responses/EdgeError"
           },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
           "503": {
-            "$ref": "#/components/responses/EdgeError"
+            "$ref": "#/components/responses/EdgeError",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff."
           }
         },
         "security": [
@@ -264299,6 +264720,30 @@
           "counter": "live"
         },
         "x-meter": "none",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable"
+          ]
+        },
         "x-sdk-name": "preferences.linksRevoke",
         "x-sdk-aliases": [
           "revokePreferenceLinks"
@@ -264307,7 +264752,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/links/revoke\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/links/revoke\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"u_1\"}'"
           }
         ],
         "x-since": "2026-12-20",
@@ -264486,6 +264931,11 @@
                     ]
                   }
                 ]
+              },
+              "example": {
+                "subject": "u_1",
+                "channel": "email",
+                "topic": "product_news"
               }
             }
           }
@@ -264659,10 +265109,34 @@
                       ]
                     }
                   ]
+                },
+                "example": {
+                  "subject": "u_1",
+                  "channel": "email",
+                  "topic": "product_news",
+                  "send": false,
+                  "reason": "opted_out",
+                  "rule": "subscription:unsubscribed",
+                  "earliestSendAt": null,
+                  "digest": null,
+                  "language": "en",
+                  "format": null
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -264677,8 +265151,13 @@
           "403": {
             "$ref": "#/components/responses/EdgeError"
           },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
           "503": {
-            "$ref": "#/components/responses/EdgeError"
+            "$ref": "#/components/responses/EdgeError",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff."
           }
         },
         "security": [
@@ -264701,6 +265180,30 @@
           "counter": "live"
         },
         "x-meter": "none",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable"
+          ]
+        },
         "x-sdk-name": "preferences.resolve",
         "x-sdk-aliases": [
           "resolvePreferences"
@@ -264709,7 +265212,7 @@
           {
             "lang": "Shell",
             "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/resolve\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/resolve\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"u_1\",\"channel\":\"email\",\"topic\":\"product_news\"}'"
           }
         ],
         "x-since": "2026-12-20",
@@ -272374,6 +272877,18 @@
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -272398,9 +272913,13 @@
             "$ref": "#/components/responses/EdgeError"
           },
           "503": {
-            "$ref": "#/components/responses/EdgeError"
+            "$ref": "#/components/responses/EdgeError",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff."
           }
         },
+        "x-sdk-aliases": [
+          "getProfileTargeting"
+        ],
         "servers": [
           {
             "url": "https://edge.bivrotha.com",
@@ -273487,10 +274006,28 @@
                     "key",
                     "reason"
                   ]
+                },
+                "example": {
+                  "kind": "interest",
+                  "key": "private/brand/nike",
+                  "reason": "Seen in 4 product views in the last 30 days",
+                  "correctable": true
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -273505,8 +274042,13 @@
           "403": {
             "$ref": "#/components/responses/EdgeError"
           },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
+          },
           "503": {
-            "$ref": "#/components/responses/EdgeError"
+            "$ref": "#/components/responses/EdgeError",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff."
           }
         },
         "security": [
@@ -273529,6 +274071,30 @@
           "counter": "live"
         },
         "x-meter": "none",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable"
+          ]
+        },
         "x-sdk-name": "profiles.why",
         "x-sdk-aliases": [
           "explainProfileValue"
@@ -275647,7 +276213,77 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object"
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "ids"
+                    ],
+                    "properties": {
+                      "ids": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 20,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "kind",
+                            "id"
+                          ],
+                          "properties": {
+                            "kind": {
+                              "type": "string"
+                            },
+                            "id": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "subjects"
+                    ],
+                    "properties": {
+                      "subjects": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 1000,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "ids"
+                          ],
+                          "properties": {
+                            "ids": {
+                              "type": "array",
+                              "minItems": 1,
+                              "maxItems": 20,
+                              "items": {
+                                "type": "object",
+                                "required": [
+                                  "kind",
+                                  "id"
+                                ],
+                                "properties": {
+                                  "kind": {
+                                    "type": "string"
+                                  },
+                                  "id": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                ]
               },
               "example": {
                 "ids": [
@@ -275666,11 +276302,280 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "profileId"
+                      ],
+                      "properties": {
+                        "profileId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "confidence": {
+                          "type": "number"
+                        },
+                        "ids": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "links": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string"
+                              },
+                              "id": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "method": {
+                                "type": "string"
+                              },
+                              "confidence": {
+                                "type": "number"
+                              },
+                              "product": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "sourceId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "eventId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "at": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "mergeId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "otherProfileIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "ownerSpace": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "orgId": {
+                                "type": "string"
+                              },
+                              "profileId": {
+                                "type": "string"
+                              },
+                              "ids": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "results"
+                      ],
+                      "properties": {
+                        "results": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "required": [
+                              "profileId"
+                            ],
+                            "properties": {
+                              "profileId": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "confidence": {
+                                "type": "number"
+                              },
+                              "ids": {
+                                "type": "object",
+                                "additionalProperties": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string"
+                                  }
+                                }
+                              },
+                              "links": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "kind": {
+                                      "type": "string"
+                                    },
+                                    "id": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "method": {
+                                      "type": "string"
+                                    },
+                                    "confidence": {
+                                      "type": "number"
+                                    },
+                                    "product": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "sourceId": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "eventId": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "at": {
+                                      "type": "string"
+                                    },
+                                    "rule": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "mergeId": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  }
+                                }
+                              },
+                              "otherProfileIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "ownerSpace": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "orgId": {
+                                      "type": "string"
+                                    },
+                                    "profileId": {
+                                      "type": "string"
+                                    },
+                                    "ids": {
+                                      "type": "object",
+                                      "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                          "type": "string"
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "example": {
+                  "profileId": "0198a2c4-7b21-7c3e-9d10-2f4b8a6c1e55",
+                  "confidence": 1,
+                  "ids": {
+                    "atlas_user": [
+                      "user_example"
+                    ]
+                  },
+                  "links": [
+                    {
+                      "kind": "atlas_user",
+                      "id": "user_example",
+                      "method": "sdk_identify",
+                      "confidence": 1,
+                      "product": "atlas",
+                      "sourceId": null,
+                      "eventId": null,
+                      "at": "2026-12-18T10:00:00.000Z",
+                      "rule": null,
+                      "mergeId": null
+                    }
+                  ]
                 }
               }
             },
             "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
               }
@@ -275686,13 +276591,49 @@
             "$ref": "#/components/responses/EdgeError"
           },
           "429": {
-            "$ref": "#/components/responses/EdgeError"
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
           },
           "503": {
-            "$ref": "#/components/responses/EdgeError"
+            "$ref": "#/components/responses/EdgeError",
+            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff."
           }
         },
         "x-meter": "none",
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable"
+          ]
+        },
         "x-sdk-name": "resolve.create",
         "x-sdk-aliases": [
           "resolveIdentity"
@@ -275962,6 +276903,10 @@
                 "$ref": "#/components/headers/API-Version"
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
           }
         },
         "security": [],
@@ -275987,6 +276932,11 @@
         ],
         "x-since": "2026-12-25",
         "x-meter": "none",
+        "x-error-codes": {
+          "429": [
+            "rate_limited"
+          ]
+        },
         "parameters": [
           {
             "name": "API-Version",
@@ -278786,6 +279736,10 @@
                 "$ref": "#/components/headers/API-Version"
               }
             }
+          },
+          "429": {
+            "$ref": "#/components/responses/EdgeError",
+            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
           }
         },
         "security": [],
@@ -278811,6 +279765,11 @@
         ],
         "x-since": "2026-12-25",
         "x-meter": "none",
+        "x-error-codes": {
+          "429": [
+            "rate_limited"
+          ]
+        },
         "parameters": [
           {
             "name": "API-Version",
@@ -661343,11 +662302,6 @@
                 "code": "unknown_seed",
                 "status": 404,
                 "meaning": "`POST /v1/lookalike/score` named a seed the org does not have. List the seeds with `GET /api/v1/lookalike/seeds`."
-              },
-              {
-                "code": "invalid_json",
-                "status": 400,
-                "meaning": "The request body is not the JSON the route takes."
               },
               {
                 "code": "product_not_permitted",
