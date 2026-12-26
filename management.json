@@ -483075,8 +483075,6 @@
               "account:write",
               "agents:read",
               "agents:write",
-              "analytics:read",
-              "analytics:write",
               "aspects:read",
               "aspects:write",
               "assistant:read",
