@@ -661345,6 +661345,12 @@
                 "meaning": "`POST /v1/lookalike/score` named a seed the org does not have. List the seeds with `GET /api/v1/lookalike/seeds`."
               },
               {
+                "code": "product_not_permitted",
+                "status": 403,
+                "meaning": "No field permission is set for this product.",
+                "fix": "`PUT /api/v1/integrations/{id}/fields`"
+              },
+              {
                 "code": "network_consent_required",
                 "status": 403,
                 "meaning": "There is no verified network_linking grant standing for this person."
