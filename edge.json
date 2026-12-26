@@ -7,7 +7,7 @@
     "title": "Bivrotha Edge API",
     "version": "2026-12-20",
     "x-semver": "1.4.0",
-    "description": "The data plane: ingest events, read profiles, recommend, flags and consent revoke. Served by the edge itself at GET /v1/openapi.json. The management API is a separate document at https://app.bivrotha.com/api/v1/openapi.json. Guide: https://bivrotha.com/docs/edge-api Machine-readable contract: every operation carries x-credentials (which of secret, bearer and public it accepts; [] means none of the three) and x-rate-limit ({scope, perSecond, burst, counter}; scope key+ip is the shared live limit per property and per client IP (calls with a secret key or server token skip the client IP bucket), import is the separate import limit, property is a per-property limit of that route, none means the route has no request-rate limit). The numbers are the published defaults: 200 requests/s per property and per client IP with bursts of 2x, 10x that per organisation, imports at a fifth of the live rate on separate counters. Every response carries RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset and RateLimit-Policy for the tightest bucket, and a 429 names the bucket in `scope`. GET /v1/limits returns the values this edge enforces, bucket by bucket.",
+    "description": "The data plane: ingest events, read profiles, recommend and consent revoke. Served by the edge itself at GET /v1/openapi.json. The management API is a separate document at https://app.bivrotha.com/api/v1/openapi.json. Guide: https://bivrotha.com/docs/edge-api Machine-readable contract: every operation carries x-credentials (which of secret, bearer and public it accepts; [] means none of the three) and x-rate-limit ({scope, perSecond, burst, counter}; scope key+ip is the shared live limit per property and per client IP (calls with a secret key or server token skip the client IP bucket), import is the separate import limit, property is a per-property limit of that route, none means the route has no request-rate limit). The numbers are the published defaults: 200 requests/s per property and per client IP with bursts of 2x, 10x that per organisation, imports at a fifth of the live rate on separate counters. Every response carries RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset and RateLimit-Policy for the tightest bucket, and a 429 names the bucket in `scope`. GET /v1/limits returns the values this edge enforces, bucket by bucket.",
     "x-bv-vocabulary": {
       "version": "1.2.0",
       "streams": [
@@ -79,9 +79,6 @@
     },
     {
       "name": "recommend"
-    },
-    {
-      "name": "flags"
     },
     {
       "name": "consent"
@@ -4311,6 +4308,239 @@
         }
       }
     },
+    "/v1/consent/check": {
+      "post": {
+        "tags": [
+          "consent"
+        ],
+        "operationId": "checkConsent",
+        "summary": "May this product do this to this person now? Up to 1,000 people per request.",
+        "description": "Ask before you act. Send `subject` (one) or `subjects` (up to 1,000) and `checks` (up to 20), each `{purpose, channel?, product, region?}`. Each answer says `allowed`, `reason`, `receiptId`, `noticeVersion`, `regionRow` and `expiresAt`. `channel` (email, sms, push, discord_dm, in_app) asks the separate answer under `messaging`.\n\nEach subject's result carries an `etag`. For one subject it is also the `ETag` header: send it back in `If-None-Match` for 304. For a batch send `etags: {subject: etag}` and an unchanged person answers `{unchanged: true}`.\n\nThe key needs only `consent:read`. More than 100 subjects count against the batch limit.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "read"
+        },
+        "x-meter": "none",
+        "x-quota-exempt": true,
+        "x-since": "2026-12-25",
+        "x-sdk-name": "consent.check",
+        "x-sdk-aliases": [
+          "checkConsent"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/consent/check\" -H \"X-Bivrotha-Property: $BV_PROPERTY\" -H \"X-Bivrotha-Secret: $BV_SECRET\" -H \"content-type: application/json\" -d '{\"subject\":\"user_42\",\"checks\":[{\"purpose\":\"analytics\",\"product\":\"web\"}]}'"
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/consent/check\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"user_42\",\"checks\":[{\"purpose\":\"messaging\",\"channel\":\"email\",\"product\":\"newsletter\",\"region\":\"DE\"}]}'"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "checks"
+                ],
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "subjects": {
+                    "type": "array",
+                    "maxItems": 1000,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "checks": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "purpose",
+                        "product"
+                      ],
+                      "properties": {
+                        "purpose": {
+                          "type": "string"
+                        },
+                        "channel": {
+                          "type": "string",
+                          "enum": [
+                            "email",
+                            "sms",
+                            "push",
+                            "discord_dm",
+                            "in_app"
+                          ]
+                        },
+                        "product": {
+                          "type": "string"
+                        },
+                        "region": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "etags": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                }
+              },
+              "example": {
+                "subject": "user_42",
+                "checks": [
+                  {
+                    "purpose": "messaging",
+                    "channel": "email",
+                    "product": "newsletter",
+                    "region": "DE"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "`results`, one per subject in the order asked.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "results": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "subject": {
+                            "type": "string"
+                          },
+                          "etag": {
+                            "type": "string"
+                          },
+                          "unchanged": {
+                            "type": "boolean"
+                          },
+                          "checks": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "allowed": {
+                                  "type": "boolean"
+                                },
+                                "reason": {
+                                  "type": "string"
+                                },
+                                "receiptId": {
+                                  "type": "string"
+                                },
+                                "noticeVersion": {
+                                  "type": "string"
+                                },
+                                "purpose": {
+                                  "type": "string"
+                                },
+                                "channel": {
+                                  "type": "string"
+                                },
+                                "product": {
+                                  "type": "string"
+                                },
+                                "regionRow": {
+                                  "type": "object",
+                                  "properties": {
+                                    "region": {
+                                      "type": "string"
+                                    },
+                                    "mode": {
+                                      "type": "string"
+                                    },
+                                    "scope": {
+                                      "type": "string"
+                                    },
+                                    "source": {
+                                      "type": "string"
+                                    }
+                                  }
+                                },
+                                "expiresAt": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "304": {
+            "description": "One subject, unchanged since the ETag sent."
+          }
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "bad_secret"
+          ],
+          "403": [
+            "insufficient_scope"
+          ],
+          "503": [
+            "store_unavailable"
+          ]
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
+      }
+    },
     "/v1/consent/lookup": {
       "post": {
         "tags": [
@@ -5462,6 +5692,211 @@
             "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/consent/self\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"dev-1\",\"purposes\":[\"advertising\"]}'"
           }
         ]
+      }
+    },
+    "/v1/consent/sync/{propertyId}": {
+      "get": {
+        "tags": [
+          "consent"
+        ],
+        "operationId": "getConsentSync",
+        "summary": "What the signed-in person already answered, for a banner to pre-fill",
+        "description": "Called by the consent platform's banner from the visitor's browser with the signed sync token your server issues for that person. 404 when there is nothing complete to pre-fill, so the banner asks.",
+        "security": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-credentials": [],
+        "x-meter": "none",
+        "x-quota-exempt": true,
+        "x-since": "2026-12-25",
+        "x-sdk-name": "consent.sync.get",
+        "x-sdk-aliases": [
+          "getConsentSync"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/consent/sync/$BV_PROPERTY\" -H \"Authorization: Bearer $SYNC_TOKEN\""
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/consent/sync/<propertyId>\""
+          }
+        ],
+        "parameters": [
+          {
+            "name": "propertyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "`{choices: {preferences, statistics, marketing}, stamp, version, utc}`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "choices": {
+                      "type": "object",
+                      "properties": {
+                        "preferences": {
+                          "type": "boolean"
+                        },
+                        "statistics": {
+                          "type": "boolean"
+                        },
+                        "marketing": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "stamp": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer"
+                    },
+                    "utc": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "404": {
+            "description": "Nothing to pre-fill."
+          }
+        },
+        "x-error-codes": {
+          "401": [
+            "bad_token"
+          ],
+          "404": [
+            "unknown_property"
+          ],
+          "503": [
+            "store_unavailable"
+          ]
+        }
+      },
+      "post": {
+        "tags": [
+          "consent"
+        ],
+        "operationId": "putConsentSync",
+        "summary": "Record the decision the person just made on the banner",
+        "security": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-credentials": [],
+        "x-meter": "none",
+        "x-quota-exempt": true,
+        "x-since": "2026-12-25",
+        "x-sdk-name": "consent.sync.put",
+        "x-sdk-aliases": [
+          "putConsentSync"
+        ],
+        "description": "Called by the banner after each explicit decision, with the same signed sync token as the read.",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/consent/sync/$BV_PROPERTY\" -H \"Authorization: Bearer $SYNC_TOKEN\" -H \"content-type: application/json\" -d '{\"choices\":{\"preferences\":true,\"statistics\":true,\"marketing\":false},\"stamp\":\"s1\"}'"
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/consent/sync/<propertyId>\" \\\n  -H \"content-type: application/json\""
+          }
+        ],
+        "parameters": [
+          {
+            "name": "propertyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "choices",
+                  "stamp"
+                ],
+                "properties": {
+                  "choices": {
+                    "type": "object"
+                  },
+                  "stamp": {
+                    "type": "string"
+                  },
+                  "version": {
+                    "type": "integer"
+                  },
+                  "utc": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Stored.",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "409": {
+            "description": "A newer answer is stored."
+          }
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "bad_token"
+          ],
+          "404": [
+            "unknown_property"
+          ],
+          "503": [
+            "store_unavailable"
+          ]
+        }
       }
     },
     "/v1/consent/webhook": {
@@ -6771,7 +7206,7 @@
     "/v1/debug-token": {
       "get": {
         "tags": [
-          "flags"
+          "meta"
         ],
         "operationId": "getDebugToken",
         "summary": "Check a signed debug link of the browser SDK's overlay",
@@ -13537,469 +13972,6 @@
         "x-meter": "none"
       }
     },
-    "/v1/flags": {
-      "get": {
-        "tags": [
-          "flags"
-        ],
-        "operationId": "getFlags",
-        "summary": "The property's flag document, evaluated client-side",
-        "description": "Browsers: public key in ?k= (not a header) with an allowed Origin; the response is publicly cacheable. Servers: X-Bivrotha-Property + X-Bivrotha-Secret or a bearer token; the response is private. A rejected credential answers with its reason: 401 (missing_key, unknown_key, bad_secret, bad_token), 403 (origin_not_allowed, secret_key_in_browser, ip_not_allowed), 421 wrong_region for a property pinned to another region. ?subject= adds that subject to the document (server credentials; PRD-4, AJ-68, AJ-69): `traits` (stored and computed traits and predicted.<model> scores that some rule reads), `segments` (the audience ids the subject is in), `preferences` (stated preferences that some rule reads) and `bucketId` (the person's first seen id, for flags with bucket_by first_seen_id). Without the personalization purpose for the subject the lists are empty. That response is private, no-store. Supports If-None-Match.",
-        "parameters": [
-          {
-            "name": "k",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "subject",
-            "in": "query",
-            "description": "The subject to look up: adds its audiences, traits, preferences and first seen id (AJ-69)",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Flags",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FlagsDocument"
-                },
-                "example": {
-                  "subject": "anon_42",
-                  "traits": {
-                    "predicted.likely_to_buy_7d": 0.64
-                  },
-                  "flags": [
-                    {
-                      "key": "checkout_v2",
-                      "enabled": true,
-                      "default_variant": "control",
-                      "variants": [
-                        {
-                          "key": "control",
-                          "weight": 50
-                        },
-                        {
-                          "key": "treatment",
-                          "weight": 50
-                        }
-                      ],
-                      "rollout_pct": 100
-                    }
-                  ]
-                }
-              }
-            },
-            "headers": {
-              "Cache-Control": {
-                "description": "`public, max-age=30` for a browser's public key in ?k= (no stale-while-revalidate: no HTTP cache serves a document older than 30 s, so a kill switch reaches a browser that does not stream within 30 s of its next evaluation); `private, max-age=30` for server credentials; `private, no-store` with ?subject=.",
-                "schema": {
-                  "type": "string"
-                }
-              },
-              "API-Version": {
-                "$ref": "#/components/headers/API-Version"
-              }
-            }
-          },
-          "304": {
-            "description": "Not modified"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "421": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error",
-            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "propertySecret": [],
-            "propertyId": []
-          },
-          {
-            "bearer": []
-          },
-          {
-            "publicKey": []
-          }
-        ],
-        "x-credentials": [
-          "secret",
-          "bearer",
-          "public"
-        ],
-        "x-rate-limit": {
-          "scope": "none"
-        },
-        "x-error-codes": {
-          "401": [
-            "missing_key",
-            "unknown_key",
-            "bad_secret",
-            "bad_token"
-          ],
-          "403": [
-            "ip_not_allowed",
-            "insufficient_scope",
-            "server_only",
-            "origin_not_allowed",
-            "app_not_allowed",
-            "secret_key_in_browser"
-          ],
-          "404": [
-            "not_found",
-            "unknown_property"
-          ],
-          "421": [
-            "wrong_region"
-          ],
-          "429": [
-            "rate_limited"
-          ],
-          "503": [
-            "edge_unreachable",
-            "auth_unavailable",
-            "flags_unavailable"
-          ]
-        },
-        "x-sdk-name": "flags.get",
-        "x-sdk-aliases": [
-          "getFlags"
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "Shell",
-            "label": "curl",
-            "source": "curl -s \"https://edge.bivrotha.com/v1/flags\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
-          },
-          {
-            "lang": "TypeScript",
-            "label": "Node",
-            "source": "import { Bivrotha } from \"@bivrotha/node\";\n\nconst bv = new Bivrotha({ apiKey: process.env.BIVROTHA_SECRET_KEY, propertyId: process.env.BIVROTHA_PROPERTY });\nawait bv.flagsDocument();"
-          }
-        ],
-        "x-since": "2026-12-17",
-        "x-meter": "none"
-      }
-    },
-    "/v1/flags/stream": {
-      "get": {
-        "tags": [
-          "flags"
-        ],
-        "operationId": "streamFlags",
-        "summary": "Server-sent events: the flag document again whenever it changes. Same credentials as GET /v1/flags.",
-        "parameters": [
-          {
-            "name": "k",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "text/event-stream",
-            "content": {
-              "text/event-stream": {
-                "schema": {
-                  "type": "string"
-                },
-                "x-sse-events": [
-                  {
-                    "event": "flags",
-                    "description": "The whole flag document, sent first and again whenever it changes; the SSE id is its ETag (send it back as Last-Event-ID).",
-                    "data": {
-                      "$ref": "#/components/schemas/FlagsDocument"
-                    }
-                  }
-                ],
-                "example": "event: flags\nid: W/\"8f2a6c1d\"\ndata: {\"subject\":\"anon_42\",\"traits\":{\"predicted.likely_to_buy_7d\":0.64},\"flags\":[{\"key\":\"checkout_v2\",\"enabled\":true,\"default_variant\":\"control\",\"variants\":[{\"key\":\"control\",\"weight\":50},{\"key\":\"treatment\",\"weight\":50}],\"rollout_pct\":100}]}\n\n"
-              }
-            },
-            "headers": {
-              "API-Version": {
-                "$ref": "#/components/headers/API-Version"
-              }
-            }
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "421": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error",
-            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
-          }
-        },
-        "security": [
-          {
-            "propertySecret": [],
-            "propertyId": []
-          },
-          {
-            "bearer": []
-          },
-          {
-            "publicKey": []
-          }
-        ],
-        "x-credentials": [
-          "secret",
-          "bearer",
-          "public"
-        ],
-        "x-rate-limit": {
-          "scope": "none"
-        },
-        "x-error-codes": {
-          "401": [
-            "missing_key",
-            "unknown_key",
-            "bad_secret",
-            "bad_token"
-          ],
-          "403": [
-            "ip_not_allowed",
-            "insufficient_scope",
-            "server_only",
-            "origin_not_allowed",
-            "app_not_allowed",
-            "secret_key_in_browser"
-          ],
-          "404": [
-            "not_found",
-            "unknown_property"
-          ],
-          "421": [
-            "wrong_region"
-          ],
-          "429": [
-            "rate_limited"
-          ]
-        },
-        "x-sdk-name": "flags.stream",
-        "x-sdk-aliases": [
-          "streamFlags"
-        ],
-        "description": "Server-sent events: the flag document again whenever it changes. Same credentials as GET /v1/flags.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `not_found`, `unknown_property`, `wrong_region`; a 429 `rate_limited` carries `retryAfter`.",
-        "x-codeSamples": [
-          {
-            "lang": "Shell",
-            "label": "curl",
-            "source": "curl -s \"https://edge.bivrotha.com/v1/flags/stream\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
-          }
-        ],
-        "x-since": "2026-12-17",
-        "x-meter": "none"
-      }
-    },
-    "/v1/flags/usage": {
-      "post": {
-        "tags": [
-          "flags"
-        ],
-        "operationId": "reportFlagUsage",
-        "summary": "Report how often each flag variant was served (SDK counters)",
-        "description": "Each SDK counts its local flag decisions as `{flag key, variant} -> n` in memory and sends them here at most once a minute: a server SDK unless started with `usage: false`, a browser only while the visitor has granted the analytics purpose. Same credentials as `GET /v1/flags` (a browser's public key in `?k=` with an allowed Origin, a server's property secret or a bearer token). The counters carry no subject, identifier or attribute. At most 500 counters per request; counters of one flag and variant that repeat are added. A counter for a flag or variant the property does not have is dropped. The edge adds each counter to the property's day bucket (UTC); `GET /api/v1/flags/{key}/stats` and the `stale` marker read it. A call in test mode (`?test=1`) is accepted and not stored. Counts on no meter.",
-        "parameters": [
-          {
-            "name": "k",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "test",
-            "in": "query",
-            "description": "`1`: accepted and not stored",
-            "schema": {
-              "type": "string",
-              "enum": [
-                "1"
-              ]
-            }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FlagUsageReport"
-              },
-              "example": {
-                "counts": [
-                  {
-                    "key": "checkout_v2",
-                    "variant": "treatment",
-                    "n": 41
-                  },
-                  {
-                    "key": "checkout_v2",
-                    "variant": "control",
-                    "n": 39
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Stored",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FlagUsageAccepted"
-                },
-                "example": {
-                  "accepted": 2
-                }
-              }
-            },
-            "headers": {
-              "API-Version": {
-                "$ref": "#/components/headers/API-Version"
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "404": {
-            "$ref": "#/components/responses/Error"
-          },
-          "413": {
-            "$ref": "#/components/responses/Error"
-          },
-          "421": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error",
-            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds)."
-          },
-          "503": {
-            "$ref": "#/components/responses/Error"
-          }
-        },
-        "security": [
-          {
-            "propertySecret": [],
-            "propertyId": []
-          },
-          {
-            "bearer": []
-          },
-          {
-            "publicKey": []
-          }
-        ],
-        "x-credentials": [
-          "secret",
-          "bearer",
-          "public"
-        ],
-        "x-rate-limit": {
-          "scope": "none"
-        },
-        "x-since": "2026-12-19",
-        "x-meter": "none",
-        "x-error-codes": {
-          "400": [
-            "invalid_request"
-          ],
-          "401": [
-            "missing_key",
-            "unknown_key",
-            "bad_secret",
-            "bad_token"
-          ],
-          "403": [
-            "ip_not_allowed",
-            "insufficient_scope",
-            "server_only",
-            "origin_not_allowed",
-            "app_not_allowed",
-            "secret_key_in_browser"
-          ],
-          "404": [
-            "unknown_property"
-          ],
-          "413": [
-            "too_large"
-          ],
-          "421": [
-            "wrong_region"
-          ],
-          "429": [
-            "rate_limited"
-          ],
-          "503": [
-            "edge_unreachable",
-            "auth_unavailable",
-            "flags_unavailable"
-          ]
-        },
-        "x-sdk-name": "flags.usage",
-        "x-sdk-aliases": [
-          "reportFlagUsage"
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "Shell",
-            "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/flags/usage\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"counts\":[{\"key\":\"checkout_v2\",\"variant\":\"treatment\",\"n\":41},{\"key\":\"checkout_v2\",\"variant\":\"control\",\"n\":39}]}'"
-          }
-        ]
-      }
-    },
     "/v1/group": {
       "post": {
         "tags": [
@@ -15956,495 +15928,6 @@
         "description": "Deletes the group and its memberships; the member profiles stay. An id with no group is not an error: the answer is 200 with `deleted: false`."
       }
     },
-    "/v1/groups/{group}/analytics/query": {
-      "post": {
-        "tags": [
-          "analytics"
-        ],
-        "operationId": "queryGroupAnalytics",
-        "summary": "Run an analytics query over one group's events.",
-        "description": "The same body as the management analytics query, with groupId forced to the group. Dimensions are limited to event, time, country, device, source, utm_*, referrer, currency and the org's allowed attributes; trait.*, segment, property and flag.* answer 400 dimension_not_allowed. Counts under minCount are banded.",
-        "security": [
-          {
-            "propertySecret": [],
-            "propertyId": []
-          },
-          {
-            "bearer": []
-          },
-          {
-            "groupToken": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "group",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
-            }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Rows",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "rows"
-                  ],
-                  "properties": {
-                    "rows": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "additionalProperties": true,
-                        "properties": {
-                          "key": {
-                            "type": "string",
-                            "description": "The bucket, step or cohort the row is about."
-                          },
-                          "count": {
-                            "$ref": "#/components/schemas/BandedCount"
-                          }
-                        }
-                      }
-                    },
-                    "sampledRows": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "queryMs": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  }
-                },
-                "example": {
-                  "rows": [
-                    {
-                      "key": "2026-12-17",
-                      "count": 42
-                    },
-                    {
-                      "key": "2026-12-18",
-                      "count": {
-                        "value": null,
-                        "band": "<10"
-                      }
-                    }
-                  ],
-                  "sampledRows": 0,
-                  "queryMs": 18
-                }
-              }
-            },
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              },
-              "API-Version": {
-                "$ref": "#/components/headers/API-Version"
-              }
-            }
-          },
-          "400": {
-            "description": "dimension_not_allowed or invalid_request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "bad_token, bad_secret or missing_key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "rate_limited",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "additionalProperties": true,
-                "description": "A management analytics query; groupId and propertyId are forced to the group's.",
-                "properties": {
-                  "measure": {
-                    "description": "What to count: count, uniques, sessions, groups, or {sum|avg: ...}.",
-                    "oneOf": [
-                      {
-                        "type": "string"
-                      },
-                      {
-                        "type": "object",
-                        "additionalProperties": true,
-                        "properties": {
-                          "sum": {
-                            "type": "string"
-                          },
-                          "avg": {
-                            "type": "string"
-                          }
-                        }
-                      }
-                    ]
-                  },
-                  "by": {
-                    "type": "string",
-                    "description": "The breakdown dimension (event, a time grain, country, device, source, utm_* or an allowed attribute)."
-                  },
-                  "filters": {
-                    "type": "array",
-                    "maxItems": 10,
-                    "items": {
-                      "type": "object",
-                      "required": [
-                        "dim",
-                        "op"
-                      ],
-                      "properties": {
-                        "dim": {
-                          "type": "string"
-                        },
-                        "op": {
-                          "type": "string"
-                        },
-                        "value": {}
-                      }
-                    }
-                  },
-                  "tz": {
-                    "type": "string"
-                  }
-                }
-              },
-              "example": {
-                "measure": "count",
-                "by": "day",
-                "filters": [
-                  {
-                    "dim": "event",
-                    "op": "eq",
-                    "value": "order_completed"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "x-meter": "none",
-        "x-credentials": [
-          "secret",
-          "bearer"
-        ],
-        "x-rate-limit": {
-          "scope": "key+ip",
-          "perSecond": 200,
-          "burst": 400,
-          "counter": "live"
-        },
-        "x-since": "2026-12-19",
-        "x-error-codes": {
-          "400": [
-            "invalid_request"
-          ],
-          "401": [
-            "missing_key",
-            "bad_secret",
-            "bad_token"
-          ],
-          "403": [
-            "server_only",
-            "insufficient_scope",
-            "group_mismatch",
-            "group_token_route"
-          ],
-          "429": [
-            "rate_limited"
-          ]
-        },
-        "x-sdk-name": "groups.analyticsQuery",
-        "x-sdk-aliases": [
-          "queryGroupAnalytics"
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "Shell",
-            "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/groups/<group>/analytics/query\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"measure\":\"count\",\"by\":\"day\",\"filters\":[{\"dim\":\"event\",\"op\":\"eq\",\"value\":\"order_completed\"}]}'"
-          }
-        ]
-      }
-    },
-    "/v1/groups/{group}/analytics/{kind}": {
-      "get": {
-        "tags": [
-          "analytics"
-        ],
-        "operationId": "getGroupAnalytics",
-        "summary": "Series, breakdown, funnel or retention over one group's events.",
-        "description": "Series, breakdown, funnel or retention over one group's events, with the same limits as the query route: closed dimensions, counts under the organisation's minCount banded.",
-        "security": [
-          {
-            "propertySecret": [],
-            "propertyId": []
-          },
-          {
-            "bearer": []
-          },
-          {
-            "groupToken": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "group",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 256
-            }
-          },
-          {
-            "name": "kind",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "enum": [
-                "series",
-                "breakdown",
-                "funnel",
-                "retention"
-              ]
-            }
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Rows",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "required": [
-                    "rows"
-                  ],
-                  "properties": {
-                    "rows": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "additionalProperties": true,
-                        "properties": {
-                          "key": {
-                            "type": "string",
-                            "description": "The bucket, step or cohort the row is about."
-                          },
-                          "count": {
-                            "$ref": "#/components/schemas/BandedCount"
-                          }
-                        }
-                      }
-                    },
-                    "sampledRows": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "queryMs": {
-                      "type": "integer",
-                      "minimum": 0
-                    }
-                  }
-                },
-                "example": {
-                  "rows": [
-                    {
-                      "key": "2026-12-17",
-                      "count": 42
-                    },
-                    {
-                      "key": "2026-12-18",
-                      "count": {
-                        "value": null,
-                        "band": "<10"
-                      }
-                    }
-                  ],
-                  "sampledRows": 0,
-                  "queryMs": 18
-                }
-              }
-            },
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              },
-              "API-Version": {
-                "$ref": "#/components/headers/API-Version"
-              }
-            }
-          },
-          "401": {
-            "description": "bad_token, bad_secret or missing_key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "group_token_route, group_mismatch, insufficient_scope or server_only",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "rate_limited",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            },
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              }
-            }
-          }
-        },
-        "x-meter": "none",
-        "x-credentials": [
-          "secret",
-          "bearer"
-        ],
-        "x-rate-limit": {
-          "scope": "key+ip",
-          "perSecond": 200,
-          "burst": 400,
-          "counter": "live"
-        },
-        "x-since": "2026-12-19",
-        "x-error-codes": {
-          "401": [
-            "missing_key",
-            "bad_secret",
-            "bad_token"
-          ],
-          "403": [
-            "server_only",
-            "insufficient_scope",
-            "group_mismatch",
-            "group_token_route"
-          ],
-          "429": [
-            "rate_limited"
-          ]
-        },
-        "x-sdk-name": "groups.analytics",
-        "x-sdk-aliases": [
-          "getGroupAnalytics"
-        ],
-        "x-codeSamples": [
-          {
-            "lang": "Shell",
-            "label": "curl",
-            "source": "curl -s \"https://edge.bivrotha.com/v1/groups/<group>/analytics/<kind>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
-          }
-        ]
-      }
-    },
     "/v1/groups/{group}/audiences": {
       "get": {
         "tags": [
@@ -17259,7 +16742,7 @@
         ],
         "operationId": "exportGroup",
         "summary": "Export everything held about a group as NDJSON.",
-        "description": "Streams the group as `application/x-ndjson`: a first line `{\"manifest\":{\"format\":\"bivrotha.group-export.v1\",...}}`, one `{\"table\":...,\"row\":...}` line per row (the group, its members, its events, the traits it keeps about people, audience memberships and history, preferences, receipts, subscriptions, journeys and scores of the group as a unit), and a last line `{\"done\":true,\"counts\":{...},\"sha256\":\"...\"}`. A file without the `done` line was cut short. `subject` limits it to one person in this group. It is also the hand-over format. Server credentials only; a group token is refused. Erasing the group's data is `POST /dsr` on the management API with `kind: delete` and a `group`.",
+        "description": "Streams the group as `application/x-ndjson`: a first line `{\"manifest\":{\"format\":\"bivrotha.group-export.v1\",...}}`, one `{\"table\":...,\"row\":...}` line per row (the group, its members, its events, the traits it keeps about people, audience memberships and history, preferences, receipts, subscriptions and scores of the group as a unit), and a last line `{\"done\":true,\"counts\":{...},\"sha256\":\"...\"}`. A file without the `done` line was cut short. `subject` limits it to one person in this group. It is also the hand-over format. Server credentials only; a group token is refused. Erasing the group's data is `POST /dsr` on the management API with `kind: delete` and a `group`.",
         "security": [
           {
             "propertySecret": [],
@@ -18616,6 +18099,318 @@
         "x-meter": "none"
       }
     },
+    "/v1/handoff/pass": {
+      "post": {
+        "tags": [
+          "handoff"
+        ],
+        "operationId": "mintConsentPass",
+        "summary": "Mint a portable network-consent pass for a visitor whose verified network_linking grant may travel",
+        "description": "Call it where the person agreed to network linking; give the pass to the consent banner, which presents it on the next member site. The pass is random and names nobody.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-error-codes": {
+          "400": [
+            "bad_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "unauthorized",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "origin_not_allowed",
+            "secret_key_in_browser",
+            "handoff_disabled",
+            "handoff_scope",
+            "network_consent_required",
+            "pass_not_portable"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "unavailable"
+          ]
+        },
+        "x-sdk-name": "handoff.pass",
+        "x-sdk-aliases": [
+          "mintConsentPass"
+        ],
+        "x-since": "2026-12-20",
+        "x-meter": "none",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/pass\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"anon_8f2c1d\"}'"
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/pass\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "subject"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pass": {
+                      "type": "string"
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "network_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
+      }
+    },
+    "/v1/handoff/present": {
+      "post": {
+        "tags": [
+          "handoff"
+        ],
+        "operationId": "presentConsentPass",
+        "summary": "Present a consent pass for this visitor: records the carried network consent here and links the visits",
+        "description": "The answer says which scopes now hold on this site. Nothing about the site or the person the pass came from is returned. A denial given here wins.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-error-codes": {
+          "400": [
+            "bad_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "unauthorized",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "origin_not_allowed",
+            "secret_key_in_browser",
+            "handoff_disabled",
+            "handoff_scope",
+            "network_consent_required",
+            "pass_not_portable",
+            "pass_invalid",
+            "pass_used",
+            "pass_same_org",
+            "pass_declined"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "500": [
+            "internal"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "unavailable"
+          ]
+        },
+        "x-sdk-name": "handoff.present",
+        "x-sdk-aliases": [
+          "presentConsentPass"
+        ],
+        "x-since": "2026-12-20",
+        "x-meter": "none",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/present\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"anon_41d9e7\",\"pass\":\"bvnp_example\"}'"
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/handoff/present\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string",
+                    "maxLength": 256
+                  },
+                  "pass": {
+                    "type": "string",
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "subject",
+                  "pass"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "granted": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "network_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
+      }
+    },
     "/v1/handoff/redeem": {
       "post": {
         "tags": [
@@ -18966,6 +18761,17 @@
             "$ref": "#/components/parameters/visitorQuery"
           },
           {
+            "name": "return",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "networkInterests"
+              ]
+            },
+            "description": "Server credentials, with an email identifier: the answer also carries networkInterests, read after the event was processed (needs network_linking and personalization_network)."
+          },
+          {
             "$ref": "#/components/parameters/wait"
           },
           {
@@ -19063,7 +18869,7 @@
         "x-since": "2026-12-19",
         "x-meter": "accepted_events",
         "x-meter-units": "per_event",
-        "description": "Trait operators (identify and traits events): `$setOnce`, `$inc`, `$append`, `$remove` and `$unset` are top-level body fields next to `attributes`. Within one event they apply in the order set (the attributes), $setOnce, $inc, $append, $remove, $unset; one key may be named by one operator. A bad shape is a 400 invalid_envelope naming the field (for example `$inc.listings_count`). Warnings on the event's fate: trait_stale (a write that lost to a newer occurredAt) and trait_type (an operator that does not fit the stored value).",
+        "description": "Trait operators (identify and traits events): `$setOnce`, `$inc`, `$append`, `$remove` and `$unset` are top-level body fields next to `attributes`. Within one event they apply in the order set (the attributes), $setOnce, $inc, $append, $remove, $unset; one key may be named by one operator. A bad shape is a 400 invalid_envelope naming the field (for example `$inc.listings_count`). Warnings on the event's fate: trait_stale (a write that lost to a newer occurredAt) and trait_type (an operator that does not fit the stored value). A server call may also carry `consent` (the body of PUT /v1/consent/{subject}) and `declared` (the answers the person gave): the consent is recorded first, and the reply holds both results. Send such a body without Content-Encoding.",
         "x-error-bodies": {
           "429": {
             "quota_exceeded": {
@@ -19071,6 +18877,176 @@
             }
           }
         }
+      }
+    },
+    "/v1/identity/links": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "listIdentityLinks",
+        "summary": "The links of one person's profile; server credentials only.",
+        "description": "Each id on the profile with the product and source that linked it, the time, the rule and the event that caused it.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The links",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-meter": "none",
+        "x-sdk-name": "identity.links",
+        "x-sdk-aliases": [
+          "listIdentityLinks"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/identity/links?subject=<subject>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "undoIdentityLink",
+        "summary": "Undo one link this credential's source made; server credentials only.",
+        "description": "Moves the id, and what arrived under it, back off the profile and stops the two from joining again. Only the source that made the link may undo it (403 `not_your_link` otherwise); the management API can undo any link.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "subject",
+                  "kind",
+                  "id"
+                ],
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "string"
+                  }
+                }
+              },
+              "example": {
+                "subject": "u_1",
+                "kind": "discord_user",
+                "id": "100000000000000001"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What moved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "409": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-meter": "none",
+        "x-sdk-name": "identity.deleteLinks",
+        "x-sdk-aliases": [
+          "undoIdentityLink"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/identity/links\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"u_1\",\"kind\":\"discord_user\",\"id\":\"100000000000000001\"}'"
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
       }
     },
     "/v1/identity/relations": {
@@ -19564,7 +19540,7 @@
             "$ref": "#/components/responses/Error"
           }
         },
-        "description": "JSON {\"events\": [...]} or NDJSON (Content-Type: application/x-ndjson, one Envelope per line), 1 to 1000 events, at most 5 MiB on the wire (gzip accepted). Judged per event like POST /v1/batch; ?atomic=1 stores nothing when any event is rejected. Imported events are stored with provenance.upstreamSource backfill, are not billed as live and skip sampling and budgets. They default to effects profile_only: profiles, traits, counters, audiences, journeys' state and analytics all update, and nothing is sent (no journey step, destination, webhook or audience notification); ?effects=all opts a run in and a per-event effects wins. A server credential gets the same lane from POST /v1/events and /v1/batch for any event older than 30 days. Events named identify, traits and group are accepted and behave as on their own routes: identify and traits skip schema checks, group needs attributes.group_id. identify, traits and group events are accepted with an occurredAt up to 395 days back; a historical trait write never replaces a newer value (the engine keeps the value with the newest observed time per property and warns trait_stale). To write the current traits of many accounts use POST /v1/traits/batch. Every row gets a receipt with its `index` (and, for NDJSON, its physical `line`); a row that fails its checks (envelope, schema mode reject, PII block) is one rejected receipt and does not stop the other rows (?atomic=1 turns that into a 400). ?dryRun=1 runs every check and stores nothing. ?receipts=errors keeps the answer to the rows that were not accepted. ?importId= stamps the run on its events. The rate is counted in events: 500 a second per organisation with a burst of 5,000 (scope `import_events`), on top of 40 requests a second per key and per organisation with a burst of 200 (scopes `import_property` and `import_org`); a dry run draws a tenth of its events. Every answer carries `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `RateLimit-Policy` for the events bucket (`500;w=1;burst=5000;scope=import_events`); a refusal is `429 rate_limited` with `scope`, `limit`, `burst` and `Retry-After`. Imported events are processed after live events; while more than `import.maxBacklogEvents` of them wait, the answer is `429 rate_limited` with `scope: import_backlog`, `Retry-After: 30` and the `backlog` object of `GET /v1/import/status` (schema ImportBacklogRefusal). Pace a backfill on `RateLimit-Remaining` and `Retry-After`; see docs/limits.md. Every request belongs to an import run: the one `importId` (or the header X-Bivrotha-Import-Id) names, else a new one the edge mints and returns as `importId`. Requests with the same run id add up in GET /api/v1/imports (accepted, duplicate, quarantined, rejected, and the time range of the accepted events), and the whole run can be deleted with DELETE /api/v1/events?importId=<id> (dryRun=1 counts first). A row older than the retention policy that covers its event name and purposes (PUT /api/v1/retention) is rejected with `past_retention` and stored nowhere, so it is not deleted again by the nightly job; a row older than 395 days is rejected with `backfill_window`.",
+        "description": "JSON {\"events\": [...]} or NDJSON (Content-Type: application/x-ndjson, one Envelope per line), 1 to 1000 events, at most 5 MiB on the wire (gzip accepted). Judged per event like POST /v1/batch; ?atomic=1 stores nothing when any event is rejected. Imported events are stored with provenance.upstreamSource backfill, are not billed as live and skip sampling and budgets. They default to effects profile_only: profiles, traits, counters, audiences and analytics all update, and nothing is sent (no destination, webhook or audience notification); ?effects=all opts a run in and a per-event effects wins. A server credential gets the same lane from POST /v1/events and /v1/batch for any event older than 30 days. Events named identify, traits and group are accepted and behave as on their own routes: identify and traits skip schema checks, group needs attributes.group_id. identify, traits and group events are accepted with an occurredAt up to 395 days back; a historical trait write never replaces a newer value (the engine keeps the value with the newest observed time per property and warns trait_stale). To write the current traits of many accounts use POST /v1/traits/batch. Every row gets a receipt with its `index` (and, for NDJSON, its physical `line`); a row that fails its checks (envelope, schema mode reject, PII block) is one rejected receipt and does not stop the other rows (?atomic=1 turns that into a 400). ?dryRun=1 runs every check and stores nothing. ?receipts=errors keeps the answer to the rows that were not accepted. ?importId= stamps the run on its events. The rate is counted in events: 500 a second per organisation with a burst of 5,000 (scope `import_events`), on top of 40 requests a second per key and per organisation with a burst of 200 (scopes `import_property` and `import_org`); a dry run draws a tenth of its events. Every answer carries `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` and `RateLimit-Policy` for the events bucket (`500;w=1;burst=5000;scope=import_events`); a refusal is `429 rate_limited` with `scope`, `limit`, `burst` and `Retry-After`. Imported events are processed after live events; while more than `import.maxBacklogEvents` of them wait, the answer is `429 rate_limited` with `scope: import_backlog`, `Retry-After: 30` and the `backlog` object of `GET /v1/import/status` (schema ImportBacklogRefusal). Pace a backfill on `RateLimit-Remaining` and `Retry-After`; see docs/limits.md. Every request belongs to an import run: the one `importId` (or the header X-Bivrotha-Import-Id) names, else a new one the edge mints and returns as `importId`. Requests with the same run id add up in GET /api/v1/imports (accepted, duplicate, quarantined, rejected, and the time range of the accepted events), and the whole run can be deleted with DELETE /api/v1/events?importId=<id> (dryRun=1 counts first). A row older than the retention policy that covers its event name and purposes (PUT /api/v1/retention) is rejected with `past_retention` and stored nowhere, so it is not deleted again by the nightly job; a row older than 395 days is rejected with `backfill_window`.",
         "parameters": [
           {
             "$ref": "#/components/parameters/dryRun"
@@ -21103,6 +21079,241 @@
         ]
       }
     },
+    "/v1/network/first-session": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "getFirstSession",
+        "summary": "Network interests and the visitor lookalike for one visitor, each with its source",
+        "description": "For the first page of a visit. Consent, sharing mode, holdout and the 50-person floor apply as on the profile and lookalike routes. for=store drops every network-derived value.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token",
+            "visitor_token_required"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "origin_not_allowed",
+            "app_not_allowed",
+            "secret_key_in_browser",
+            "visitor_token_invalid",
+            "policy_denied"
+          ],
+          "429": [
+            "rate_limited",
+            "quota_exceeded"
+          ],
+          "500": [
+            "internal"
+          ],
+          "501": [
+            "not_configured"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable",
+            "store_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "x-sdk-name": "network.firstSession",
+        "x-sdk-aliases": [
+          "getFirstSession"
+        ],
+        "x-since": "2026-12-20",
+        "x-meter": "none",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X GET \"https://edge.bivrotha.com/v1/network/first-session?subject=anon_8f2c1d\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/network/first-session?subject=<subject>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "query",
+            "required": true,
+            "description": "The anonymous id, or account:<id>.",
+            "schema": {
+              "type": "string",
+              "maxLength": 256
+            }
+          },
+          {
+            "name": "referrer",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "landingUrl",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "for",
+            "in": "query",
+            "description": "store: only what may be copied into another system.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "store"
+              ]
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "interests": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "node": {
+                            "type": "string"
+                          },
+                          "score": {
+                            "type": "number"
+                          },
+                          "source": {
+                            "type": "string",
+                            "enum": [
+                              "first_party",
+                              "network"
+                            ]
+                          },
+                          "declared": {
+                            "type": "boolean"
+                          },
+                          "sample": {
+                            "type": "boolean"
+                          },
+                          "exportable": {
+                            "type": "boolean",
+                            "description": "False for a network-derived value: use it on this site, do not copy it elsewhere."
+                          }
+                        },
+                        "required": [
+                          "node",
+                          "score",
+                          "source",
+                          "exportable"
+                        ]
+                      }
+                    },
+                    "lookalike": {
+                      "type": "object",
+                      "nullable": true,
+                      "properties": {
+                        "status": {
+                          "type": "string"
+                        },
+                        "scope": {
+                          "type": "string"
+                        },
+                        "support": {
+                          "type": "integer"
+                        }
+                      }
+                    },
+                    "degraded": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rule": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "interests",
+                    "rule"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error"
+          },
+          "501": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/v1/oauth/destinations/callback": {
       "post": {
         "tags": [
@@ -21954,6 +22165,656 @@
           }
         ],
         "x-since": "2026-12-19"
+      }
+    },
+    "/v1/preferences/links": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "createPreferenceLink",
+        "summary": "Make a preference or unsubscribe link (server only)",
+        "description": "A revocable link for one person. An unsubscribe link needs a channel and returns the RFC 8058 header values; a preferences link opens the person's preference page.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "subject": {
+                    "type": "string"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "unsubscribe",
+                      "preferences"
+                    ],
+                    "default": "unsubscribe"
+                  },
+                  "channel": {
+                    "type": "string",
+                    "enum": [
+                      "email",
+                      "sms",
+                      "push",
+                      "in_app",
+                      "chat",
+                      "discord",
+                      "post"
+                    ]
+                  },
+                  "topic": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9_]{1,48}$"
+                  },
+                  "ttlDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 730
+                  },
+                  "ttlSeconds": {
+                    "type": "integer",
+                    "minimum": 60,
+                    "maximum": 63072000
+                  },
+                  "sender": {
+                    "type": "string",
+                    "maxLength": 64
+                  },
+                  "messageRef": {
+                    "type": "string",
+                    "maxLength": 256
+                  }
+                },
+                "required": [
+                  "subject"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string",
+                      "description": "Shown once."
+                    },
+                    "linkId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "unsubscribe",
+                        "preferences"
+                      ]
+                    },
+                    "channel": {
+                      "type": "string"
+                    },
+                    "topic": {
+                      "type": "string"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "headers": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "string"
+                      },
+                      "description": "Unsubscribe links: List-Unsubscribe and List-Unsubscribe-Post (RFC 8058)."
+                    },
+                    "button": {
+                      "type": "object",
+                      "properties": {
+                        "url": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "token",
+                    "linkId",
+                    "url",
+                    "expiresAt"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-sdk-name": "preferences.links",
+        "x-sdk-aliases": [
+          "createPreferenceLink"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/links\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
+      }
+    },
+    "/v1/preferences/links/revoke": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "revokePreferenceLinks",
+        "summary": "Stop preference links working (server only)",
+        "description": "Name one linkId, or a subject to revoke every link of the person.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "linkId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "subject": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revoked": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "revoked"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-sdk-name": "preferences.linksRevoke",
+        "x-sdk-aliases": [
+          "revokePreferenceLinks"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/links/revoke\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
+      }
+    },
+    "/v1/preferences/resolve": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "resolvePreferences",
+        "summary": "May this message be sent? (server only)",
+        "description": "One answer from every stored preference, suppression, subscription and consent: whether to send, why, the earliest time, the digest, language and the rule that decided. Send one check or {checks} (up to 1000). Successful answers may be kept for 30 seconds.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "string"
+                      },
+                      "channel": {
+                        "type": "string",
+                        "enum": [
+                          "email",
+                          "sms",
+                          "push",
+                          "in_app",
+                          "chat",
+                          "discord",
+                          "post"
+                        ]
+                      },
+                      "topic": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_]{1,48}$"
+                      },
+                      "at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "Answer for this time; default now."
+                      },
+                      "scope": {
+                        "type": "object",
+                        "properties": {
+                          "brand": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "property": {
+                            "type": "string",
+                            "format": "uuid",
+                            "description": "Default: the calling property."
+                          },
+                          "group": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "required": [
+                      "subject",
+                      "channel"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "checks": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": 1000,
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "subject": {
+                              "type": "string"
+                            },
+                            "channel": {
+                              "type": "string",
+                              "enum": [
+                                "email",
+                                "sms",
+                                "push",
+                                "in_app",
+                                "chat",
+                                "discord",
+                                "post"
+                              ]
+                            },
+                            "topic": {
+                              "type": "string",
+                              "pattern": "^[a-z0-9_]{1,48}$"
+                            },
+                            "at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "description": "Answer for this time; default now."
+                            },
+                            "scope": {
+                              "type": "object",
+                              "properties": {
+                                "brand": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "property": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "description": "Default: the calling property."
+                                },
+                                "group": {
+                                  "type": "string"
+                                }
+                              }
+                            }
+                          },
+                          "required": [
+                            "subject",
+                            "channel"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "checks"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "subject": {
+                          "type": "string"
+                        },
+                        "channel": {
+                          "type": "string"
+                        },
+                        "topic": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "send": {
+                          "type": "boolean"
+                        },
+                        "reason": {
+                          "type": "string"
+                        },
+                        "rule": {
+                          "type": "string",
+                          "description": "The stored rule that decided."
+                        },
+                        "earliestSendAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "digest": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "language": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "format": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "transactional": {
+                          "type": "boolean"
+                        },
+                        "overrode": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "error": {
+                          "type": "object",
+                          "properties": {
+                            "code": {
+                              "type": "string"
+                            },
+                            "message": {
+                              "type": "string"
+                            }
+                          }
+                        }
+                      },
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "results": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "subject": {
+                                "type": "string"
+                              },
+                              "channel": {
+                                "type": "string"
+                              },
+                              "topic": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "send": {
+                                "type": "boolean"
+                              },
+                              "reason": {
+                                "type": "string"
+                              },
+                              "rule": {
+                                "type": "string",
+                                "description": "The stored rule that decided."
+                              },
+                              "earliestSendAt": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "format": "date-time"
+                              },
+                              "digest": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "language": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "format": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "transactional": {
+                                "type": "boolean"
+                              },
+                              "overrode": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              "error": {
+                                "type": "object",
+                                "properties": {
+                                  "code": {
+                                    "type": "string"
+                                  },
+                                  "message": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "required": [
+                              "subject"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "results"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-sdk-name": "preferences.resolve",
+        "x-sdk-aliases": [
+          "resolvePreferences"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/resolve\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
       }
     },
     "/v1/preferences/topics": {
@@ -23082,12 +23943,6 @@
                           "scoredAt": "2026-12-17T10:00:01Z"
                         }
                       },
-                      "flags": {
-                        "checkout_v2": {
-                          "variant": "treatment",
-                          "exposure": true
-                        }
-                      },
                       "consent": {
                         "purposes": [
                           "analytics",
@@ -23284,7 +24139,7 @@
             "in": "query",
             "style": "form",
             "explode": false,
-            "description": "Sections to return, a comma list: traits, preferences, interests, segments, predictions, flags, consent, activity, identities, computed, groups, freshness. Default: every section the caller may read except `freshness`, which you ask for. Singular forms such as trait also work, and audience for segments. An unknown name is a 400 on `include` that names it and lists the valid ones. With only `keys`, the document narrows to the sections the keys name.",
+            "description": "Sections to return, a comma list: traits, preferences, interests, segments, predictions, consent, activity, identities, computed, groups, freshness. Default: every section the caller may read except `freshness`, which you ask for. Singular forms such as trait also work, and audience for segments. An unknown name is a 400 on `include` that names it and lists the valid ones. With only `keys`, the document narrows to the sections the keys name.",
             "schema": {
               "type": "array",
               "items": {
@@ -23578,12 +24433,6 @@
                       "scoredAt": "2026-12-17T10:00:01Z"
                     }
                   },
-                  "flags": {
-                    "checkout_v2": {
-                      "variant": "treatment",
-                      "exposure": true
-                    }
-                  },
                   "consent": {
                     "purposes": [
                       "analytics",
@@ -23682,7 +24531,7 @@
             "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
           }
         },
-        "description": "Always 200 for a well-formed subject: an unknown subject is {known:false} (PRO-9), a denied purpose answers with consent and access only. The browser form (public key + visitor token) never returns identifiers, and its consent section is only the granted purposes. Sections are traits, preferences, interests, segments, predictions, flags, consent, activity, identities, computed and groups; interests, identities and groups are cut to a stated size and `truncated` says by how much. The largest document without explain is 256 KiB; a typical one is under 16 KiB. It counts one lookup (activation_calls) when it answers 200 with known: true; an unknown subject, a 304 and every error are free. A Free plan has 1,000 of them a month in production. The document carries an `etag` and an ETag header; If-None-Match answers 304. With `afterEvent` the read can wait for one event (read your own write). With explain=1 a server credential also gets `traitsExplain`: for each trait, its value, who set it (`setBy`: eventId, source, propertyId, op, at) and the last 20 changes, newest first. With property=<id>|self each trait is the value that property holds, with the org-wide value for a trait it never wrote; `traits.<key>.propertyId` names the property a value came from, with or without the parameter, and with explain=1 `traitsExplain.<key>.byProperty` lists every property's value of the key. A property-scoped value (written with scope=property) is shown only by the read for its own property.",
+        "description": "Always 200 for a well-formed subject: an unknown subject is {known:false} (PRO-9), a denied purpose answers with consent and access only. The browser form (public key + visitor token) never returns identifiers, and its consent section is only the granted purposes. Sections are traits, preferences, interests, segments, predictions, consent, activity, identities, computed and groups; interests, identities and groups are cut to a stated size and `truncated` says by how much. The largest document without explain is 256 KiB; a typical one is under 16 KiB. It counts one lookup (activation_calls) when it answers 200 with known: true; an unknown subject, a 304 and every error are free. A Free plan has 1,000 of them a month in production. The document carries an `etag` and an ETag header; If-None-Match answers 304. With `afterEvent` the read can wait for one event (read your own write). With explain=1 a server credential also gets `traitsExplain`: for each trait, its value, who set it (`setBy`: eventId, source, propertyId, op, at) and the last 20 changes, newest first. With property=<id>|self each trait is the value that property holds, with the org-wide value for a trait it never wrote; `traits.<key>.propertyId` names the property a value came from, with or without the parameter, and with explain=1 `traitsExplain.<key>.byProperty` lists every property's value of the key. A property-scoped value (written with scope=property) is shown only by the read for its own property.",
         "security": [
           {
             "propertySecret": [],
@@ -23768,6 +24617,357 @@
             }
           }
         }
+      }
+    },
+    "/v1/profiles/{subject}/card": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "getProfileCard",
+        "summary": "The side panel of one person for one product",
+        "description": "The profile document `bivrotha.profile/1` (GET /v1/schemas/profile/v1) cut to what the product named by `for` may see: its consent purpose and field permission (PUT /api/v1/integrations/{id}/fields, else the catalog default). Network-derived interests are never included. `doNotContact` is always present. Server credentials only.",
+        "responses": {
+          "200": {
+            "description": "The card",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "schema",
+                    "subject",
+                    "for",
+                    "doNotContact"
+                  ],
+                  "properties": {
+                    "schema": {
+                      "type": "string"
+                    },
+                    "subject": {
+                      "type": "string"
+                    },
+                    "profileId": {
+                      "type": "string"
+                    },
+                    "known": {
+                      "type": "boolean"
+                    },
+                    "for": {
+                      "type": "string"
+                    },
+                    "ids": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "namespace": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "consent": {
+                      "type": "object",
+                      "properties": {
+                        "purposes": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "denied": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "gpc": {
+                          "type": "boolean"
+                        },
+                        "withdrawn": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "preferences": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "value": {},
+                          "source": {
+                            "type": "string"
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "traits": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    },
+                    "declared": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    },
+                    "interests": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "node": {
+                            "type": "string"
+                          },
+                          "score": {
+                            "type": "number"
+                          },
+                          "confidence": {
+                            "type": "number"
+                          },
+                          "source": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "audiences": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "enteredAt": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "groups": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "facts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    },
+                    "doNotContact": {
+                      "type": "object",
+                      "properties": {
+                        "withdrawn": {
+                          "type": "boolean"
+                        },
+                        "marketingConsent": {
+                          "type": "boolean"
+                        },
+                        "preferencesChecked": {
+                          "type": "boolean"
+                        },
+                        "optedOut": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "schema": "bivrotha.profile/1",
+                  "subject": "account:u_123",
+                  "for": "concierge",
+                  "traits": {
+                    "plan": "pro"
+                  },
+                  "audiences": [
+                    {
+                      "id": "a1",
+                      "name": "Buyers"
+                    }
+                  ],
+                  "facts": [
+                    {
+                      "type": "ticket_opened",
+                      "at": "2026-12-20T10:00:00Z",
+                      "id": "e1"
+                    }
+                  ],
+                  "doNotContact": {
+                    "withdrawn": false,
+                    "marketingConsent": true,
+                    "preferencesChecked": true,
+                    "optedOut": []
+                  }
+                }
+              }
+            },
+            "headers": {
+              "RateLimit-Limit": {
+                "$ref": "#/components/headers/RateLimit-Limit"
+              },
+              "RateLimit-Remaining": {
+                "$ref": "#/components/headers/RateLimit-Remaining"
+              },
+              "RateLimit-Reset": {
+                "$ref": "#/components/headers/RateLimit-Reset"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "description": "`engine_unavailable`: the profile store did not answer",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-sdk-name": "profiles.card",
+        "x-sdk-aliases": [
+          "getProfileCard"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/account:u_123/card?for=concierge\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/card?for=<for>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ],
+        "x-since": "2026-12-25",
+        "x-meter": "none",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "product_not_permitted",
+            "server_only",
+            "insufficient_scope"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "engine_unavailable",
+            "auth_unavailable",
+            "profile_unavailable"
+          ]
+        },
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Any id of the person."
+          },
+          {
+            "name": "for",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Integration id of the product that will show the card, for example concierge."
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
       }
     },
     "/v1/profiles/{subject}/contacts": {
@@ -24792,668 +25992,6 @@
         "x-sdk-aliases": [
           "putRiskFlag"
         ]
-      }
-    },
-    "/v1/profiles/{subject}/messages": {
-      "get": {
-        "tags": [
-          "profiles"
-        ],
-        "operationId": "listInAppMessages",
-        "summary": "The visitor's unread in-app messages (journey sends to the in_app channel), newest first.",
-        "parameters": [
-          {
-            "name": "subject",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "limit",
-            "in": "query",
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20
-            }
-          },
-          {
-            "$ref": "#/components/parameters/visitorToken"
-          },
-          {
-            "$ref": "#/components/parameters/identityToken"
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Messages",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "subject": {
-                      "type": "string"
-                    },
-                    "messages": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "journeyId": {
-                            "type": "string",
-                            "format": "uuid"
-                          },
-                          "step": {
-                            "type": "string"
-                          },
-                          "template": {
-                            "type": "string",
-                            "description": "template key the app renders"
-                          },
-                          "createdAt": {
-                            "type": "string",
-                            "format": "date-time"
-                          },
-                          "data": {
-                            "type": "object",
-                            "description": "What the journey's send step carried: the step's data with its {{...}} references resolved when the send was made, and each {recommend} value replaced at delivery by an array of {item_id, score, attributes}. {} when the step has no data.",
-                            "additionalProperties": true
-                          },
-                          "priority": {
-                            "type": "integer",
-                            "minimum": 0,
-                            "maximum": 100,
-                            "description": "The step's priority, 50 when it sets none. The list is ordered by it, highest first, then newest first."
-                          },
-                          "expiresAt": {
-                            "type": "string",
-                            "format": "date-time",
-                            "description": "When the message stops being listed: the send's time plus the step's expiresSecs (default 30 days)."
-                          },
-                          "recommendations": {
-                            "type": "object",
-                            "description": "Only on a message whose send step asked for recommendations (`data` values of the form `{recommend: {...}}`): for each such data key the recommend answer it was filled from. Report a click or a purchase on one of its items with `recommendation_clicked` or `recommendation_converted` quoting the `recId` (and `slot`, `itemId`), so the journey's statistics count it.",
-                            "additionalProperties": {
-                              "type": "object",
-                              "required": [
-                                "recId",
-                                "strategy"
-                              ],
-                              "properties": {
-                                "recId": {
-                                  "type": "string",
-                                  "description": "The id of the recommend answer; the `recId` of the feedback events."
-                                },
-                                "strategy": {
-                                  "type": "string",
-                                  "description": "The strategy that ranked the items."
-                                },
-                                "slot": {
-                                  "type": "string",
-                                  "description": "The slot, when the request named one."
-                                }
-                              }
-                            }
-                          },
-                          "enrolKey": {
-                            "type": "string",
-                            "description": "Only on a message of a journey that keys its enrolments (`entry.enrolKey`): the value that names the object the message is about, for example the id of a saved item. A person with several enrolments of one journey gets one message per key."
-                          },
-                          "arm": {
-                            "type": "string",
-                            "description": "Only on a message of a journey with a split step: the arm the person is in (the latest split step on the path), so the app can render the variant. Sticky per person and journey."
-                          },
-                          "test": {
-                            "type": "boolean",
-                            "description": "Only `true`, and only on a message made by a journey test send (`POST /journeys/{id}/test-send`): the app can badge it. A message of a real send has no `test` field."
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "journeyId",
-                          "step",
-                          "template",
-                          "createdAt",
-                          "data",
-                          "priority",
-                          "expiresAt"
-                        ]
-                      }
-                    }
-                  },
-                  "required": [
-                    "subject",
-                    "messages"
-                  ]
-                },
-                "example": {
-                  "subject": "anon_42",
-                  "messages": [
-                    {
-                      "id": "2c9e8a10-5b7d-4e3f-8a61-0d4c1b2e3f45",
-                      "journeyId": "6d8c1a2b-4e3f-4a50-9b71-2c3d4e5f6a70",
-                      "step": "welcome",
-                      "template": "welcome_banner",
-                      "createdAt": "2026-12-17T10:00:01Z",
-                      "data": {
-                        "headline": "Welcome back"
-                      },
-                      "priority": 50,
-                      "expiresAt": "2027-01-16T10:00:01Z"
-                    }
-                  ]
-                }
-              }
-            },
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              },
-              "API-Version": {
-                "$ref": "#/components/headers/API-Version"
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error",
-            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
-          },
-          "503": {
-            "$ref": "#/components/responses/Error",
-            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
-          }
-        },
-        "security": [
-          {
-            "propertySecret": [],
-            "propertyId": []
-          },
-          {
-            "bearer": []
-          },
-          {
-            "publicKey": []
-          }
-        ],
-        "x-credentials": [
-          "secret",
-          "bearer",
-          "public"
-        ],
-        "x-rate-limit": {
-          "scope": "key+ip",
-          "perSecond": 200,
-          "burst": 400,
-          "counter": "live"
-        },
-        "x-error-codes": {
-          "400": [
-            "invalid_request"
-          ],
-          "401": [
-            "missing_key",
-            "unknown_key",
-            "bad_secret",
-            "bad_token",
-            "visitor_token_required"
-          ],
-          "403": [
-            "ip_not_allowed",
-            "insufficient_scope",
-            "server_only",
-            "origin_not_allowed",
-            "app_not_allowed",
-            "secret_key_in_browser",
-            "visitor_token_invalid",
-            "policy_denied"
-          ],
-          "429": [
-            "rate_limited",
-            "quota_exceeded"
-          ],
-          "503": [
-            "edge_unreachable",
-            "auth_unavailable",
-            "engine_unavailable",
-            "store_unavailable",
-            "profile_unavailable"
-          ]
-        },
-        "x-sdk-name": "profiles.messages",
-        "x-sdk-aliases": [
-          "listInAppMessages"
-        ],
-        "description": "The visitor's unread in-app messages (journey sends to the in_app channel), newest first.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
-        "x-codeSamples": [
-          {
-            "lang": "Shell",
-            "label": "curl",
-            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/messages\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
-          }
-        ],
-        "x-since": "2026-12-17",
-        "x-meter": "none"
-      }
-    },
-    "/v1/profiles/{subject}/messages/count": {
-      "get": {
-        "tags": [
-          "profiles"
-        ],
-        "operationId": "countInAppMessages",
-        "summary": "How many unread in-app messages the visitor holds (the badge), without the messages themselves.",
-        "parameters": [
-          {
-            "name": "subject",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/visitorToken"
-          },
-          {
-            "$ref": "#/components/parameters/identityToken"
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Unread count",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "subject": {
-                      "type": "string"
-                    },
-                    "unread": {
-                      "type": "integer",
-                      "minimum": 0,
-                      "description": "Messages that are unread (not read by a click or a dismiss) and not expired."
-                    }
-                  },
-                  "required": [
-                    "subject",
-                    "unread"
-                  ]
-                },
-                "example": {
-                  "subject": "anon_42",
-                  "unread": 2
-                }
-              }
-            },
-            "headers": {
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              },
-              "API-Version": {
-                "$ref": "#/components/headers/API-Version"
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error",
-            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
-          },
-          "503": {
-            "$ref": "#/components/responses/Error",
-            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
-          }
-        },
-        "security": [
-          {
-            "propertySecret": [],
-            "propertyId": []
-          },
-          {
-            "bearer": []
-          },
-          {
-            "publicKey": []
-          }
-        ],
-        "x-credentials": [
-          "secret",
-          "bearer",
-          "public"
-        ],
-        "x-rate-limit": {
-          "scope": "key+ip",
-          "perSecond": 200,
-          "burst": 400,
-          "counter": "live"
-        },
-        "x-error-codes": {
-          "400": [
-            "invalid_request"
-          ],
-          "401": [
-            "missing_key",
-            "unknown_key",
-            "bad_secret",
-            "bad_token",
-            "visitor_token_required"
-          ],
-          "403": [
-            "ip_not_allowed",
-            "insufficient_scope",
-            "server_only",
-            "origin_not_allowed",
-            "app_not_allowed",
-            "secret_key_in_browser",
-            "visitor_token_invalid",
-            "policy_denied"
-          ],
-          "429": [
-            "rate_limited",
-            "quota_exceeded"
-          ],
-          "503": [
-            "edge_unreachable",
-            "auth_unavailable",
-            "engine_unavailable",
-            "store_unavailable",
-            "profile_unavailable"
-          ]
-        },
-        "x-since": "2026-12-19",
-        "x-meter": "none",
-        "x-sdk-name": "profiles.messagesCount",
-        "x-sdk-aliases": [
-          "countInAppMessages"
-        ],
-        "description": "How many unread in-app messages the visitor holds (the badge), without the messages themselves.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
-        "x-codeSamples": [
-          {
-            "lang": "Shell",
-            "label": "curl",
-            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/messages/count\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
-          }
-        ]
-      }
-    },
-    "/v1/profiles/{subject}/messages/read": {
-      "post": {
-        "tags": [
-          "profiles"
-        ],
-        "operationId": "readInAppMessages",
-        "summary": "Mark in-app messages read (shown or dismissed); ids of other visitors never match.",
-        "parameters": [
-          {
-            "name": "subject",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "$ref": "#/components/parameters/visitorToken"
-          },
-          {
-            "$ref": "#/components/parameters/test"
-          },
-          {
-            "$ref": "#/components/parameters/idempotencyKey"
-          },
-          {
-            "$ref": "#/components/parameters/requestId"
-          },
-          {
-            "$ref": "#/components/parameters/rid"
-          },
-          {
-            "$ref": "#/components/parameters/identityToken"
-          },
-          {
-            "$ref": "#/components/parameters/apiVersion"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "required": [
-                  "ids"
-                ],
-                "properties": {
-                  "ids": {
-                    "type": "array",
-                    "minItems": 1,
-                    "maxItems": 100,
-                    "items": {
-                      "type": "string",
-                      "format": "uuid"
-                    }
-                  },
-                  "outcome": {
-                    "type": "string",
-                    "enum": [
-                      "shown",
-                      "clicked",
-                      "dismissed"
-                    ],
-                    "description": "What the visitor did with the messages. Absent: they are marked read, as before. `shown` records that they were displayed and leaves them unread (still listed and counted); `clicked` and `dismissed` read them. Each outcome is recorded once per message and also becomes a profile event (`message_shown`, `message_clicked`, `message_dismissed` with send_id, journey_id and step) that reaches the journey the message came from: its stats, an `ofStep` wait and `exitOn`."
-                  }
-                }
-              },
-              "example": {
-                "ids": [
-                  "2c9e8a10-5b7d-4e3f-8a61-0d4c1b2e3f45"
-                ]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Count marked",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "oneOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "read": {
-                          "type": "integer"
-                        }
-                      },
-                      "required": [
-                        "read"
-                      ]
-                    },
-                    {
-                      "$ref": "#/components/schemas/TestWrite"
-                    }
-                  ]
-                },
-                "example": {
-                  "read": 1
-                }
-              }
-            },
-            "headers": {
-              "Bivrotha-Test": {
-                "$ref": "#/components/headers/BivrothaTest"
-              },
-              "Idempotent-Replayed": {
-                "$ref": "#/components/headers/Idempotent-Replayed"
-              },
-              "RateLimit-Limit": {
-                "$ref": "#/components/headers/RateLimit-Limit"
-              },
-              "RateLimit-Remaining": {
-                "$ref": "#/components/headers/RateLimit-Remaining"
-              },
-              "RateLimit-Reset": {
-                "$ref": "#/components/headers/RateLimit-Reset"
-              },
-              "RateLimit-Policy": {
-                "$ref": "#/components/headers/RateLimit-Policy"
-              },
-              "API-Version": {
-                "$ref": "#/components/headers/API-Version"
-              }
-            }
-          },
-          "400": {
-            "$ref": "#/components/responses/Error"
-          },
-          "401": {
-            "$ref": "#/components/responses/Error"
-          },
-          "403": {
-            "$ref": "#/components/responses/Error"
-          },
-          "409": {
-            "$ref": "#/components/responses/Error"
-          },
-          "422": {
-            "$ref": "#/components/responses/Error"
-          },
-          "429": {
-            "$ref": "#/components/responses/Error",
-            "description": "Too many requests (`rate_limited`, `retryable` true, wait `retryAfter` seconds) or the plan's quota is used up (`quota_exceeded`, `retryable` false)."
-          },
-          "503": {
-            "$ref": "#/components/responses/Error",
-            "description": "engine_unavailable: the profile engine did not answer in time, or answered with an error; retry after Retry-After (2 seconds) with backoff. Event ingest is not affected. profile_unavailable: profile lookups are not enabled on this edge."
-          }
-        },
-        "security": [
-          {
-            "propertySecret": [],
-            "propertyId": []
-          },
-          {
-            "bearer": []
-          },
-          {
-            "publicKey": []
-          }
-        ],
-        "x-credentials": [
-          "secret",
-          "bearer",
-          "public"
-        ],
-        "x-rate-limit": {
-          "scope": "key+ip",
-          "perSecond": 200,
-          "burst": 400,
-          "counter": "live"
-        },
-        "x-error-codes": {
-          "400": [
-            "invalid_request"
-          ],
-          "401": [
-            "missing_key",
-            "unknown_key",
-            "bad_secret",
-            "bad_token",
-            "visitor_token_required"
-          ],
-          "403": [
-            "ip_not_allowed",
-            "insufficient_scope",
-            "server_only",
-            "origin_not_allowed",
-            "app_not_allowed",
-            "secret_key_in_browser",
-            "visitor_token_invalid",
-            "policy_denied"
-          ],
-          "409": [
-            "idempotency_in_progress"
-          ],
-          "422": [
-            "idempotency_key_reused"
-          ],
-          "429": [
-            "rate_limited",
-            "quota_exceeded"
-          ],
-          "503": [
-            "edge_unreachable",
-            "auth_unavailable",
-            "engine_unavailable",
-            "store_unavailable",
-            "profile_unavailable"
-          ]
-        },
-        "x-sdk-name": "profiles.messagesRead",
-        "x-sdk-aliases": [
-          "readInAppMessages"
-        ],
-        "description": "Mark in-app messages read (shown or dismissed); ids of other visitors never match.\n\nSide effects: Marks the messages read, shown or dismissed; ids of other subjects are ignored.\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `invalid_request`, `ip_not_allowed`, `insufficient_scope`, `server_only`, `origin_not_allowed`, `app_not_allowed`, `secret_key_in_browser`, `visitor_token_invalid`, `policy_denied`, `idempotency_in_progress`, `idempotency_key_reused`, `quota_exceeded`; a 429 `rate_limited` carries `retryAfter`.",
-        "x-codeSamples": [
-          {
-            "lang": "Shell",
-            "label": "curl",
-            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/profiles/<subject>/messages/read\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"ids\":[\"2c9e8a10-5b7d-4e3f-8a61-0d4c1b2e3f45\"]}'"
-          }
-        ],
-        "x-since": "2026-12-19",
-        "x-meter": "none"
       }
     },
     "/v1/profiles/{subject}/next-questions": {
@@ -28143,6 +28681,182 @@
         }
       }
     },
+    "/v1/profiles/{subject}/targeting": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-meter": "activation_calls",
+        "x-meter-units": 1,
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          },
+          {
+            "publicKey": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer",
+          "public"
+        ],
+        "operationId": "getProfileTargeting",
+        "summary": "Targeting input for another product's flags and experiments: consent, audiences, traits, interests, experiments, lookalike",
+        "description": "One read, made before a flag is evaluated. A public key reads its own visitor, a secret key any subject. Read for the personalization purpose: without that consent the answer is a 200 with `assignment.personalized: false` and empty values. Every value carries `exportable`: false means network-derived, usable for this assignment and not to be stored in another product. The lookalike is left empty when it is not back within 20 ms.",
+        "x-since": "2026-12-25",
+        "x-error-codes": {
+          "400": [
+            "invalid_request"
+          ],
+          "401": [
+            "missing_key",
+            "unknown_key",
+            "bad_secret",
+            "bad_token"
+          ],
+          "403": [
+            "ip_not_allowed",
+            "insufficient_scope",
+            "server_only",
+            "visitor_token_invalid",
+            "visitor_token_revoked"
+          ],
+          "404": [
+            "unknown_property"
+          ],
+          "421": [
+            "wrong_region"
+          ],
+          "429": [
+            "rate_limited"
+          ],
+          "503": [
+            "edge_unreachable",
+            "auth_unavailable",
+            "engine_unavailable"
+          ]
+        },
+        "x-sdk-name": "profiles.targeting",
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/targeting\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ],
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/visitorToken"
+          },
+          {
+            "$ref": "#/components/parameters/test"
+          },
+          {
+            "$ref": "#/components/parameters/requestId"
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The targeting input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileTargeting"
+                },
+                "example": {
+                  "subject": "0192f0aa-0000-7000-8000-000000000001",
+                  "known": true,
+                  "consent": {
+                    "personalization": true,
+                    "purposes": [
+                      "personalization"
+                    ],
+                    "denied": []
+                  },
+                  "assignment": {
+                    "personalized": true,
+                    "reason": null
+                  },
+                  "audiences": [
+                    {
+                      "id": "0192f0aa-0000-7000-8000-00000000000a",
+                      "name": "VIP",
+                      "version": 2,
+                      "enteredAt": "2026-12-20T09:00:00Z",
+                      "exportable": true
+                    }
+                  ],
+                  "traits": {
+                    "plan": {
+                      "value": "pro",
+                      "exportable": true
+                    }
+                  },
+                  "interests": [
+                    {
+                      "node": "apparel",
+                      "score": 0.7,
+                      "source": "network",
+                      "exportable": false
+                    }
+                  ],
+                  "experiments": [],
+                  "lookalike": {}
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "421": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
     "/v1/profiles/{subject}/wearers": {
       "get": {
         "tags": [
@@ -28894,6 +29608,129 @@
           }
         ],
         "x-since": "2026-12-01"
+      }
+    },
+    "/v1/profiles/{subject}/why": {
+      "get": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "explainProfileValue",
+        "summary": "Why is this on the profile? (server only)",
+        "description": "The reason in plain words and the signals behind an interest, audience membership or score.",
+        "parameters": [
+          {
+            "name": "subject",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "interest",
+                "audience",
+                "score"
+              ]
+            }
+          },
+          {
+            "name": "key",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "key": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    },
+                    "signals": {},
+                    "correctable": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "key",
+                    "reason"
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "x-credentials": [
+          "secret",
+          "bearer"
+        ],
+        "x-rate-limit": {
+          "scope": "key+ip",
+          "perSecond": 200,
+          "burst": 400,
+          "counter": "live"
+        },
+        "x-sdk-name": "profiles.why",
+        "x-sdk-aliases": [
+          "explainProfileValue"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/why?kind=<kind>&key=<key>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
+          }
+        ]
       }
     },
     "/v1/profiles/{subject}/why-not": {
@@ -30492,6 +31329,92 @@
         ]
       }
     },
+    "/v1/resolve": {
+      "post": {
+        "tags": [
+          "profiles"
+        ],
+        "operationId": "resolveIdentity",
+        "summary": "Who is this: one person from any ids; server credentials only.",
+        "description": "Send any ids you hold for a person (`account`, `anonymous`, `email`, `phone`, a built-in kind such as `atlas_user` or `discord_user`, or a kind the organization declared) and get the profile id, every id the person has, the confidence of the weakest link and how each link was made. `{ids}` answers one person; `{subjects: [{ids}, ...]}` answers up to 1,000 in the order asked. It reads and changes nothing. `ownerSpace` appears only when the organization and its payer opted in and the person consented to network linking in both organizations.",
+        "security": [
+          {
+            "propertySecret": [],
+            "propertyId": []
+          },
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "ids": [
+                  {
+                    "kind": "atlas_user",
+                    "id": "user_example"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The person, or `profileId: null` when no id is known",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
+        },
+        "x-meter": "none",
+        "x-sdk-name": "resolve.create",
+        "x-sdk-aliases": [
+          "resolveIdentity"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/resolve\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"ids\":[{\"kind\":\"atlas_user\",\"id\":\"user_example\"}]}'"
+          }
+        ],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
+      }
+    },
     "/v1/rules": {
       "get": {
         "tags": [
@@ -30607,13 +31530,100 @@
         }
       }
     },
+    "/v1/schemas/profile/v1": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "operationId": "getProfileSchemaV1",
+        "summary": "The JSON Schema of the profile document",
+        "description": "The published, versioned schema of `bivrotha.profile/1`: what the card returns. Fields are only added within version 1.",
+        "responses": {
+          "200": {
+            "description": "The schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "$schema": {
+                      "type": "string"
+                    },
+                    "$id": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "required": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "properties": {
+                      "type": "object",
+                      "additionalProperties": {}
+                    }
+                  }
+                },
+                "example": {
+                  "$id": "https://edge.bivrotha.com/v1/schemas/profile/v1",
+                  "title": "Bivrotha profile, version 1",
+                  "type": "object"
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-sdk-name": "schemas.profile",
+        "x-sdk-aliases": [
+          "getProfileSchemaV1"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s https://edge.bivrotha.com/v1/schemas/profile/v1"
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/schemas/profile/v1\""
+          }
+        ],
+        "x-since": "2026-12-25",
+        "x-meter": "none",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
+      }
+    },
     "/v1/sdk-config": {
       "get": {
         "tags": [
-          "flags"
+          "meta"
         ],
         "operationId": "sdkConfig",
-        "summary": "Remote SDK configuration for the property. Same credentials as GET /v1/flags.",
+        "summary": "Remote SDK configuration for the property. Credentials: a public key in ?k= with an allowed Origin, a property secret or a bearer token.",
         "parameters": [
           {
             "name": "k",
@@ -30729,7 +31739,7 @@
         "x-sdk-aliases": [
           "sdkConfig"
         ],
-        "description": "Remote SDK configuration for the property. Same credentials as GET /v1/flags.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `not_found`, `unknown_property`; a 429 `rate_limited` carries `retryAfter`.",
+        "description": "Remote SDK configuration for the property. Credentials: a public key in ?k= with an allowed Origin, a property secret or a bearer token.\n\nSide effects: None (read only).\n\nCredentials: a server secret key (`X-Bivrotha-Secret` with `X-Bivrotha-Property`), or an OAuth access token (`Authorization: Bearer`), or a browser public key (`X-Bivrotha-Key`, from an allowed origin).\n\nErrors worth handling: `not_found`, `unknown_property`; a 429 `rate_limited` carries `retryAfter`.",
         "x-codeSamples": [
           {
             "lang": "Shell",
@@ -31590,7 +32600,7 @@
         ],
         "operationId": "clearTestData",
         "summary": "Delete everything the test lane holds for this property (server credentials only)",
-        "description": "Test events (`?test=1`, the `Bivrotha-Test: 1` header, `\"test\": true`, a test-mode key or the sandbox host) run through the real pipeline under the reserved ids `bvtest:<propertyId>:<id>`, so profiles, audiences, journeys and recommendations can be tried without touching live data. This removes every test-lane profile, event, audience membership and journey instance of the credential's property in one call and answers with how many of each. Live data is never touched. The lane also empties itself after 7 days. The lane is free: it takes at most 10000 test events per property per UTC day (past that a test event is only kept for the debugger and its receipt carries the warning `test_lane_capped`). Errors: 403 `server_only` for a public key, 403 `insufficient_scope` for a key without the full scope, 503 `engine_unavailable` (retry).",
+        "description": "Test events (`?test=1`, the `Bivrotha-Test: 1` header, `\"test\": true`, a test-mode key or the sandbox host) run through the real pipeline under the reserved ids `bvtest:<propertyId>:<id>`, so profiles, audiences and recommendations can be tried without touching live data. This removes every test-lane profile, event, audience membership of the credential's property in one call and answers with how many of each. Live data is never touched. The lane also empties itself after 7 days. The lane is free: it takes at most 10000 test events per property per UTC day (past that a test event is only kept for the debugger and its receipt carries the warning `test_lane_capped`). Errors: 403 `server_only` for a public key, 403 `insufficient_scope` for a key without the full scope, 503 `engine_unavailable` (retry).",
         "security": [
           {
             "propertySecret": [],
@@ -32595,6 +33605,101 @@
         }
       }
     },
+    "/v1/vocabulary/facts": {
+      "get": {
+        "tags": [
+          "meta"
+        ],
+        "operationId": "getFactVocabulary",
+        "summary": "The facts every product can send",
+        "description": "The vocabulary of signed-envelope facts: a source sends `<its id>.<type>` and the event is stored as `event`, so one audience rule reads it across products.",
+        "responses": {
+          "200": {
+            "description": "The vocabulary",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "facts"
+                  ],
+                  "properties": {
+                    "facts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "event": {
+                            "type": "string"
+                          },
+                          "required": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "description": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "facts": [
+                    {
+                      "type": "ticket.opened",
+                      "event": "ticket_opened",
+                      "required": [
+                        "ticket_id"
+                      ],
+                      "description": "a support ticket was opened"
+                    }
+                  ]
+                }
+              }
+            },
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              }
+            }
+          }
+        },
+        "security": [],
+        "x-credentials": [],
+        "x-rate-limit": {
+          "scope": "none"
+        },
+        "x-sdk-name": "vocabulary.facts",
+        "x-sdk-aliases": [
+          "getFactVocabulary"
+        ],
+        "x-codeSamples": [
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s https://edge.bivrotha.com/v1/vocabulary/facts"
+          },
+          {
+            "lang": "Shell",
+            "label": "curl",
+            "source": "curl -s \"https://edge.bivrotha.com/v1/vocabulary/facts\""
+          }
+        ],
+        "x-since": "2026-12-25",
+        "x-meter": "none",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/apiVersion"
+          }
+        ]
+      }
+    },
     "/v1/whoami": {
       "get": {
         "tags": [
@@ -32913,7 +34018,7 @@
       "idempotencyKey": {
         "name": "Idempotency-Key",
         "in": "header",
-        "description": "Makes a retry safe, at most 255 characters. On the event routes (events, batch, identify, traits, group, import) it seeds the ids of events sent without an `eventId` (`<tenant>:<key>:<index>`), so a retry produces the same ids and is deduplicated; it is ignored for events that carry an `eventId` (those are deduplicated by their own id, per organization, for the dedupe window, `dedupe.windowSeconds` in `GET /v1/limits`), and `Idempotent-Replayed: true` says every event of the retry was a duplicate. On `POST /v1/alias`, `/v1/alias/batch`, `/v1/visitor-tokens`, `/v1/consent/revoke`, `/v1/profiles/{subject}/messages/read` and `/v1/handoff/issue` the edge stores the answer for 24 hours: the same key, route and body replays the stored status and body with `Idempotent-Replayed: true`; another body or route is `422 idempotency_key_reused`; the first request still running is `409 idempotency_in_progress` (retry with the same key); a 5xx or 429 answer is not kept, so the retry runs. The `PUT` and `DELETE` routes accept the header and ignore it: they are idempotent by definition. The management API's `Idempotency-Key` is a separate mechanism with its own scope and window.",
+        "description": "Makes a retry safe, at most 255 characters. On the event routes (events, batch, identify, traits, group, import) it seeds the ids of events sent without an `eventId` (`<tenant>:<key>:<index>`), so a retry produces the same ids and is deduplicated; it is ignored for events that carry an `eventId` (those are deduplicated by their own id, per organization, for the dedupe window, `dedupe.windowSeconds` in `GET /v1/limits`), and `Idempotent-Replayed: true` says every event of the retry was a duplicate. On `POST /v1/alias`, `/v1/alias/batch`, `/v1/visitor-tokens`, `/v1/consent/revoke` and `/v1/handoff/issue` the edge stores the answer for 24 hours: the same key, route and body replays the stored status and body with `Idempotent-Replayed: true`; another body or route is `422 idempotency_key_reused`; the first request still running is `409 idempotency_in_progress` (retry with the same key); a 5xx or 429 answer is not kept, so the retry runs. The `PUT` and `DELETE` routes accept the header and ignore it: they are idempotent by definition. The management API's `Idempotency-Key` is a separate mechanism with its own scope and window.",
         "schema": {
           "type": "string",
           "maxLength": 255
@@ -39743,7 +40848,7 @@
             "properties": {
               "pageUrl": {
                 "type": "string",
-                "description": "The URL of the page the event happened on, from a browser or, for a server-sent event, the landing request URL. A valid `bv_ref` query parameter (1-128 characters of A-Z a-z 0-9 - _ . ~) is read from it only and copied to `attributes.click_ref`; the parameter is not stored on the device, so each event must carry it itself. When the ref is one of the organisation's campaign links (`POST /api/v1/links` on the management API) the event also records that link's touch, with a `measurement` or `advertising` purpose and once a day per person and link. A ref that names no live link is not a touch."
+                "description": "The URL of the page the event happened on, from a browser or, for a server-sent event, the landing request URL."
               },
               "referrer": {
                 "type": "string"
@@ -39913,7 +41018,7 @@
               "none"
             ],
             "default": "all",
-            "description": "What the event may trigger. all (default): everything. profile_only: everything updates (profile, traits, counters, audiences, journeys' state, analytics) and nothing is sent (no journey step, webhook, destination or audience notification). none: stored for analytics and revenue only, no identity, profile or audiences. Server credentials only for anything but all (403 `server_only`); POST /v1/import and the backfill lane default to profile_only; a late event gets profile_only when the property's lateEvents.action is profile_only."
+            "description": "What the event may trigger. all (default): everything. profile_only: everything updates (profile, traits, counters, audiences, analytics) and nothing is sent (no webhook, destination or audience notification). none: stored for analytics and revenue only, no identity, profile or audiences. Server credentials only for anything but all (403 `server_only`); POST /v1/import and the backfill lane default to profile_only; a late event gets profile_only when the property's lateEvents.action is profile_only."
           },
           "excludeFrom": {
             "type": "array",
@@ -40113,7 +41218,6 @@
               "engine_unavailable",
               "queue_unavailable",
               "store_unavailable",
-              "flags_unavailable",
               "issuer_unavailable",
               "auth_unavailable",
               "profile_unavailable",
@@ -40139,6 +41243,12 @@
               "audience_unknown",
               "event_not_allowed",
               "handoff_scope",
+              "network_consent_required",
+              "pass_not_portable",
+              "pass_invalid",
+              "pass_used",
+              "pass_same_org",
+              "pass_declined",
               "idempotency_in_progress",
               "idempotency_key_reused",
               "reserved_subject_prefix",
@@ -40542,7 +41652,7 @@
               {
                 "code": "unknown_property",
                 "status": 404,
-                "meaning": "No property for these credentials (flags stream, SDK config, consent webhook)."
+                "meaning": "No property for these credentials (SDK config, consent webhook)."
               },
               {
                 "code": "unknown_connector",
@@ -40638,11 +41748,6 @@
                 "code": "store_unavailable",
                 "status": 503,
                 "meaning": "The edge's own store did not answer; retry after `Retry-After`."
-              },
-              {
-                "code": "flags_unavailable",
-                "status": 503,
-                "meaning": "The flag store did not answer; retry."
               },
               {
                 "code": "issuer_unavailable",
@@ -40875,6 +41980,36 @@
                 "meaning": "`POST /v1/lookalike/score` named a seed the org does not have. List the seeds with `GET /api/v1/lookalike/seeds`."
               },
               {
+                "code": "network_consent_required",
+                "status": 403,
+                "meaning": "There is no verified network_linking grant standing for this person."
+              },
+              {
+                "code": "pass_not_portable",
+                "status": 403,
+                "meaning": "The region row does not let a network consent travel for this person; ask on this site."
+              },
+              {
+                "code": "pass_invalid",
+                "status": 403,
+                "meaning": "The consent pass is unknown or has expired."
+              },
+              {
+                "code": "pass_used",
+                "status": 403,
+                "meaning": "The consent pass was already presented on this site for another visitor."
+              },
+              {
+                "code": "pass_same_org",
+                "status": 403,
+                "meaning": "The consent pass comes from your own organisation, whose consent already holds."
+              },
+              {
+                "code": "pass_declined",
+                "status": 403,
+                "meaning": "The person said no to this on this site; that answer stands."
+              },
+              {
                 "code": "effects_unavailable",
                 "status": 503,
                 "meaning": "A connector notification's effects (an erase or a link) could not be carried out. Nothing was changed; the sender should retry."
@@ -40973,7 +42108,6 @@
                   "engine_unavailable",
                   "queue_unavailable",
                   "store_unavailable",
-                  "flags_unavailable",
                   "issuer_unavailable",
                   "auth_unavailable",
                   "profile_unavailable",
@@ -40999,6 +42133,12 @@
                   "audience_unknown",
                   "event_not_allowed",
                   "handoff_scope",
+                  "network_consent_required",
+                  "pass_not_portable",
+                  "pass_invalid",
+                  "pass_used",
+                  "pass_same_org",
+                  "pass_declined",
                   "idempotency_in_progress",
                   "idempotency_key_reused",
                   "reserved_subject_prefix",
@@ -41073,7 +42213,6 @@
               "engine_unavailable",
               "queue_unavailable",
               "store_unavailable",
-              "flags_unavailable",
               "issuer_unavailable",
               "auth_unavailable",
               "profile_unavailable",
@@ -41815,11 +42954,10 @@
             "items": {
               "type": "string",
               "enum": [
-                "journeys",
                 "destinations"
               ]
             },
-            "description": "What the property's late-event rule kept the event out of: journeys, destinations. Absent when none applied."
+            "description": "What the property's late-event rule kept the event out of: destinations. Absent when none applied."
           },
           "parties": {
             "type": "array",
@@ -42384,183 +43522,6 @@
             "description": "The page that explains the code."
           }
         }
-      },
-      "Flag": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string"
-          },
-          "enabled": {
-            "type": "boolean"
-          },
-          "default_variant": {
-            "type": "string"
-          },
-          "variants": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "key": {
-                  "type": "string"
-                },
-                "weight": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "audience": {
-            "type": "string"
-          },
-          "rollout_pct": {
-            "type": "number"
-          },
-          "purpose": {
-            "type": "string",
-            "enum": [
-              "personalization",
-              "necessary"
-            ],
-            "description": "Absent = personalization: evaluated only with the personalization purpose. `necessary`: an operational flag (kill switch, staged rollout) evaluated without personalisation consent; it cannot target by audience or prediction score, and its exposure event still needs analytics consent."
-          },
-          "bucket_by": {
-            "type": "string",
-            "description": "What the bucket is hashed on: absent = `subject` (the id the SDK is given), `first_seen_id` (the person's first identifier, so the variant does not change at signup) or `group:<kind>`."
-          },
-          "min_sdk": {
-            "type": "integer",
-            "description": "The flags SDK level a client needs to evaluate this flag (AJ-73). Absent: every SDK. 3: a rule uses semver_gte, semver_lt, semver_eq, before or after, or the flag buckets by group. An SDK below that level cannot read the flag; one that meets a flag above its own level logs once and serves the flag's default variant."
-          },
-          "prerequisites": {
-            "type": "array",
-            "maxItems": 5,
-            "description": "Flags of the property that must serve the listed variant to the same subject before this flag's rules run (AJ-74). Each named flag is evaluated for the same context and records no exposure; if any serves another variant (or is missing, or the chain is deeper than 5 flags) this flag serves its default variant with no exposure. Marked min_sdk 4.",
-            "items": {
-              "type": "object",
-              "required": [
-                "flag",
-                "variant"
-              ],
-              "properties": {
-                "flag": {
-                  "type": "string"
-                },
-                "variant": {
-                  "type": "string"
-                }
-              }
-            }
-          },
-          "exclusion": {
-            "type": "object",
-            "description": "The slice of an exclusion group this flag owns (AJ-74). A subject whose `bucket(\"layer\", group, bucket id) * 100` is outside [lo, hi) is served the default variant with no exposure; inside it the rules and splits run as usual. Flags of one group have disjoint ranges, so nobody is assigned by two of them. Marked min_sdk 4.",
-            "required": [
-              "group",
-              "lo",
-              "hi"
-            ],
-            "properties": {
-              "group": {
-                "type": "string"
-              },
-              "lo": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              },
-              "hi": {
-                "type": "number",
-                "minimum": 0,
-                "maximum": 100
-              }
-            }
-          },
-          "epoch": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "The flag's exposure epoch (AJ-83), raised each time an experiment on the flag starts or resumes; absent while 0. An SDK keys its memory of the exposures it has sent by flag and epoch, so a new round of an experiment counts the people the process already exposed in an earlier one: when the epoch rises it sends one `$exposure` again per person. An SDK that does not read the field behaves as before."
-          }
-        }
-      },
-      "FlagUsageAccepted": {
-        "type": "object",
-        "required": [
-          "accepted"
-        ],
-        "properties": {
-          "accepted": {
-            "type": "integer",
-            "description": "Counters stored (0 in test mode or when every flag or variant was unknown)."
-          }
-        }
-      },
-      "FlagUsageReport": {
-        "type": "object",
-        "required": [
-          "counts"
-        ],
-        "properties": {
-          "counts": {
-            "type": "array",
-            "maxItems": 500,
-            "items": {
-              "type": "object",
-              "required": [
-                "key",
-                "variant",
-                "n"
-              ],
-              "properties": {
-                "key": {
-                  "type": "string",
-                  "pattern": "^[a-z][a-z0-9_.-]{0,63}$",
-                  "description": "The flag key."
-                },
-                "variant": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 128,
-                  "description": "The variant that was served."
-                },
-                "n": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 1000000000,
-                  "description": "Decisions since the SDK's last report."
-                }
-              }
-            }
-          }
-        }
-      },
-      "FlagsDocument": {
-        "properties": {
-          "traits": {
-            "description": "Present with ?subject=: the traits some rule reads. A prediction is `predicted.<model>` (the score, 0 to 1), `predicted_percentile.<model>` (0 to 100 among the people the model scored; at least 90 is the top 10%, AJ-63) and `predicted_band.<model>` (the percentile band name).",
-            "type": "object",
-            "additionalProperties": true
-          },
-          "groups": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "description": "Present with ?subject= (server credentials): the person's group id per group kind, only for the kinds some flag buckets by (`bucket_by: group:<kind>`, AJ-70). A person with no group of a kind has no entry for it."
-          },
-          "subject": {
-            "type": "string"
-          },
-          "flags": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Flag"
-            }
-          }
-        },
-        "type": "object",
-        "description": "The property's flag document, as GET /v1/flags answers it and as each `flags` event of the stream carries it. subject and traits are present only when ?subject= was sent."
       },
       "GoverningReceipt": {
         "type": [
@@ -46021,7 +46982,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 23,
-            "description": "The hour of the day (0-23) the similar visitors engaged most on their own clocks, read in the time zone each event reported (`context.timezone`). Absent when too few of their engaging events named a zone; send at this hour in each recipient's own time (a journey's quiet hours with `timezone: profile` and `sendAt: best_hour` already do). Asked for and noised with `best_send_hour`."
+            "description": "The hour of the day (0-23) the similar visitors engaged most on their own clocks, read in the time zone each event reported (`context.timezone`). Absent when too few of their engaging events named a zone; send at this hour in each recipient's own time. Asked for and noised with `best_send_hour`."
           },
           "eventRates": {
             "type": "array",
@@ -47301,7 +48262,7 @@
           },
           "channels": {
             "type": "array",
-            "description": "Channels to ask about: those a live journey sends on plus those a topic has a default for.",
+            "description": "Channels to ask about: those a topic has a default for.",
             "items": {
               "type": "string",
               "enum": [
@@ -48016,7 +48977,7 @@
                 },
                 "trait": {
                   "type": "string",
-                  "description": "The trait the score is also read under, `predicted.<model>`: what audiences, journeys and flag rules read."
+                  "description": "The trait the score is also read under, `predicted.<model>`: what audiences and flag rules read."
                 },
                 "aspect": {
                   "type": [
@@ -48030,7 +48991,6 @@
                   "enum": [
                     "value",
                     "next_event",
-                    "uplift",
                     "time_to_event",
                     "category"
                   ],
@@ -48038,7 +48998,7 @@
                 },
                 "value": {
                   "type": "number",
-                  "description": "value: the predicted amount; time_to_event: the days until the event (absent when the chance stays under one half within 90 days); uplift: the predicted uplift. `score` is its percentile / 100 (value, uplift) or, for time_to_event, the chance within 30 days."
+                  "description": "value: the predicted amount; time_to_event: the days until the event (absent when the chance stays under one half within 90 days). `score` is its percentile / 100 (value) or, for time_to_event, the chance within 30 days."
                 },
                 "currency": {
                   "type": "string",
@@ -48093,16 +49053,6 @@
                   },
                   "description": "category: the three likeliest values."
                 }
-              }
-            }
-          },
-          "flags": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "object",
-              "properties": {
-                "variant": {},
-                "exposure": {}
               }
             }
           },
@@ -49260,28 +50210,6 @@
           },
           "behavior": {
             "$ref": "#/components/schemas/ProfileBehavior"
-          },
-          "warnings": {
-            "type": "array",
-            "description": "Present only when the read has something to say. `property_not_given`: include=flags was asked for without a property, and flags are always empty without one (a call on the edge always has one: the credential's).",
-            "items": {
-              "type": "object",
-              "required": [
-                "code",
-                "message"
-              ],
-              "properties": {
-                "code": {
-                  "type": "string",
-                  "enum": [
-                    "property_not_given"
-                  ]
-                },
-                "message": {
-                  "type": "string"
-                }
-              }
-            }
           }
         },
         "additionalProperties": true
@@ -50161,7 +51089,6 @@
           "interests",
           "segments",
           "predictions",
-          "flags",
           "consent",
           "activity",
           "identities",
@@ -50267,6 +51194,67 @@
           "sms",
           "push"
         ]
+      },
+      "ProfileTargeting": {
+        "type": "object",
+        "required": [
+          "subject",
+          "consent",
+          "assignment",
+          "audiences",
+          "traits",
+          "interests",
+          "experiments",
+          "lookalike"
+        ],
+        "properties": {
+          "subject": {
+            "type": "string"
+          },
+          "known": {
+            "type": "boolean"
+          },
+          "consent": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "assignment": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "audiences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "traits": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "interests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "experiments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "lookalike": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "test": {
+            "type": "boolean"
+          }
+        }
       },
       "ProfileWhyNot": {
         "type": "object",
@@ -50796,6 +51784,14 @@
               "$ref": "#/components/schemas/FieldError"
             }
           },
+          "likelyVerdict": {
+            "type": "string",
+            "enum": [
+              "dropped_consent",
+              "security_only"
+            ],
+            "description": "On a `no_stored_consent` warning: what the pipeline will most likely do with this event, since no stored answer covers it in an opt-in region."
+          },
           "kind": {
             "type": "string",
             "enum": [
@@ -51019,18 +52015,17 @@
           },
           "late": {
             "type": "boolean",
-            "description": "true when the event is older on arrival than the property's late-event rule allows: past lateEvents.journeysMaxAgeSeconds (else lateAfterSeconds) or past lateEvents.destinationsMaxAgeSeconds. A late event still updates the profile, traits, audiences and analytics. Events on the backfill lane are history, not late."
+            "description": "true when the event is older on arrival than the property's late-event rule allows: past lateEvents.lateAfterSeconds or past lateEvents.destinationsMaxAgeSeconds. A late event still updates the profile, traits, audiences and analytics. Events on the backfill lane are history, not late."
           },
           "skipped": {
             "type": "array",
             "items": {
               "type": "string",
               "enum": [
-                "journeys",
                 "destinations"
               ]
             },
-            "description": "What the late-event rule keeps this event out of: journeys (it starts and advances none) and destinations (it is not sent to a time-sensitive destination). Absent when the event is on time, and for an event whose effects already keep it out of both."
+            "description": "What the late-event rule keeps this event out of: destinations (it is not sent to a time-sensitive destination). Absent when the event is on time, and for an event whose effects already keep it out."
           },
           "parties": {
             "type": "array",
@@ -52537,7 +53532,7 @@
           },
           "slot": {
             "type": "string",
-            "description": "A slot defined with PUT /api/v1/catalogs/slots; supplies catalog, strategy, filters, rules, limit and the experiment flag."
+            "description": "A slot defined with PUT /api/v1/catalogs/slots; supplies catalog, strategy, filters, rules and limit."
           },
           "catalog": {
             "type": "string",
@@ -52764,7 +53759,7 @@
           "propertyId": {
             "type": "string",
             "format": "uuid",
-            "description": "Management API only: the property whose flag binds a slot's experiment."
+            "description": "Management API only: the property the request is answered for."
           },
           "locale": {
             "type": "string",
@@ -56316,7 +57311,7 @@
               "never"
             ],
             "default": "instant",
-            "description": "instant: a journey or webhook fires for each match within one job run (about 5 minutes), at most 10 per query per 24 hours. daily: one digest of up to 20 items per 24 hours. never: the search is stored and still counts as an interest, with no alert."
+            "description": "instant: a webhook fires for each match within one job run (about 5 minutes), at most 10 per query per 24 hours. daily: one digest of up to 20 items per 24 hours. never: the search is stored and still counts as an interest, with no alert."
           },
           "label": {
             "type": "string",
