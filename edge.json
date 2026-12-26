@@ -41991,6 +41991,11 @@
                 "meaning": "`POST /v1/lookalike/score` named a seed the org does not have. List the seeds with `GET /api/v1/lookalike/seeds`."
               },
               {
+                "code": "invalid_json",
+                "status": 400,
+                "meaning": "The request body is not the JSON the route takes."
+              },
+              {
                 "code": "product_not_permitted",
                 "status": 403,
                 "meaning": "No field permission is set for this product.",
