@@ -18946,7 +18946,8 @@
             "label": "curl",
             "source": "curl -s \"https://edge.bivrotha.com/v1/identity/links?subject=<subject>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
-        ]
+        ],
+        "x-since": "2026-12-20"
       },
       "delete": {
         "tags": [
@@ -19042,6 +19043,7 @@
             "source": "curl -s -X DELETE \"https://edge.bivrotha.com/v1/identity/links\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"subject\":\"u_1\",\"kind\":\"discord_user\",\"id\":\"100000000000000001\"}'"
           }
         ],
+        "x-since": "2026-12-20",
         "parameters": [
           {
             "$ref": "#/components/parameters/apiVersion"
@@ -22349,6 +22351,7 @@
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/links\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
           }
         ],
+        "x-since": "2026-12-20",
         "parameters": [
           {
             "$ref": "#/components/parameters/apiVersion"
@@ -22450,6 +22453,7 @@
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/links/revoke\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
           }
         ],
+        "x-since": "2026-12-20",
         "parameters": [
           {
             "$ref": "#/components/parameters/apiVersion"
@@ -22810,6 +22814,7 @@
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/preferences/resolve\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\""
           }
         ],
+        "x-since": "2026-12-20",
         "parameters": [
           {
             "$ref": "#/components/parameters/apiVersion"
@@ -29730,7 +29735,8 @@
             "label": "curl",
             "source": "curl -s \"https://edge.bivrotha.com/v1/profiles/<subject>/why?kind=<kind>&key=<key>\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\""
           }
-        ]
+        ],
+        "x-since": "2026-12-20"
       }
     },
     "/v1/profiles/{subject}/why-not": {
@@ -31408,6 +31414,7 @@
             "source": "curl -s -X POST \"https://edge.bivrotha.com/v1/resolve\" \\\n  -H \"X-Bivrotha-Property: $BV_PROPERTY\" \\\n  -H \"X-Bivrotha-Secret: $BV_SECRET\" \\\n  -H \"content-type: application/json\" \\\n  -d '{\"ids\":[{\"kind\":\"atlas_user\",\"id\":\"user_example\"}]}'"
           }
         ],
+        "x-since": "2026-12-20",
         "parameters": [
           {
             "$ref": "#/components/parameters/apiVersion"
